@@ -218,12 +218,38 @@ class EDAClient:
             )
         return parsed
 
+    def run_js(
+        self,
+        session_id: str,
+        code_file: str | Path,
+        args: dict[str, Any] | None = None,
+        timeout_ms: int = 60000,
+    ) -> dict[str, Any]:
+        """在编辑器命令空间执行一段 async JS（实测机制，2026-12-08）。
+
+        实测要点：
+            - 代码体 = async 函数体，经 __CLI__.args 取参（--args 传 JSON）
+            - 编辑器 API 入口为 eda.<callPath>.<method>()，callPath = 类名首字母小写驼峰
+            - ok:true 只代表代码跑完，不代表业务成功（官方原文）；
+              业务成败必须在 JS 内自验并 throw —— 本仓库所有 js 片段遵守该铁律
+            - 大代码走 --code-file（绕开 Windows ~32KB 命令行限制）
+        写入类调用后必须 barrier() + 回读验证（见 tools/write.py）。
+        """
+        cli_args = ["invoke", "--session", str(session_id), "--code-file", str(code_file),
+                    "--timeout", str(int(timeout_ms))]
+        if args:
+            cli_args += ["--args", json.dumps(args, ensure_ascii=False)]
+        return self.raw(cli_args, timeout=max(90, int(timeout_ms / 1000) + 30))
+
     def invoke(self, func: str, params: dict[str, Any] | None = None, ext_uuid: str = "eda") -> dict[str, Any]:
-        """调用注册函数（invoke 命令）。写入类调用后必须 barrier()。"""
-        args = ["invoke", "--ext-uuid", ext_uuid, "--func", func]
-        if params:
-            args += ["--params", json.dumps(params, ensure_ascii=False)]
-        return self.raw(args)
+        """【已废弃占位】Phase 1 猜测的 --func/--params 机制不存在。
+
+        实测（2026-12-08）：invoke 的真实机制是 --code/--code-file + --args，
+        见 run_js()。保留本方法仅为兼容旧调用点，一律抛错防止误用。
+        """
+        raise EDAError(
+            f"invoke(--func) 机制不存在（实测纠正）：请改用 run_js()。被调用的 func={func!r}"
+        )
 
     # ---------- 异步屏障 ----------
     @staticmethod

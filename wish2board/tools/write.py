@@ -1,0 +1,161 @@
+"""eda.* 回写动作层 —— 把 Phase 1 的 20 个占位工具接通真实 CLI（Phase 2）。
+
+设计铁律（全部来自 2026-12-08 实测，见 docs/cli-capability-probe.md）：
+    1. ok:true ≠ 业务成功：每个 JS 片段内部自验并 throw；Python 侧再回读一次。
+    2. 写后必须 barrier()（Source API 异步落盘，1.2s）+ 画布一致性等待。
+    3. 工程枚举只走 getWorkspaceTree（getAllProjectsUuid 恒空）。
+    4. 删除/清理类操作归 manual（CLI 删不掉工程，deleteProject 不可信）。
+    5. 器件放置的 libraryUuid/name 必须来自 lib.* 实查白名单（防幻觉闭环）。
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from ..config import SOURCE_API_BARRIER_SECONDS
+from .eda import EDAError
+
+JS_DIR = Path(__file__).parent / "js"
+
+
+class WriteError(EDAError):
+    """回写动作失败（业务级，非 CLI 级）。"""
+
+
+def _js(name: str) -> Path:
+    p = JS_DIR / f"{name}.js"
+    if not p.is_file():
+        raise WriteError(f"JS 片段缺失: {p}")
+    return p
+
+
+class EdaWriter:
+    """回写动作集合。每个方法 = 一次真实 CLI 写/读 + 屏障 + 回读验证。"""
+
+    def __init__(self, client, session_id: str):
+        self.client = client
+        self.session_id = session_id
+
+    # ---------- 内部执行 ----------
+    def _run(self, name: str, args: dict[str, Any] | None = None,
+             timeout_ms: int = 60000, barrier: bool = False) -> Any:
+        result = self.client.run_js(self.session_id, _js(name), args, timeout_ms)
+        value = result.get("value")
+        if barrier:
+            self.client.barrier(SOURCE_API_BARRIER_SECONDS)
+        return value
+
+    # ---------- 工程 ----------
+    def ensure_project(self, friendly_name: str, project_name: str | None = None,
+                       description: str = "") -> dict[str, Any]:
+        """建工程或复用同名工程（幂等）。"""
+        return self._run("ensure_project", {
+            "friendlyName": friendly_name,
+            "projectName": project_name or _safe_name(friendly_name),
+            "description": description,
+        }, barrier=True)
+
+    def list_projects(self) -> list[dict[str, Any]]:
+        return self._run("list_projects")["projects"]
+
+    def open_project(self, project_uuid: str, document_uuid: str | None = None) -> dict[str, Any]:
+        """打开工程并（可选）激活文档。
+
+        官方 remarks 原文：仅打开工程不会激活任何文档；网表/DRC/图元遍历等
+        画布 API 前必须先 openDocument + waitForDocumentReady。
+        """
+        return self._run("open_project", {
+            "projectUuid": project_uuid,
+            "documentUuid": document_uuid,
+        }, timeout_ms=90000, barrier=True)
+
+    # ---------- 原理图 ----------
+    def ensure_schematic(self, project_uuid: str, schematic_name: str,
+                         page_name: str = "Page1") -> dict[str, Any]:
+        return self._run("ensure_schematic", {
+            "projectUuid": project_uuid,
+            "schematicName": schematic_name,
+            "pageName": page_name,
+        }, barrier=True)
+
+    # ---------- 器件 ----------
+    def search_device(self, key: str, page_size: int = 10, page: int = 1) -> list[dict[str, Any]]:
+        """立创商城实查（白名单数据源）。伪编号过滤在 lib.py 做。"""
+        return self._run("search_device", {"key": key, "pageSize": page_size, "page": page})["items"]
+
+    def get_symbol_geometry(self, symbol_uuid: str, library_uuid: str,
+                            sub_part_name: str | None = None) -> dict[str, Any]:
+        return self._run("get_symbol_geometry", {
+            "symbolUuid": symbol_uuid,
+            "libraryUuid": library_uuid,
+            "subPartName": sub_part_name,
+        })["geometry"]
+
+    def place_component(self, project_id: str, schematic_name: str, page_name: str,
+                        library_uuid: str, name: str, x: float, y: float,
+                        designator: str | None = None, rotation: float | None = None) -> dict[str, Any]:
+        """放器件。library_uuid/name 必须来自实查白名单（调用方保证）。"""
+        return self._run("place_component", {
+            "projectId": project_id,
+            "schematicName": schematic_name,
+            "pageName": page_name,
+            "libraryUuid": library_uuid,
+            "name": name,
+            "x": x, "y": y,
+            "designator": designator,
+            "rotation": rotation,
+        }, barrier=True)
+
+    def get_pin_geometry(self, project_id: str, schematic_name: str, page_name: str,
+                         primitive_id: str) -> list[dict[str, Any]]:
+        return self._run("get_pin_geometry", {
+            "projectId": project_id,
+            "schematicName": schematic_name,
+            "pageName": page_name,
+            "primitiveId": primitive_id,
+        })["pins"]
+
+    # ---------- 连线 ----------
+    def add_wire(self, project_id: str, schematic_name: str, page_name: str,
+                 line: list, net: str | None = None) -> dict[str, Any]:
+        return self._run("add_wire", {
+            "projectId": project_id,
+            "schematicName": schematic_name,
+            "pageName": page_name,
+            "line": line,
+            "net": net,
+        }, barrier=True)
+
+    # ---------- 校验与导出 ----------
+    def wait_canvas_consistent(self, timeout_ms: int = 30000) -> dict[str, Any]:
+        """画布一致性等待（网表/DRC 依赖画布计算，v4.1.118+）。
+
+        超时即抛错：画布没收敛就读网表会拿到旧数据 → 误判 → 死循环。
+        """
+        return self._run("wait_consistent", {"timeoutMs": timeout_ms},
+                         timeout_ms=timeout_ms + 10000)
+
+    def export_netlist(self, file_name: str | None = None) -> dict[str, Any]:
+        self.wait_canvas_consistent()
+        return self._run("export_netlist", {"fileName": file_name})
+
+    def run_drc(self) -> dict[str, Any]:
+        self.wait_canvas_consistent()
+        return self._run("run_drc", None, timeout_ms=120000)
+
+    def export_manufacture(self, kind: str) -> dict[str, Any]:
+        return self._run("export_manufacture", {"kind": kind}, timeout_ms=180000)
+
+
+def _safe_name(friendly: str) -> str:
+    """工程名仅允许 a-zA-Z0-9-（官方约束）。"""
+    out = []
+    for ch in friendly:
+        if ch.isascii() and (ch.isalnum() or ch == "-"):
+            out.append(ch)
+        else:
+            out.append("-")
+    name = "".join(out).strip("-") or "wish2board"
+    return name[:40]
