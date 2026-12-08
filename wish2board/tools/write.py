@@ -137,9 +137,24 @@ class EdaWriter:
         return self._run("wait_consistent", {"timeoutMs": timeout_ms},
                          timeout_ms=timeout_ms + 10000)
 
-    def export_netlist(self, file_name: str | None = None) -> dict[str, Any]:
+    def ensure_pcb(self, project_uuid: str, pcb_name: str = "PCB1") -> dict[str, Any]:
+        """确保工程内有 PCB（幂等复用 data 树，防游离 PCB 陷阱）。"""
+        return self._run("ensure_pcb", {"projectUuid": project_uuid, "pcbName": pcb_name},
+                         barrier=True)
+
+    def save_schematic(self) -> dict[str, Any]:
+        """保存原理图（autoRouting 前置：网表键稳定）。"""
+        return self._run("save_schematic", None, barrier=True)
+
+    def get_netlist(self, netlist_type: str = "JLCEDA") -> str:
+        """画布级网表读取（规则引擎输入源）。JLCEDA=JSON / Protel2=分组文本。"""
         self.wait_canvas_consistent()
-        return self._run("export_netlist", {"fileName": file_name})
+        return self._run("get_netlist", {"type": netlist_type})["text"]
+
+    def pcb_sync_route(self, schematic_uuid: str | None = None) -> dict[str, Any]:
+        """原理图→PCB 导入变更 + 自动布局 + 自动布线（PCB 侧真入口）。"""
+        args = {"schematicUuid": schematic_uuid} if schematic_uuid else None
+        return self._run("auto_layout_route", args, timeout_ms=300000, barrier=True)
 
     def run_drc(self) -> dict[str, Any]:
         self.wait_canvas_consistent()

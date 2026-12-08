@@ -37,9 +37,10 @@ def test_safe_name_truncates():
 def test_js_fragments_exist():
     from pathlib import Path
     from wish2board.tools import write as w
-    names = ["ensure_project", "ensure_schematic", "place_component", "add_wire",
-             "search_device", "get_pin_geometry", "get_symbol_geometry",
-             "export_netlist", "run_drc", "export_manufacture", "list_projects",
+    names = ["ensure_project", "open_project", "ensure_schematic", "ensure_pcb",
+             "place_component", "add_wire", "search_device", "get_pin_geometry",
+             "get_symbol_geometry", "get_netlist", "save_schematic",
+             "auto_layout_route", "run_drc", "export_manufacture", "list_projects",
              "wait_consistent"]
     for n in names:
         assert (w.JS_DIR / f"{n}.js").is_file(), f"JS 片段缺失: {n}"
@@ -119,9 +120,25 @@ def test_live_write_chain(tmp_path):
     wire = writer.add_wire(proj["projectUuid"], sch_name, page_name, line, net="W2B_NET1")
     assert wire
 
-    # 7 网表导出（原理图阶段无 PCB，允许抛错但必须是业务级错误而非崩溃）
-    try:
-        nl = writer.export_netlist()
-        assert nl.get("name")
-    except Exception as exc:  # noqa: BLE001
-        assert "undefined" in str(exc) or "PCB" in str(exc), f"意外错误: {exc}"
+    # 7 保存原理图（网表键稳定前置）+ 画布级网表读取
+    writer.save_schematic()
+    netlist = writer.get_netlist("JLCEDA")
+    assert netlist, "网表不应为空"
+    import json as _json
+    nl = _json.loads(netlist)
+    assert "components" in nl or "nets" in nl, "JLCEDA 网表应含 components 或 nets"
+
+    # 8 PCB：幂等复用 PCB1 → 导入变更+自动布局+自动布线
+    pcb = writer.ensure_pcb(proj["projectUuid"])
+    assert pcb["pcbUuid"] and pcb["boardName"], "PCB 必须归属 Board（防游离）"
+    route = writer.pcb_sync_route(sch["schematicUuid"])
+    assert route["imported"] is True
+
+    # 9 DRC（严格模式）
+    drc = writer.run_drc()
+    assert isinstance(drc["passed"], bool)
+
+    # 10 制造文件三件套（Gerber/BOM/坐标）
+    for kind in ("gerber", "bom", "pickplace"):
+        mf = writer.export_manufacture(kind)
+        assert mf.get("name"), f"{kind} 导出应返回文件名"
