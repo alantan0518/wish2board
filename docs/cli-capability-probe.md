@@ -1,0 +1,1066 @@
+# lceda-pro CLI 能力盘点（实测）
+
+采集时间：2026-12-08；版本：JLCEDA Pro 4.1.126.e878aa07；模式：ONLINE；方式：`doc api --search` / `doc api --class-name` 只读探测
+
+## search: project（28 命中）
+
+- **DMT_Project** — 文档树 / 工程管理类
+  - methods: openProject, createProject, modifyProjectFriendlyName, modifyProjectDescription, modifyProjectCollaborationMode, moveProject, moveProjectToFolder, copyProject, getAllProjectsUuid, getProjectInfo, getCurrentProjectInfo, deleteProject
+- **EDMT_ProjectCollaborationMode** — 工程协作模式
+- **EDMT_ProjectFileFormat** — 工程文件格式
+- **EDMT_ProjectReadyState** — 工程就绪状态
+- **ESYS_ImportProjectBoardOutlineSource** — 导入工程板边框来源
+- **ESYS_ImportProjectImportOption** — 导入工程导入选项
+- **ESYS_ImportProjectSchematicObjectStyle** — 导入工程原理图图元样式
+- **ESYS_ImportProjectViaSolderMaskExpansion** — 导入工程过孔阻焊扩展
+- **IDMT_BriefProjectItem** — 简略工程属性
+- **IDMT_ProjectItem** — 工程属性
+- **IDMT_SourceProjectCloseVirtualOptions** — 关闭虚拟打开工程的选项
+- **IDMT_SourceProjectCloseVirtualResult** — 关闭虚拟打开工程的结果
+- **IDMT_SourceProjectVirtualOpenOptions** — 虚拟打开工程选项
+- **IDMT_SourceProjectVirtualOpenResult** — 虚拟打开工程结果
+- **IDMT_SourceProjectVirtualOpenedItem** — 已虚拟打开的工程条目
+- **IDMT_WorkspaceTreeProjectItem** — 工作区树中的工程节点属性
+- **ISCH_ProjectNetInfo** — 工程网络属性
+- **ISYS_FileManagerImportProjectOptions** — 导入工程导入参数
+- **ISYS_FileManagerImportProjectSaveToExistingProject** — 导入工程保存位置：已有工程
+- **ISYS_FileManagerImportProjectSaveToNewProject** — 导入工程保存位置：新建工程
+- **ISYS_FileManagerImportProjectSaveToOfflineClient** — 导入工程保存位置：离线客户端本地路径
+- **TDMT_SourceProjectDocumentTree** — 源数据工程文档树
+- **TSYS_FileManagerImportProjectSaveTo** — 导入工程保存位置
+- **LIB_Cbb** — 综合库 / 复用模块类
+  - methods: openProjectInEditor
+- **LIB_LibrariesList** — 综合库 / 库列表类
+  - methods: getProjectLibraryUuid
+- **SYS_Environment** — 系统 / 运行环境类
+  - methods: setKeepProjectHasOnlyOneBoard
+- **SYS_FileManager** — 系统 / 文件管理类
+  - methods: getProjectFile, getProjectFileByProjectUuid, importProjectByProjectFile, extractProjectInfo, importLibraryByProjectUuid
+- **SYS_FileSystem** — 系统 / 文件系统交互类
+  - methods: getProjectsPaths
+
+## search: create（77 命中）
+
+- **IDMT_CreateSplitScreenResult** — 创建分屏结果
+- **DMT_Board** — 文档树 / 板子管理类
+  - methods: createBoard
+- **DMT_EditorControl** — 文档树 / 编辑器控制类
+  - methods: createSplitScreen
+- **DMT_Folder** — 文档树 / 文件夹类
+  - methods: createFolder
+- **DMT_Panel** — 文档树 / 面板管理类
+  - methods: createPanel
+- **DMT_Pcb** — 文档树 / PCB 管理类
+  - methods: createPcb
+- **DMT_Project** — 文档树 / 工程管理类
+  - methods: createProject
+- **DMT_Schematic** — 文档树 / 原理图管理类
+  - methods: createSchematic, createSchematicPage
+- **IPCB_PrimitiveArc** — 圆弧线图元
+  - methods: create
+- **IPCB_PrimitiveAttribute** — 属性图元
+  - methods: create
+- **IPCB_PrimitiveComponent** — 器件图元
+  - methods: create
+- **IPCB_PrimitiveComponentPad** — 器件焊盘图元
+  - methods: create
+- **IPCB_PrimitiveDimension** — 尺寸标注图元
+  - methods: create
+- **IPCB_PrimitiveFill** — 填充图元
+  - methods: create
+- **IPCB_PrimitiveImage** — 图像图元
+  - methods: create
+- **IPCB_PrimitiveLine** — 直线图元
+  - methods: create
+- **IPCB_PrimitiveObject** — 二进制内嵌对象图元
+  - methods: create
+- **IPCB_PrimitivePad** — 焊盘图元
+  - methods: create
+- **IPCB_PrimitivePolyline** — 折线图元
+  - methods: create
+- **IPCB_PrimitivePour** — 覆铜边框图元
+  - methods: create
+- **IPCB_PrimitivePoured** — 覆铜填充图元
+  - methods: create
+- **IPCB_PrimitiveRegion** — 区域图元
+  - methods: create
+- **IPCB_PrimitiveString** — 文本图元
+  - methods: create
+- **IPCB_PrimitiveVia** — 过孔图元
+  - methods: create
+- **ISCH_PrimitiveArc** — 圆弧图元
+  - methods: create
+- **ISCH_PrimitiveAttribute** — 属性图元
+  - methods: create
+- **ISCH_PrimitiveBus** — 总线图元
+  - methods: create
+- **ISCH_PrimitiveCbbSymbolComponent** — 复用模块符号图元
+  - methods: create
+- **ISCH_PrimitiveCircle** — 圆图元
+  - methods: create
+- **ISCH_PrimitiveComponent** — 器件图元
+  - methods: create
+- **ISCH_PrimitiveComponentPin** — 器件引脚图元
+  - methods: create
+- **ISCH_PrimitiveObject** — 二进制内嵌对象图元
+  - methods: create
+- **ISCH_PrimitivePin** — 引脚图元
+  - methods: create
+- **ISCH_PrimitivePolygon** — 多边形（折线）图元
+  - methods: create
+- **ISCH_PrimitiveRectangle** — 矩形图元
+  - methods: create
+- **ISCH_PrimitiveText** — 文本图元
+  - methods: create
+- **ISCH_PrimitiveWire** — 导线图元
+  - methods: create
+- **LIB_3DModel** — 综合库 / 3D 模型类
+  - methods: create
+- **LIB_Cbb** — 综合库 / 复用模块类
+  - methods: create
+- **LIB_Classification** — 综合库 / 库分类索引类
+  - methods: createPrimary, createSecondary, createClassification
+- **LIB_Device** — 综合库 / 器件类
+  - methods: create
+- **LIB_Footprint** — 综合库 / 封装类
+  - methods: create
+- **LIB_PanelLibrary** — 综合库 / 面板库类
+  - methods: create
+- **LIB_SimulationModel** — 综合库 / 仿真模型类
+  - methods: create
+- **LIB_Symbol** — 综合库 / 符号类
+  - methods: create
+- **PCB_Drc** — PCB & 封装 / 设计规则检查（DRC）类
+  - methods: createNetClass, createDifferentialPair, createEqualLengthNetGroup, createPadPairGroup
+- **PCB_MathPolygon** — PCB & 封装 / 多边形数学类
+  - methods: createPolygon, createComplexPolygon
+- **PCB_PrimitiveArc** — PCB & 封装 / 圆弧线图元类
+  - methods: create
+- **PCB_PrimitiveAttribute** — PCB & 封装 / 属性图元类
+  - methods: create
+- **PCB_PrimitiveComponent** — PCB & 封装 / 器件图元类
+  - methods: create
+
+## search: schematic（22 命中）
+
+- **DMT_Schematic** — 文档树 / 原理图管理类
+  - methods: createSchematic, createSchematicPage, modifySchematicName, modifySchematicPageName, modifySchematicPageTitleBlock, copySchematic, copySchematicPage, getSchematicInfo, getSchematicPageInfo, getAllSchematicsInfo, getAllSchematicPagesInfo, getCurrentSchematicAllSchematicPagesInfo, getCurrentSchematicInfo, getCurrentSchematicPageInfo, reorderSchematicPages, deleteSchematic, deleteSchematicPage
+- **ESYS_ImportProjectSchematicObjectStyle** — 导入工程原理图图元样式
+- **IDMT_SchematicItem** — 原理图属性
+- **IDMT_SchematicPageItem** — 原理图图页属性
+- **IDMT_SchematicPageTitleBlockData** — 原理图图页明细表数据
+- **IDMT_SchematicPageTitleBlockItem** — 原理图图页明细项
+- **IDMT_SourceSchematicAddPageOptions** — 创建原理图图页选项
+- **IDMT_SourceSchematicAddPageResult** — 创建原理图图页结果
+- **IDMT_SourceSchematicAddSchematicOptions** — 创建原理图选项
+- **IDMT_SourceSchematicAddSchematicResult** — 创建原理图结果
+- **IDMT_SourceSchematicGrid** — 图页格栅属性
+- **IDMT_SourceSchematicRemovePageOptions** — 删除原理图图页选项
+- **IDMT_SourceSchematicRemovePageResult** — 删除原理图图页结果
+- **IDMT_SourceSchematicRemoveSchematicOptions** — 删除原理图选项
+- **IDMT_SourceSchematicRemoveSchematicResult** — 删除原理图结果
+- **IDMT_SourceSchematicUpdatePageOptions** — 图页属性修改选项
+- **IDMT_SourceSchematicUpdatePageResult** — 图页属性修改结果
+- **ISCH_CbbSchematicPageRef** — 复用模块原理图图页标识
+- **ISCH_PrimitiveRectangle** — 矩形图元
+  - methods: getState_BindSchematicPageUuid, setState_BindSchematicPageUuid
+- **SCH_PrimitiveComponent** — 原理图 & 符号 / 器件图元类
+  - methods: placeCbbSchematicPage
+- **SYS_FileManager** — 系统 / 文件管理类
+  - methods: getSchematicFile
+- **SYS_Tool** — 系统 / 工具类
+  - methods: schematicComparison
+
+## search: place（8 命中）
+
+- **ISCH_SourcePrimitiveComponentReplaceOptions** — 器件替换选项
+- **PCB_ManufactureData** — PCB & 封装 / 生产资料类
+  - methods: getPickAndPlaceFile, placeComponentsOrder, placeSmtComponentsOrder, placePcbOrder, place3DShellOrder
+- **PCB_PrimitiveComponent** — PCB & 封装 / 器件图元类
+  - methods: placeComponentWithMouse, placeFootprintWithMouse
+- **SCH_ManufactureData** — 原理图 & 符号 / 生产资料类
+  - methods: placeComponentsOrder, placeSmtComponentsOrder
+- **SCH_PrimitiveComponent** — 原理图 & 符号 / 器件图元类
+  - methods: placeCbbSchematicPage, placeComponentWithMouse, placeSymbolWithMouse
+- **SCH_SourcePrimitiveComponent** — 原理图 & 符号 / 源数据器件类
+  - methods: replace
+- **SYS_HeaderMenu** — 系统 / 顶部菜单类
+  - methods: replaceHeaderMenus
+- **SYS_Window** — 系统 / 窗口类
+  - methods: urlReplaceState
+
+## search: component（49 命中）
+
+- **ComponentPropsMap** — 组件名 → Props 类型映射
+作为 createComponent 泛型约束的唯一来源
+新增组件：在此加一行（其余环节自动从本映射派生）
+- **ELIB_FootprintWizardComponentType** — 封装向导的器件类型
+- **ESCH_PrimitiveComponentType** — 器件类型
+- **ESCH_SourcePrimitiveComponentCbbNameConflict** — 同名复用模块处理策略
+- **ESCH_SourcePrimitiveComponentNetFlagType** — 网络符号类型
+- **IPCB_PrimitiveComponent** — 器件图元
+  - methods: getState_Component
+- **IPCB_PrimitiveComponentFootprintLibraryItem** — 以封装身份放置的库项定位
+- **IPCB_PrimitiveComponentLibraryItem** — 关联库器件或封装的定位
+- **IPCB_PrimitiveComponentLibraryItemInfo** — 器件关联的库项信息
+- **IPCB_PrimitiveComponentModifyOptions** — 器件修改参数
+- **IPCB_PrimitiveComponentPad** — 器件焊盘图元
+  - methods: getState_ParentComponentPrimitiveId, setState_ParentComponentPrimitiveId
+- **IPCB_PrimitiveComponentPadInfo** — 器件焊盘摘要
+- **ISCH_DocumentComponentOverlap** — 原理图器件的疑似重叠条目
+- **ISCH_DocumentComponentOverlapResult** — 原理图图页的器件重叠检查结果
+- **ISCH_DocumentOverlapComponent** — 重叠检查中的器件实例
+- **ISCH_PrimitiveCbbSymbolComponent** — 复用模块符号图元
+- **ISCH_PrimitiveComponent** — 器件图元
+  - methods: getState_ComponentType, getState_Component
+- **ISCH_PrimitiveComponentDeviceRef** — 关联库器件标识
+- **ISCH_PrimitiveComponentModifyOptions** — 器件修改参数
+- **ISCH_PrimitiveComponentPin** — 器件引脚图元
+- **ISCH_PrimitiveComponentPropertyMap** — 器件属性键值对
+- **ISCH_PrimitiveComponentRef** — 关联库器件或符号的标识
+- **ISCH_PrimitiveComponentSymbolRef** — 关联库符号标识
+- **ISCH_SourcePrimitiveComponentAddFromLibraryFileOptions** — 从库文件放置器件选项
+- **ISCH_SourcePrimitiveComponentAddNetFlagOptions** — 网络符号放置选项
+- **ISCH_SourcePrimitiveComponentAddOptions** — 器件放置选项
+- **ISCH_SourcePrimitiveComponentAddResult** — 器件放置结果
+- **ISCH_SourcePrimitiveComponentCbbCircuitResult** — 电路放置结果
+- **ISCH_SourcePrimitiveComponentCbbFromFileOptions** — 从复用模块文件放置的公共选项
+- **ISCH_SourcePrimitiveComponentCbbSymbolFromFileOptions** — 从复用模块文件放置模块符号的选项
+- **ISCH_SourcePrimitiveComponentCbbSymbolResult** — 模块符号放置结果
+- **ISCH_SourcePrimitiveComponentDetail** — 器件详细属性
+- **ISCH_SourcePrimitiveComponentGetOptions** — 器件查询选项
+- **ISCH_SourcePrimitiveComponentPinItem** — 器件引脚属性
+- **ISCH_SourcePrimitiveComponentRemoveOptions** — 器件删除选项
+- **ISCH_SourcePrimitiveComponentRemoveResult** — 器件删除结果
+- **ISCH_SourcePrimitiveComponentReplaceOptions** — 器件替换选项
+- **ISCH_SourcePrimitiveComponentUpdateAttributeOptions** — 器件属性显示与位置修改选项
+- **ISCH_SourcePrimitiveComponentUpdateAttributeResult** — 器件属性修改结果
+- **ISCH_SourcePrimitiveComponentUpdateOptions** — 器件修改选项
+- **ISPCB_SourcePrimitiveComponentAddFromLibraryFileOptions** — 从库文件放置器件选项
+- **ISPCB_SourcePrimitiveComponentAddResult** — PCB 器件放置结果
+- **PCB_PrimitiveComponent** — PCB & 封装 / 器件图元类
+  - methods: placeComponentWithMouse
+- **SCH_PrimitiveComponent** — 原理图 & 符号 / 器件图元类
+  - methods: setNetFlagComponentUuid_Power, setNetFlagComponentUuid_Ground, setNetFlagComponentUuid_AnalogGround, setNetFlagComponentUuid_ProtectGround, setNetPortComponentUuid_IN, setNetPortComponentUuid_OUT, setNetPortComponentUuid_BI, placeComponentWithMouse
+- **SCH_SourcePrimitiveComponent** — 原理图 & 符号 / 源数据器件类
+- **TPCB_LayersOfComponent** — 器件所属层
+- **PCB_ManufactureData** — PCB & 封装 / 生产资料类
+  - methods: placeComponentsOrder, placeSmtComponentsOrder, getComponentsOrderUrl, getSmtComponentsOrderUrl
+- **SCH_Document** — 原理图 & 符号 / 文档操作类
+  - methods: checkComponentOverlaps
+- **SCH_ManufactureData** — 原理图 & 符号 / 生产资料类
+  - methods: placeComponentsOrder, placeSmtComponentsOrder, getComponentsOrderUrl, getSmtComponentsOrderUrl
+
+## search: wire（11 命中）
+
+- **IPCB_PadPairMinWireLengthItem** — 焊盘对最短导线长度属性
+- **ISCH_PrimitiveWire** — 导线图元
+- **ISCH_PrimitiveWireModifyOptions** — 导线图元修改参数
+- **ISCH_SourcePrimitiveWireAddOptions** — 导线创建选项
+- **ISCH_SourcePrimitiveWireAddResult** — 导线创建结果
+- **ISCH_SourcePrimitiveWireRemovePinWiresOptions** — 引脚走线删除选项
+- **ISCH_SourcePrimitiveWireRemovePinWiresResult** — 引脚走线删除结果
+- **ISCH_WireInfo** — 导线属性
+- **SCH_PrimitiveWire** — 原理图 & 符号 / 导线图元类
+- **SCH_SourcePrimitiveWire** — 原理图 & 符号 / 源数据导线类
+  - methods: removePinWires
+- **PCB_Drc** — PCB & 封装 / 设计规则检查（DRC）类
+  - methods: getPadPairGroupMinWireLength
+
+## search: net（51 命中）
+
+- **EPCB_NetEventType** — 网络事件类型
+- **ESCH_NetlistImportNetType** — 网表导入时的网络处理方式
+- **ESCH_PrimitiveLineType** — 线型
+- **ESCH_SimulationNetlistType** — 仿真网表类型
+- **ESCH_SourcePrimitiveComponentNetFlagType** — 网络符号类型
+- **ESYS_NetlistType** — 网表类型
+- **IPCB_AutoRouteNetClass** — 极速引擎单端网络类
+- **IPCB_EqualLengthNetGroupItem** — 等长网络组属性
+- **IPCB_NetClassItem** — 网络类属性
+- **IPCB_NetInfo** — 网络属性
+- **ISCH_NetInfo** — 网络属性
+- **ISCH_ProjectNetInfo** — 工程网络属性
+- **ISCH_SourceNetConnection** — 网络连接点
+- **ISCH_SourceNetConnectionsResult** — 网络连接关系
+- **ISCH_SourceNetlistGetNetlistInRegionOptions** — 区域网表查询选项
+- **ISCH_SourceNetlistNet** — 网表网络
+- **ISCH_SourceNetlistNetFlag** — 网表网络中的网络符号
+- **ISCH_SourceNetlistNetPin** — 网表网络中的连接引脚
+- **ISCH_SourceNetlistRegionResult** — 网表查询结果
+- **ISCH_SourcePrimitiveAttributeAddNetLabelOptions** — 网络标签创建选项
+- **ISCH_SourcePrimitiveAttributeNetLabelResult** — 网络标签结果
+- **ISCH_SourcePrimitiveAttributeUpdateNetLabelOptions** — 网络标签修改选项
+- **ISCH_SourcePrimitiveComponentAddNetFlagOptions** — 网络符号放置选项
+- **ISYS_ToolNetlistComparisonItem** — 网表对比差异项
+- **ISYS_ToolNetlistSource** — 网表来源（其它工程）
+- **NetportDeviceName** — 网络端口符号对应的器件名称
+- **PCB_Net** — PCB & 封装 / 网络类
+  - methods: getAllNets, getNet, getAllNetsName, getAllNetName, getNetLength, getNetColor, setNetColor, getAllPrimitivesByNet, selectNet, unselectNet, unselectAllNets, highlightNet, unhighlightNet, unhighlightAllNets, getNetlist, setNetlist
+- **SCH_Netlist** — 原理图 & 符号 / 网表类
+  - methods: getNetlist, setNetlist
+- **IPCB_PrimitiveArc** — 圆弧线图元
+  - methods: getState_Net, setState_Net
+- **IPCB_PrimitiveFill** — 填充图元
+  - methods: getState_Net, setState_Net
+- **IPCB_PrimitiveLine** — 直线图元
+  - methods: getState_Net, setState_Net
+- **IPCB_PrimitivePad** — 焊盘图元
+  - methods: getState_Net, setState_Net
+- **IPCB_PrimitivePolyline** — 折线图元
+  - methods: getState_Net, setState_Net
+- **IPCB_PrimitivePour** — 覆铜边框图元
+  - methods: getState_Net, setState_Net
+- **IPCB_PrimitiveVia** — 过孔图元
+  - methods: getState_Net, setState_Net
+- **ISCH_PrimitiveArc** — 圆弧图元
+  - methods: getState_LineType, setState_LineType
+- **ISCH_PrimitiveBus** — 总线图元
+  - methods: getState_LineType, setState_LineType
+- **ISCH_PrimitiveCircle** — 圆图元
+  - methods: getState_LineType, setState_LineType
+- **ISCH_PrimitiveComponent** — 器件图元
+  - methods: getState_Net, setState_Net
+- **ISCH_PrimitivePolygon** — 多边形（折线）图元
+  - methods: getState_LineType, setState_LineType
+- **ISCH_PrimitiveRectangle** — 矩形图元
+  - methods: getState_LineType, setState_LineType
+- **ISCH_PrimitiveWire** — 导线图元
+  - methods: getState_Net, getState_LineType, setState_Net, setState_LineType
+- **PCB_Drc** — PCB & 封装 / 设计规则检查（DRC）类
+  - methods: getNetRules, overwriteNetRules, getNetByNetRules, overwriteNetByNetRules, createNetClass, deleteNetClass, modifyNetClassName, addNetToNetClass, removeNetFromNetClass, getAllNetClasses, modifyDifferentialPairPositiveNet, modifyDifferentialPairNegativeNet, createEqualLengthNetGroup, deleteEqualLengthNetGroup, modifyEqualLengthNetGroupName, addNetToEqualLengthNetGroup, removeNetFromEqualLengthNetGroup, getAllEqualLengthNetGroups
+- **PCB_Event** — PCB & 封装 / 事件类
+  - methods: addNetEventListener
+- **PCB_ManufactureData** — PCB & 封装 / 生产资料类
+  - methods: getNetlistFile
+- **SCH_ManufactureData** — 原理图 & 符号 / 生产资料类
+  - methods: getNetlistFile, getSimulationNetlistFile
+- **SCH_PrimitiveAttribute** — 原理图 & 符号 / 属性图元类
+  - methods: createNetLabel
+- **SCH_PrimitiveComponent** — 原理图 & 符号 / 器件图元类
+  - methods: setNetFlagComponentUuid_Power, setNetFlagComponentUuid_Ground, setNetFlagComponentUuid_AnalogGround, setNetFlagComponentUuid_ProtectGround, setNetPortComponentUuid_IN, setNetPortComponentUuid_OUT, setNetPortComponentUuid_BI, createNetFlag, createNetPort
+- **SCH_SourcePrimitiveAttribute** — 原理图 & 符号 / 源数据属性类
+  - methods: addNetLabel, updateNetLabel, removeNetLabel
+- **SCH_SourcePrimitiveComponent** — 原理图 & 符号 / 源数据器件类
+  - methods: addNetFlag, removeNetFlag
+
+## search: pcb（199 命中）
+
+- **DMT_Pcb** — 文档树 / PCB 管理类
+  - methods: createPcb, modifyPcbName, copyPcb, getPcbInfo, getAllPcbsInfo, getCurrentPcbInfo, deletePcb
+- **EPCB_AutoRoutingCornerStyle** — 自动布线拐角风格
+- **EPCB_AutoRoutingExistingPrimitiveMode** — 自动布线对已有导线/过孔的处理方式
+- **EPCB_AutoRoutingOptimization** — 自动布线效果优先级
+- **EPCB_DocumentRatlineCalculatingActiveStatus** — 文档飞线计算功能状态
+- **EPCB_InactiveLayerDisplayMode** — 非激活层展示模式
+- **EPCB_LayerColorConfiguration** — 图层颜色配置
+- **EPCB_LayerId** — 图层 ID
+- **EPCB_LayerStatus** — 层状态
+- **EPCB_LayerType** — 图层类型
+- **EPCB_MouseEventType** — 鼠标事件类型
+- **EPCB_NetEventType** — 网络事件类型
+- **EPCB_PcbPlateType** — PCB 板材类型
+- **EPCB_PdfOutputMethod** — PDF 输出方式
+- **EPCB_PrimitiveArcInteractiveMode** — 圆弧交互模式
+- **EPCB_PrimitiveDimensionType** — 尺寸标注类型
+- **EPCB_PrimitiveEventType** — 图元事件类型
+- **EPCB_PrimitiveFillMode** — 填充图元填充模式
+- **EPCB_PrimitivePadHeatWeldingConnectionMethod** — 焊盘热焊连接方式
+- **EPCB_PrimitivePadHoleType** — 焊盘钻孔类型
+- **EPCB_PrimitivePadShapeType** — 焊盘外形种类
+- **EPCB_PrimitivePadType** — 焊盘类型
+- **EPCB_PrimitivePourFillMethod** — 覆铜填充方法
+- **EPCB_PrimitiveRegionRuleType** — 区域图元区域规则类型
+- **EPCB_PrimitiveStringAlignMode** — 文本对齐模式
+- **EPCB_PrimitiveType** — 图元类型
+- **EPCB_PrimitiveViaType** — 过孔类型
+- **IDMT_PcbItem** — PCB 属性
+- **IDMT_SourcePcbAddOptions** — 创建 PCB 选项
+- **IDMT_SourcePcbAddResult** — 创建 PCB 结果
+- **IDMT_SourcePcbRemoveOptions** — 删除 PCB 选项
+- **IDMT_SourcePcbRemoveResult** — 删除 PCB 结果
+- **IDMT_SourcePcbUpdateOptions** — 修改 PCB 选项
+- **IDMT_SourcePcbUpdateResult** — 修改 PCB 结果
+- **IPCB_3DPreviewCameraPose** — PCB 3D 预览相机姿态
+- **IPCB_3DPreviewEngineInfo** — PCB 3D 预览场景引擎信息
+- **IPCB_AutoJobProgress** — 自动布线 / 自动布局作业进度统计
+- **IPCB_AutoJobSnapshot** — 自动布线作业实时快照
+- **IPCB_AutoLayoutIterationData** — 自动布局引擎当前迭代阶段的最优解
+- **IPCB_AutoLayoutResult** — 自动布局结果
+- **IPCB_AutoRouteEngineConfig** — 极速引擎布线配置
+- **IPCB_AutoRouteIterationData** — 自动布线引擎当前迭代阶段的最优解
+- **IPCB_AutoRouteLayerOption** — 极速引擎单层策略
+- **IPCB_AutoRouteNetClass** — 极速引擎单端网络类
+- **IPCB_AutoRoutePairClass** — 极速引擎差分对类
+- **IPCB_AutoRoutingProps** — 自动布线入参
+- **IPCB_AutoRoutingResult** — 自动布线结果
+- **IPCB_BBox** — 包围盒
+- **IPCB_BomPropertiesTableColumns** — BOM 列的属性及排序规则
+- **IPCB_CanvasOriginOffset** — 画布原点偏移
+
+## search: layout（6 命中）
+
+- **IPCB_AutoLayoutIterationData** — 自动布局引擎当前迭代阶段的最优解
+- **IPCB_AutoLayoutResult** — 自动布局结果
+- **ISCH_DocumentAutoLayoutOptions** — 自动布局参数
+- **PCB_Document** — PCB & 封装 / 文档操作类
+  - methods: importAutoLayoutJsonFile, autoLayout, startAutoLayout
+- **PCB_ManufactureData** — PCB & 封装 / 生产资料类
+  - methods: getAutoLayoutJsonFile, getLayoutOrderUrl
+- **SCH_Document** — 原理图 & 符号 / 文档操作类
+  - methods: autoLayout
+
+## search: route（8 命中）
+
+- **IAutoRouteBoardSources** — 构建板模型所需的扩展 API 句柄
+- **IPCB_AutoRouteEngineConfig** — 极速引擎布线配置
+- **IPCB_AutoRouteIterationData** — 自动布线引擎当前迭代阶段的最优解
+- **IPCB_AutoRouteLayerOption** — 极速引擎单层策略
+- **IPCB_AutoRouteNetClass** — 极速引擎单端网络类
+- **IPCB_AutoRoutePairClass** — 极速引擎差分对类
+- **PCB_Document** — PCB & 封装 / 文档操作类
+  - methods: importAutoRouteJsonFile, importAutoRouteSesFile
+- **PCB_ManufactureData** — PCB & 封装 / 生产资料类
+  - methods: getAutoRouteJsonFile, getAutoRouteJsonFileForJRouter
+
+## search: drc（10 命中）
+
+- **IPCB_DrcCheckDetailedOptions** — DRC 详细检查入参
+- **IPCB_DrcResult** — DRC 结果
+- **IPCB_DrcViolation** — DRC 违规项
+- **ISCH_DrcError** — DRC 错误条目
+- **ISCH_DrcErrorPrimitive** — DRC 错误涉及的图元
+- **ISCH_SourceDrcCheckResult** — 业务层 DRC 检查结果
+- **ISCH_SourceDrcViolation** — 业务层 DRC 违规项
+- **PCB_Drc** — PCB & 封装 / 设计规则检查（DRC）类
+  - methods: check, getRealTimeDrcStatus, startRealTimeDrc, stopRealTimeDrc, getDrcResult, checkDetailed
+- **SCH_Drc** — 原理图 & 符号 / 设计规则检查（DRC）类
+  - methods: check
+- **PCB_Event** — PCB & 封装 / 事件类
+  - methods: addRealTimeDrcResultEventListener
+
+## search: erc（13 命中）
+
+- **BorderConfig** — 边框配置
+- **CustomHeaderConfig** — 自定义表头配置（列可见性管理）
+- **EPCB_LayerColorConfiguration** — 图层颜色配置
+- **IDMT_IndicatorMarkerColor** — 指示标记颜色
+- **IPCB_ManufactureDataGerberLayerConfig** — Gerber 导出层配置
+- **IPCB_RayTracerRenderConfigurations** — 光追渲染配置
+- **IPCB_RayTracerRendererConfig** — 光追渲染器配置
+- **ISYS_FileManagerCbbFileOptions** — 复用模块文件参数
+- **PCB_Document** — PCB & 封装 / 文档操作类
+  - methods: getCurrentFilterConfiguration
+- **PCB_Layer** — PCB & 封装 / 图层操作类
+  - methods: setLayerColorConfiguration
+- **PCB_RayTracerEngine** — PCB & 封装 / 光线追踪引擎类
+  - methods: setRenderConfigurations, getRenderConfigurations
+- **SCH_Document** — 原理图 & 符号 / 文档操作类
+  - methods: getCurrentFilterConfiguration
+- **SYS_Storage** — 系统 / 存储类
+  - methods: getExtensionAllUserConfigs, setExtensionAllUserConfigs, clearExtensionAllUserConfigs, getExtensionUserConfig, setExtensionUserConfig, deleteExtensionUserConfig
+
+## search: export（8 命中）
+
+- **ESCH_ExportDocumentFileType** — 导出文档文件类型
+- **ISCH_ExportDocumentObjectSpecificParams** — 导出文档对象特定参数
+- **ISCH_ExportDocumentSize** — 导出文档尺寸
+- **ISCH_ExportDocumentTypeSpecificParams** — 导出文档类型特定参数
+- **ISCH_ExportPngResolution** — 导出 PNG 分辨率
+- **PCB_RayTracerEngine** — PCB & 封装 / 光线追踪引擎类
+  - methods: exportImage, exportPackage
+- **SCH_ManufactureData** — 原理图 & 符号 / 生产资料类
+  - methods: getExportDocumentFile
+- **SYS_Log** — 系统 / 日志类
+  - methods: export
+
+## search: bom（7 命中）
+
+- **IPCB_BomPropertiesTableColumns** — BOM 列的属性及排序规则
+- **IPCB_ManufactureDataBomFilterOption** — BOM 过滤规则
+- **ISCH_BomFilterRule** — BOM 筛选规则
+- **IPCB_PrimitiveComponent** — 器件图元
+  - methods: getState_AddIntoBom, setState_AddIntoBom
+- **ISCH_PrimitiveComponent** — 器件图元
+  - methods: getState_AddIntoBom, setState_AddIntoBom
+- **PCB_ManufactureData** — PCB & 封装 / 生产资料类
+  - methods: getBomTemplates, uploadBomTemplateFile, getBomTemplateFile, deleteBomTemplate, getBomFile, getInteractiveBomFile
+- **SCH_ManufactureData** — 原理图 & 符号 / 生产资料类
+  - methods: getBomTemplates, uploadBomTemplateFile, getBomTemplateFile, deleteBomTemplate, getBomFile
+
+## search: gerber（4 命中）
+
+- **IPCB_ManufactureDataGerberDigitalFormat** — Gerber 数字格式
+- **IPCB_ManufactureDataGerberLayerConfig** — Gerber 导出层配置
+- **IPCB_ManufactureDataGerberOtherOptions** — Gerber 导出其它选项
+- **PCB_ManufactureData** — PCB & 封装 / 生产资料类
+  - methods: getGerberFile
+
+## search: library（33 命中）
+
+- **ELIB_DeviceJlcLibraryCategory** — 嘉立创贴片库类别
+- **ELIB_LibraryType** — 综合库库类型
+- **ESYS_LibraryFileImportMode** — 库文件导入方式（条目级）
+- **ILIB_ExtendLibrary3DModelFunctions** — 外部库 3D 模型方法
+- **ILIB_ExtendLibraryCbbFunctions** — 外部库复用模块方法
+- **ILIB_ExtendLibraryClassificationIndex** — 外部库分类索引
+- **ILIB_ExtendLibraryDeviceFunctions** — 外部库器件方法
+- **ILIB_ExtendLibraryFootprintFunctions** — 外部库封装方法
+- **ILIB_ExtendLibraryFunctions** — 外部库方法
+- **ILIB_ExtendLibraryItem** — 外部库元素
+- **ILIB_ExtendLibraryItemIndex** — 外部库元素索引
+- **ILIB_ExtendLibrarySearchResultDataLine** — 外部库搜索结果数据行
+- **ILIB_ExtendLibrarySymbolFunctions** — 外部库符号方法
+- **ILIB_ExtendLibraryUserIndex** — 外部库用户索引
+- **ILIB_LibraryFileImportResult** — 库文件导入结果
+- **ILIB_LibraryInfo** — 库信息
+- **ILIB_LibraryItem** — 库属性
+- **ILIB_PanelLibraryItem** — 面板库属性
+- **ILIB_PanelLibrarySearchItem** — 搜索到的面板库属性
+- **ILIB_RegisterExtendLibraryFunctions** — 外部库注册的方法集合
+- **ILIB_RegisterExtendLibraryProps** — 注册外部库的附加配置
+- **IPCB_PrimitiveComponentFootprintLibraryItem** — 以封装身份放置的库项定位
+- **IPCB_PrimitiveComponentLibraryItem** — 关联库器件或封装的定位
+- **IPCB_PrimitiveComponentLibraryItemInfo** — 器件关联的库项信息
+- **ISCH_LibraryObjectInfo** — 关联库对象信息
+- **ISCH_SourcePrimitiveComponentAddFromLibraryFileOptions** — 从库文件放置器件选项
+- **ISPCB_SourcePrimitiveComponentAddFromLibraryFileOptions** — 从库文件放置器件选项
+- **LIB_PanelLibrary** — 综合库 / 面板库类
+- **DMT_EditorControl** — 文档树 / 编辑器控制类
+  - methods: openLibraryDocument
+- **LIB_LibrariesList** — 综合库 / 库列表类
+  - methods: getSystemLibraryUuid, getPersonalLibraryUuid, getProjectLibraryUuid, getFavoriteLibraryUuid, registerExtendLibrary
+- **LIB_SelectControl** — 综合库 / 选择控制类
+  - methods: getSelectedLibraryRowInfo
+- **SCH_SourcePrimitiveComponent** — 原理图 & 符号 / 源数据器件类
+  - methods: addFromLibraryFile
+- **SYS_FileManager** — 系统 / 文件管理类
+  - methods: getPanelLibraryFileByPanelLibraryUuid, importLibrary, importLibraryByProjectUuid
+
+## search: search（24 命中）
+
+- **ILIB_3DModelSearchItem** — 搜索到的 3D 模型属性
+- **ILIB_CbbSearchItem** — 搜索到的复用模块属性
+- **ILIB_DeviceBatchSearchFootprint** — 批量搜索命中的关联封装
+- **ILIB_DeviceBatchSearchGroup** — 批量搜索中单个搜索词的分组结果
+- **ILIB_DeviceBatchSearchItem** — 批量搜索命中的单个器件
+- **ILIB_DeviceBatchSearchOptions** — 批量搜索的入参
+- **ILIB_DeviceBatchSearchQuery** — 批量搜索的单个查询
+- **ILIB_DeviceBatchSearchSymbol** — 批量搜索命中的关联符号
+- **ILIB_DevicePropertiesForSearch** — 可用于精确搜索的器件参数
+- **ILIB_DeviceSearchItem** — 搜索到的器件属性
+- **ILIB_ExtendLibrarySearchResultDataLine** — 外部库搜索结果数据行
+- **ILIB_FootprintPropertiesForSearch** — 可用于精确搜索的封装参数
+- **ILIB_FootprintSearchItem** — 搜索到的封装属性
+- **ILIB_PanelLibrarySearchItem** — 搜索到的面板库属性
+- **ILIB_SimulationModelSearchItem** — 搜索到的仿真模型属性
+- **ILIB_SymbolPropertiesForSearch** — 可用于精确搜索的符号参数
+- **ILIB_SymbolSearchItem** — 搜索到的符号属性
+- **LIB_3DModel** — 综合库 / 3D 模型类
+  - methods: search
+- **LIB_Cbb** — 综合库 / 复用模块类
+  - methods: search
+- **LIB_Device** — 综合库 / 器件类
+  - methods: search, batchSearchDevices, searchByProperties
+- **LIB_Footprint** — 综合库 / 封装类
+  - methods: search, searchByProperties
+- **LIB_PanelLibrary** — 综合库 / 面板库类
+  - methods: search
+- **LIB_SimulationModel** — 综合库 / 仿真模型类
+  - methods: search
+- **LIB_Symbol** — 综合库 / 符号类
+  - methods: search, searchByProperties
+
+## search: symbol（32 命中）
+
+- **ELIB_SymbolPinSide** — 符号引脚所在边
+- **ELIB_SymbolType** — 符号类型
+- **ELIB_SymbolWizardOrigin** — 符号向导的原点位置
+- **ELIB_SymbolWizardPinNumberDirection** — 符号向导的引脚编号方向
+- **ELIB_SymbolWizardType** — 
+/**
+ 符号向导类型
+- **ILIB_DeviceBatchSearchSymbol** — 批量搜索命中的关联符号
+- **ILIB_ExtendLibrarySymbolFunctions** — 外部库符号方法
+- **ILIB_SymbolGeometry** — 符号几何
+- **ILIB_SymbolItem** — 符号属性
+- **ILIB_SymbolPinGeometry** — 符号引脚几何
+- **ILIB_SymbolPropertiesForSearch** — 可用于精确搜索的符号参数
+- **ILIB_SymbolRenderImageSource** — 符号渲染图来源
+- **ILIB_SymbolSearchItem** — 搜索到的符号属性
+- **ILIB_SymbolTextAnchor** — 符号文本锚点
+- **ILIB_SymbolWizardCommonParams** — 符号向导参数中与引脚排布无关的部分
+- **ILIB_SymbolWizardDipParams** — 双列直插符号的向导参数
+- **ILIB_SymbolWizardQfpParams** — 四边出脚符号的向导参数
+- **ILIB_SymbolWizardSipParams** — 单列直插符号的向导参数
+- **ISCH_CbbSymbolInfo** — 关联复用模块符号信息
+- **ISCH_CbbSymbolRef** — 关联库复用模块符号标识
+- **ISCH_PrimitiveCbbSymbolComponent** — 复用模块符号图元
+  - methods: getState_CbbSymbol
+- **ISCH_PrimitiveComponentSymbolRef** — 关联库符号标识
+- **ISCH_SourcePrimitiveComponentCbbSymbolFromFileOptions** — 从复用模块文件放置模块符号的选项
+- **ISCH_SourcePrimitiveComponentCbbSymbolResult** — 模块符号放置结果
+- **LIB_Symbol** — 综合库 / 符号类
+  - methods: generateSymbolByWizard
+- **TLIB_SymbolWizardParams** — 符号向导参数
+- **ISCH_PrimitiveComponent** — 器件图元
+  - methods: getState_Symbol
+- **LIB_Cbb** — 综合库 / 复用模块类
+  - methods: openSymbolInEditor
+- **SCH_ManufactureData** — 原理图 & 符号 / 生产资料类
+  - methods: getDisaSymbolFile
+- **SCH_PrimitiveComponent** — 原理图 & 符号 / 器件图元类
+  - methods: createCbbSymbol, placeSymbolWithMouse
+- **SCH_SourcePrimitiveComponent** — 原理图 & 符号 / 源数据器件类
+  - methods: addCbbSymbolFromFile
+- **SYS_FileManager** — 系统 / 文件管理类
+  - methods: getSymbolFileBySymbolUuid
+
+## search: footprint（48 命中）
+
+- **ELIB_FootprintPadShape** — 封装焊盘形状
+- **ELIB_FootprintPadType** — 封装焊盘功能
+- **ELIB_FootprintWizardComponentType** — 封装向导的器件类型
+- **ELIB_FootprintWizardCorner** — 封装向导的自定义锡膏层拐角类型
+- **ELIB_FootprintWizardEntityColour** — 封装向导的 3D 模型本体颜色
+- **ELIB_FootprintWizardFirstPinPosition** — 封装向导的第一引脚位置
+- **ELIB_FootprintWizardOrigin** — 封装向导的封装原点位置
+- **ELIB_FootprintWizardPadShape** — 封装向导的焊盘形状
+- **ELIB_FootprintWizardType** — 
+/**
+ 封装向导类型
+- **ILIB_DeviceBatchSearchFootprint** — 批量搜索命中的关联封装
+- **ILIB_ExtendLibraryFootprintFunctions** — 外部库封装方法
+- **ILIB_FootprintGeometry** — 封装几何
+- **ILIB_FootprintItem** — 封装属性
+- **ILIB_FootprintModel3D** — 封装关联 3D 模型
+- **ILIB_FootprintPadGeometry** — 封装焊盘几何
+- **ILIB_FootprintPropertiesForSearch** — 可用于精确搜索的封装参数
+- **ILIB_FootprintRenderImageSource** — 封装渲染图来源
+- **ILIB_FootprintSearchItem** — 搜索到的封装属性
+- **ILIB_FootprintWizardAxialParams** — 轴向引线封装的向导参数
+- **ILIB_FootprintWizardBgaParams** — 球栅阵列封装的向导参数
+- **ILIB_FootprintWizardChipArrayParams** — 片式阵列元件封装的向导参数
+- **ILIB_FootprintWizardChipParams** — 片式元件封装的向导参数
+- **ILIB_FootprintWizardCommonParams** — 封装向导的公共参数
+- **ILIB_FootprintWizardCustomPasteMask** — 自定义锡膏层参数
+- **ILIB_FootprintWizardDfn4Params** — 双扁平无引脚封装的向导参数
+- **ILIB_FootprintWizardDipParams** — 双列直插封装的向导参数
+- **ILIB_FootprintWizardECapParams** — 电解电容封装的向导参数
+- **ILIB_FootprintWizardHeaderHParams** — 卧式排针封装的向导参数
+- **ILIB_FootprintWizardHeaderVParams** — 立式排针封装的向导参数
+- **ILIB_FootprintWizardQfnParams** — 方形扁平无引脚封装的向导参数
+- **ILIB_FootprintWizardQfpParams** — 方形扁平封装的向导参数
+- **ILIB_FootprintWizardRadialParams** — 径向引线封装的向导参数
+- **ILIB_FootprintWizardSodParams** — 小外形二极管封装的向导参数
+- **ILIB_FootprintWizardSoicSopParams** — 小外形集成电路封装的向导参数
+- **ILIB_FootprintWizardSot223Params** — 小外形功率晶体管封装的向导参数
+- **ILIB_FootprintWizardSot23Params** — 小外形晶体管封装的向导参数
+- **ILIB_FootprintWizardThermalPad** — 散热焊盘参数
+- **ILIB_FootprintWizardToDpakParams** — TO-DPAK 功率封装的向导参数
+- **IPCB_PrimitiveComponentFootprintLibraryItem** — 以封装身份放置的库项定位
+- **ISYS_FileManagerDocumentFootprintSourceItem** — 文档封装源码项
+- **LIB_Footprint** — 综合库 / 封装类
+  - methods: generateFootprintByWizard
+- **TLIB_FootprintWizardDimension** — 允许按最小值与最大值给出的尺寸
+- **TLIB_FootprintWizardParams** — 封装向导参数
+- **IPCB_PrimitiveComponent** — 器件图元
+  - methods: getState_Footprint
+- **ISCH_PrimitiveComponent** — 器件图元
+  - methods: getState_Footprint
+- **PCB_ManufactureData** — PCB & 封装 / 生产资料类
+  - methods: getDisaFootprintFile
+- **PCB_PrimitiveComponent** — PCB & 封装 / 器件图元类
+  - methods: placeFootprintWithMouse
+- **SYS_FileManager** — 系统 / 文件管理类
+  - methods: getDocumentFootprintSources, getFootprintFileByFootprintUuid
+
+## search: save（10 命中）
+
+- **ISYS_FileManagerImportProjectSaveToExistingProject** — 导入工程保存位置：已有工程
+- **ISYS_FileManagerImportProjectSaveToNewProject** — 导入工程保存位置：新建工程
+- **ISYS_FileManagerImportProjectSaveToOfflineClient** — 导入工程保存位置：离线客户端本地路径
+- **TSYS_FileManagerImportProjectSaveTo** — 导入工程保存位置
+- **PCB_Document** — PCB & 封装 / 文档操作类
+  - methods: save
+- **PCB_Drc** — PCB & 封装 / 设计规则检查（DRC）类
+  - methods: saveRuleConfiguration
+- **PCB_Layer** — PCB & 封装 / 图层操作类
+  - methods: savePhysicalStackingConfiguration
+- **PNL_Document** — 面板 / 文档操作类
+  - methods: save
+- **SCH_Document** — 原理图 & 符号 / 文档操作类
+  - methods: save
+- **SYS_FileSystem** — 系统 / 文件系统交互类
+  - methods: saveFile, saveFileToFileSystem
+
+## search: document（42 命中）
+
+- **EDMT_EditorDocumentType** — 编辑器文档类型
+- **EPCB_DocumentRatlineCalculatingActiveStatus** — 文档飞线计算功能状态
+- **ESCH_ExportDocumentFileType** — 导出文档文件类型
+- **ESYS_ShortcutKeyEffectiveEditorDocumentType** — 快捷键生效页面范围
+- **IDMT_EditorDocumentItem** — 编辑器文档对象
+- **IPCB_DocumentBBox** — 轴对齐包围盒
+- **ISCH_DocumentAutoLayoutOptions** — 自动布局参数
+- **ISCH_DocumentAutoRoutingOptions** — 自动布线参数
+- **ISCH_DocumentBBox** — 轴对齐包围盒
+- **ISCH_DocumentComponentOverlap** — 原理图器件的疑似重叠条目
+- **ISCH_DocumentComponentOverlapResult** — 原理图图页的器件重叠检查结果
+- **ISCH_DocumentGetElementsInRegionOptions** — 区域查询选项
+- **ISCH_DocumentOverlapComponent** — 重叠检查中的器件实例
+- **ISCH_DocumentRegionElement** — 区域查询结果条目
+- **ISCH_DocumentRegionGeometry** — 区域查询图形几何
+- **ISCH_DocumentRenderRegionOptions** — 区域渲染选项
+- **ISCH_DocumentWaitForAllDocsConsistentDocDetail** — 文档一致性超时诊断条目
+- **ISCH_DocumentWaitForAllDocsConsistentParams** — 文档一致性等待参数
+- **ISCH_DocumentWaitForAllDocsConsistentResult** — 文档一致性等待结果
+- **ISCH_ExportDocumentObjectSpecificParams** — 导出文档对象特定参数
+- **ISCH_ExportDocumentSize** — 导出文档尺寸
+- **ISCH_ExportDocumentTypeSpecificParams** — 导出文档类型特定参数
+- **ISCH_SourceDocumentFunctionGroup** — 功能分组信息
+- **ISCH_SourceDocumentPersistState** — 落盘状态快照
+- **ISCH_SourceDocumentRemoveFunctionGroupOptions** — 功能分组删除选项
+- **ISCH_SourceDocumentRemoveFunctionGroupResult** — 功能分组删除结果
+- **ISCH_SourceDocumentTransformFunctionGroupOptions** — 功能分组转换选项
+- **ISCH_SourceDocumentTransformFunctionGroupResult** — 功能分组转换结果
+- **ISCH_SourceDocumentWaitPersistOptions** — 等待落盘完成的选项
+- **ISYS_FileManagerDocumentFootprintSourceItem** — 文档封装源码项
+- **PCB_Document** — PCB & 封装 / 文档操作类
+- **PNL_Document** — 面板 / 文档操作类
+- **SCH_Document** — 原理图 & 符号 / 文档操作类
+- **SCH_SourceDocument** — 原理图 & 符号 / 源数据文档类
+- **TDMT_SourceProjectDocumentTree** — 源数据工程文档树
+- **DMT_EditorControl** — 文档树 / 编辑器控制类
+  - methods: openDocument, openLibraryDocument, closeDocument, moveDocumentToSplitScreen, activateDocument, tileAllDocumentToSplitScreen, mergeAllDocumentFromSplitScreen, waitForDocumentReady, getDocumentReadyState
+- **DMT_SelectControl** — 文档树 / 选择控制类
+  - methods: getCurrentDocumentInfo
+- **LIB_Footprint** — 综合库 / 封装类
+  - methods: updateDocumentSource, getDocumentSource
+- **LIB_Symbol** — 综合库 / 符号类
+  - methods: updateDocumentSource, getDocumentSource
+- **SCH_ManufactureData** — 原理图 & 符号 / 生产资料类
+  - methods: getExportDocumentFile
+- **SYS_FileManager** — 系统 / 文件管理类
+  - methods: getDocumentFile, getDocumentSource, getDocumentFootprintSources, setDocumentSource
+- **SYS_FileSystem** — 系统 / 文件系统交互类
+  - methods: getDocumentsPath
+
+## search: board（17 命中）
+
+- **BoardProps** — 分组面板：带标题的可折叠/分组容器
+- **ClipboardCellData** — 剪贴板单元格数据
+- **ClipboardConfig** — 剪贴板配置
+- **DMT_Board** — 文档树 / 板子管理类
+  - methods: createBoard, modifyBoardName, copyBoard, getBoardInfo, getAllBoardsInfo, getCurrentBoardInfo, deleteBoard
+- **ESYS_ImportProjectBoardOutlineSource** — 导入工程板边框来源
+- **IAutoRouteBoardSources** — 构建板模型所需的扩展 API 句柄
+- **IDMT_BoardItem** — 板子属性
+- **IDMT_SourceBoardAddOptions** — 创建板子选项
+- **IDMT_SourceBoardAddResult** — 创建板子结果
+- **IDMT_SourceBoardGetAllOptions** — 板子列表查询选项
+- **IDMT_SourceBoardGetOptions** — 板子查询选项
+- **IDMT_SourceBoardRemoveOptions** — 删除板子选项
+- **IDMT_SourceBoardRemoveResult** — 删除板子结果
+- **KeyboardConfig** — 键盘导航配置
+- **PCB_Document** — PCB & 封装 / 文档操作类
+  - methods: zoomToBoardOutline
+- **PCB_Primitive** — PCB & 封装 / 图元类
+  - methods: getPrimitiveBoardLine
+- **SYS_Environment** — 系统 / 运行环境类
+  - methods: setKeepProjectHasOnlyOneBoard
+
+## search: outline（2 命中）
+
+- **ESYS_ImportProjectBoardOutlineSource** — 导入工程板边框来源
+- **PCB_Document** — PCB & 封装 / 文档操作类
+  - methods: zoomToBoardOutline
+
+## search: via（5 命中）
+
+- **EPCB_PrimitiveViaType** — 过孔类型
+- **ESYS_ImportProjectViaSolderMaskExpansion** — 导入工程过孔阻焊扩展
+- **IPCB_PrimitiveVia** — 过孔图元
+  - methods: getState_ViaType, getState_DesignRuleBlindViaName, setState_ViaType, setState_DesignRuleBlindViaName
+- **IPCB_PrimitiveViaModifyOptions** — 过孔图元修改参数
+- **PCB_PrimitiveVia** — PCB & 封装 / 过孔图元类
+
+## search: text（17 命中）
+
+- **ESCH_PrimitiveTextAlignMode** — 文本对齐模式
+- **ILIB_SymbolTextAnchor** — 符号文本锚点
+- **IPCB_RayTracerTexture** — 光追贴图（名称 + 缩放）
+- **ISCH_PrimitiveText** — 文本图元
+  - methods: getState_TextColor, setState_TextColor
+- **ISCH_PrimitiveTextModifyOptions** — 文本图元修改参数
+- **ISCH_SourcePrimitiveTextAddOptions** — 文本创建选项
+- **SCH_PrimitiveText** — 原理图 & 符号 / 文本图元类
+- **SCH_SourcePrimitiveText** — 原理图 & 符号 / 源数据文本类
+- **TextAreaProps** — 多行文本输入组件
+- **TextProps** — 文本组件：静态文本展示
+- **TextareaEditConfig** — 
+- **IPCB_PrimitiveDimension** — 尺寸标注图元
+  - methods: getState_TextFollow
+- **IPCB_PrimitiveString** — 文本图元
+  - methods: getState_Text, setState_Text
+- **SYS_FileSystem** — 系统 / 文件系统交互类
+  - methods: getExtensionFile
+- **SYS_I18n** — 系统 / 多语言类
+  - methods: text
+- **SYS_Storage** — 系统 / 存储类
+  - methods: getExtensionAllUserConfigs, setExtensionAllUserConfigs, getExtensionUserConfig, setExtensionUserConfig
+- **ColumnType** — 列数据类型，默认 'text'。决定默认排序类型（sortType）和筛选匹配模式（filterMatchMode）
+
+## search: attribute（14 命中）
+
+- **IPCB_PrimitiveAttribute** — 属性图元
+- **IPCB_PrimitiveAttributeModifyOptions** — 属性图元修改参数
+- **ISCH_PrimitiveAttribute** — 属性图元
+- **ISCH_PrimitiveAttributeModifyOptions** — 属性图元修改参数
+- **ISCH_SourcePrimitiveAttributeAddNetLabelOptions** — 网络标签创建选项
+- **ISCH_SourcePrimitiveAttributeNetLabelResult** — 网络标签结果
+- **ISCH_SourcePrimitiveAttributeUpdateNetLabelOptions** — 网络标签修改选项
+- **ISCH_SourcePrimitiveComponentUpdateAttributeOptions** — 器件属性显示与位置修改选项
+- **ISCH_SourcePrimitiveComponentUpdateAttributeResult** — 器件属性修改结果
+- **PCB_PrimitiveAttribute** — PCB & 封装 / 属性图元类
+- **SCH_PrimitiveAttribute** — 原理图 & 符号 / 属性图元类
+- **SCH_SourcePrimitiveAttribute** — 原理图 & 符号 / 源数据属性类
+- **IPCB_PrimitiveComponent** — 器件图元
+  - methods: setAttribute
+- **SCH_SourcePrimitiveComponent** — 原理图 & 符号 / 源数据器件类
+  - methods: updateAttribute
+
+---
+
+# 重点类方法细查
+
+## DMT_Project
+
+```json
+{
+  "title": "文档树 / 工程管理类",
+  "visibility": "public",
+  "methods": [
+    {
+      "name": "openProject",
+      "comment": "打开工程",
+      "visibility": "public",
+      "hasRemarks": true
+    },
+    {
+      "name": "createProject",
+      "comment": "创建工程",
+      "visibility": "beta",
+      "hasRemarks": true
+    },
+    {
+      "name": "modifyProjectFriendlyName",
+      "comment": "修改工程友好名称",
+      "hasRemarks": false
+    },
+    {
+      "name": "modifyProjectDescription",
+      "comment": "修改工程描述",
+      "hasRemarks": false
+    },
+    {
+      "name": "modifyProjectCollaborationMode",
+      "comment": "修改工程协作模式",
+      "hasRemarks": true
+    },
+    {
+      "name": "moveProject",
+      "comment": "移动工程",
+      "hasRemarks": false
+    },
+    {
+      "name": "moveProjectToFolder",
+      "comment": "移动工程到文件夹",
+      "visibility": "public",
+      "hasRemarks": true
+    },
+    {
+      "name": "copyProject",
+      "comment": "复制工程",
+      "hasRemarks": false
+    },
+    {
+      "name": "getAllProjectsUuid",
+      "comment": "获取所有工程的 UUID",
+      "visibility": "public",
+      "hasRemarks": true
+    },
+    {
+      "name": "getProjectInfo",
+      "comment": "获取工程属性",
+      "visibility": "public",
+      "hasRemarks": true
+    },
+    {
+      "name": "getCurrentProjectInfo",
+      "comment": "获取当前工程的详细属性",
+      "visibility": "public",
+      "hasRemarks": true
+    },
+    {
+      "name": "deleteProject",
+      "comment": "删除工程",
+      "hasRemarks": false
+    },
+    {
+      "name": "waitForReady",
+      "comment": "等待工程就绪",
+      "visibility": "beta",
+      "hasRemarks": true
+    },
+    {
+      "name": "getReadyState",
+      "comment": "获取工程的就绪状态",
+      "visibility": "beta",
+      "hasRemarks": true
+    }
+  ],
+  "callPath": "dmt_Project"
+}
+```
+
+## DMT_Board
+
+```json
+{
+  "title": "文档树 / 板子管理类",
+  "remarks": "在当前打开的工程内进行板子管理的相关操作\n\n工程树异步刷新；写操作或读取列表后得到旧数据时，先调用 {@link DMT_Project.waitForReady | waitForReady} 等待后重试",
+  "visibility": "public",
+  "methods": [
+    {
+      "name": "createBoard",
+      "comment": "创建板子",
+      "visibility": "beta",
+      "hasRemarks": true
+    },
+    {
+      "name": "modifyBoardName",
+      "comment": "修改板子名称",
+      "visibility": "public",
+      "hasRemarks": true
+    },
+    {
+      "name": "copyBoard",
+      "comment": "复制板子",
+      "visibility": "public",
+      "hasRemarks": true
+    },
+    {
+      "name": "getBoardInfo",
+      "comment": "获取板子的详细属性",
+      "visibility": "public",
+      "hasRemarks": true
+    },
+    {
+      "name": "getAllBoardsInfo",
+      "comment": "获取工程内所有板子的详细属性",
+      "visibility": "public",
+      "hasRemarks": true
+    },
+    {
+      "name": "getCurrentBoardInfo",
+      "comment": "获取当前板子的详细属性",
+      "visibility": "public",
+      "hasRemarks": true
+    },
+    {
+      "name": "deleteBoard",
+      "comment": "删除板子",
+      "visibility": "public",
+      "hasRemarks": true
+    }
+  ],
+  "callPath": "dmt_Board"
+}
+```
+
+---
+
+# 汇总
+
+| 关键词 | 命中数 |
+|---|---|
+| project | 28 |
+| create | 77 |
+| schematic | 22 |
+| place | 8 |
+| component | 49 |
+| wire | 11 |
+| net | 51 |
+| pcb | 199 |
+| layout | 6 |
+| route | 8 |
+| drc | 10 |
+| erc | 13 |
+| export | 8 |
+| bom | 7 |
+| gerber | 4 |
+| library | 33 |
+| search | 24 |
+| symbol | 32 |
+| footprint | 48 |
+| save | 10 |
+| document | 42 |
+| board | 17 |
+| outline | 2 |
+| via | 5 |
+| text | 17 |
+| attribute | 14 |
+---
+
+# 冒烟测试实测结论（2026-12-08）
+
+## invoke 机制（已实测）
+- 入口：`lceda-pro invoke --session <id> --code-file <path> [--timeout ms]`
+- 代码体 = async 函数体，经 `__CLI__.args` 取参；`eda.<callPath>.<method>(...)` 调用编辑器 API
+- **`ok:true` 只代表代码跑完，不代表业务成功**（官方文档原文）→ 必须在代码内自验业务结果、失败即 throw（印证本项目"不假装成功"设计）
+- 大代码走 `--code-file`（绕开 Windows ~32KB 命令行长度限制）
+- callPath 命名：类名 `SCH_SourcePrimitiveComponent` → `eda.sch_SourcePrimitiveComponent`（首字母小写驼峰）
+
+## 测试 1：库搜索 lib.* —— ✅ 实查打通
+`eda.lib_Device.search('NE555', undefined, undefined, undefined, 5, 1)` → 459ms 返回 5 条真实器件：
+
+| name | supplierId(立创编号) | uuid |
+|---|---|---|
+| NE555 | C504549 | bb2944d3... |
+| NE555PE4 | C2859604 | 7a95fef8... |
+| NE555PSRG4 | C2666912 | 2391879b... |
+| NE555_C504550 | C504550 | 0fcc71c6... |
+| NE555DRE4 | C2666996 | a8d1ef1c... |
+
+→ **防幻觉白名单的数据源已通**：LLM 只能从这里返回的真实编号里选，编造型号无法进入下游。
+→ 注意：`search` 为模糊搜索，可能返回社区伪编号（C99xxxxxxx），精确检索用 `searchByProperties`，批量选型用 `batchSearchDevices`。
+
+## 测试 2：建工程 DMT_Project.createProject —— ⛔ 阻塞（客户端未登录）
+- `eda.dmt_Project.createProject(...)` 抛 `TypeError: Cannot read properties of undefined (reading 'uuid')`
+- `eda.dmt_Project.getAllProjectsUuid()` → `[]`（个人空间零工程）
+- `eda.dmt_Workspace.getCurrentWorkspaceInfo()` → `{uuid:'Personal'}`（工作区在，库服务 ready）
+- `eda.sys_Environment.getUserInfo()` → `{}`（**空 = 未登录嘉立创账号**）
+- **根因**：建工程需登录态，库搜索不需。登录后重试即可。
+
+## 已确认可用的回写/读取 API（按 8 阶段链路映射）
+| 链路阶段 | API 类.方法 | 状态 |
+|---|---|---|
+| 建工程 | DMT_Project.createProject / getProjectInfo / waitForReady | 待登录验证 |
+| 建原理图页 | DMT_Schematic.createSchematic / createSchematicPage | 已确认存在 |
+| 放器件 | SCH_SourcePrimitiveComponent.add（源数据级，异步落盘） | 已确认存在 |
+| 连线 | SCH_SourcePrimitiveWire.add | 已确认存在 |
+| 网络符号 | SCH_SourcePrimitiveComponent.addNetFlag | 已确认存在 |
+| 网表导出 | PCB_ManufactureData.getNetlistFile | 已确认存在 |
+| DRC | PCB_Drc.check + 规则配置读写 | 已确认存在 |
+| 导出制造文件 | PCB_ManufactureData.getGerberFile / getBomFile / getPickAndPlaceFile | 已确认存在 |
+| 布局布线 | SCH_Document.autoLayout / autoRouting；PCB 侧 199 命中 | 已确认存在 |
+| 落盘屏障 | SCH_SourceDocument.waitForPersistReady；画布一致性 SCH_Document.waitForAllDocsConsistent | 已确认（印证 1.2s 屏障） |
+
+## 测试 2 复测（登录后，2026-12-08 11:20）—— ✅ 建工程打通 + ⚠️ 删除受限
+- 登录态确认：`sys_Environment.getUserInfo()` → `{username:'eda_mplvvptj', uuid:'26ee7df6...', customerCode:'13934692A'}`（headless 与 GUI 会话一致）
+- **建工程成功**：`createProject` 返回 uuid `ebcab0de...`，1725ms；`getProjectInfo` 回读 friendlyName 正确
+- `getAllProjectsUuid()` 恒返回 `[]`、`getReadyState()` 恒 `notLoaded`（两个会话皆然）——**工程列表/文档树在 CLI 会话中不加载**，枚举工程须走 `dmt_Workspace.getWorkspaceTree()`（实测返回全部 7 个工程，可靠）
+- **`deleteProject` 静默返回 false（无异常）**：headless/GUI 会话均失败，`waitForReady` 无效；`dmt_SourceProject.closeVirtualProject/getAllVirtualOpenedProjects` 返回「尚未实现」→ 删除依赖文档树 UI 加载，CLI 链路暂无法删除工程
+- **翻车记录 #1**：探测工程 `W2B探测_w2b-probe-1796699776911`（uuid ebcab0de995d4367911106452fe32d1b）残留在账号 Personal 空间，需 GUI 手动删除
+- **架构影响**：eda.* 实装时——①工程枚举用 getWorkspaceTree 不用 getAllProjectsUuid；②清理类操作（删工程）标注 manual 交用户 GUI；③每步写操作后必须回读验证（ok:true ≠ 业务成功，本测试三连验证该铁律）
