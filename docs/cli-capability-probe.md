@@ -1066,3 +1066,42 @@
   → **验证铁律升级**：写操作后的验证必须以 `getWorkspaceTree()`（树视图）为准；返回值与 getProjectInfo 均不可作验证依据
   → 用户 GUI 无需手动清理，账号空间已干净（6 个旧工程均为用户历史作品）
 - **架构影响**：eda.* 实装时——①工程枚举用 getWorkspaceTree 不用 getAllProjectsUuid；②清理类操作（删工程）标注 manual 交用户 GUI；③每步写操作后必须回读验证（ok:true ≠ 业务成功，本测试三连验证该铁律）
+
+## Phase 2 全链路实机冒烟（2026-12-08）—— ✅ pipeline 28 工具跑通一句话→出板
+
+`tests/live_smoke_pipeline.py`（W2B_LIVE=1）用代码代替 LLM 按 STAGES 顺序调用
+`pipeline.build_tools` 产出的 28 个工具 handler，验证绑定无误、状态传递正确。
+实测链路（全部真实动作，非 mock）：
+
+| 阶段 | 动作 | 实测结果 |
+|---|---|---|
+| 建工程 | eda_new_project | 15.8s，projectUuid + Schematic1/P1/PCB1/Board1 |
+| 选型 | search_components ×4 | 0.8~1.6s/次，真编号入白名单 |
+| 放器件 | eda_place_component ×4 | 2.0~2.3s/颗，自动位号 U1/R1/C1/LED1，网格布局 |
+| 防幻觉 | 放 C999999999 | **PermissionError 拦截生效** |
+| 连线 | eda_get_pin_table + eda_wire ×2 | L 形折线，返回真实 wireId |
+| 校验 | eda_save_schematic + eda_export_netlist + run_rule_scan | 命中 PWR-001/TST-002，apply_fix 三分类 |
+| PCB | eda_create_pcb + eda_import_changes + eda_autoroute | 导入 force 全量，自动布局成功 4/4 |
+| DRC | eda_run_drc | passed=False errors=1（如实记录，冒烟电路不追求清零）|
+| 导出 | gerber/bom/pickplace + verify_outputs | 8711B zip / 7064B xlsx / 7314B，missing=[] |
+
+**关键结论**：制造三件套 base64 回传落盘成功；白名单硬拦截在放器件前挡住幻觉编号；
+DRC 未清零时系统如实报告 passed=False，不谎报（对应官方"不得虚构使用效果"）。
+
+### 翻车记录汇总（#2~#9，实机纠正官方文档/直觉）
+
+> #1（deleteProject 返回值不可信）见上一节。以下 #2~#9 为 Phase 2 实装中新发现，
+> 均已转化为代码铁律或注释，此处归档为评审证据。
+
+- **翻车记录 #2**：`createProject` 后工程**已自动初始化** Board1 + Schematic1 + P1（官方文档称"不初始化任何文档"不符）→ `ensure_schematic` 改为读 data 树复用已存在的原理图，不重复创建
+- **翻车记录 #3**：`openDocument` 只认 **page 级 uuid**（传 schematic uuid 返回 null），tabId 格式 `pageUuid@projectUuid` → `open_project` 三段式先取 page uuid 再激活
+- **翻车记录 #4**：原理图导线只允许**水平/垂直段**（斜线报 WIRE_GEOMETRY_INVALID）→ `connect_pins` 一律走 L 形折线（中间拐点）
+- **翻车记录 #5**：可选参数传 `null` 报 PARAM_INVALID（如 designator/net/subPartName）→ JS 侧条件展开完全省略字段，不传 null
+- **翻车记录 #6**：`createPcb` 会造**游离 PCB**（与 Board 无关联，importChanges 失败）→ `ensure_pcb` 复用 data 树里已存在的 PCB1
+- **翻车记录 #7**：布局布线真入口在 `pcb_Document`（非官方速查易误认的 `sch_Document`）→ `auto_layout_route.js` 调 `pcb_Document.importChanges/autoLayout/autoRouting`
+- **翻车记录 #8（防幻觉关键漏洞，本轮实机冒烟发现）**：`lib_Device.search` 是**模糊搜索**，社区库伪编号（`C99` 开头 11 位，如 C9900024222）经常排在真编号前面——实测 `'0603 1k 电阻'` 前 8 条**全是伪编号**。旧 `_parse_live_items` 只过滤空 supplierId，伪编号穿透白名单被放上板（立创商城查无此料，下单即废板）
+  → 新增 `is_real_lcsc()`：真编号 = `C`+6~9 位数字且不以 C99 开头；宁可误杀让用户换词，绝不放行伪编号。3 条单测覆盖
+- **翻车记录 #9（本轮实机冒烟发现）**：`sch_SourcePin.getGeometry` 返回字段是 **`pinNumber`/`pinName`**（不是直觉的 `number`/`name`）→ `_pin_point` 连线引脚匹配一度全 None，连线失败。已按实测字段名修正
+- **附带修正**：`_infer_category` 曾把电解电容 `10UF50VC110GL`（型号无 capacitor 字样）误判为 resistor → 补"容值/阻值"描述词 + `CAP-`/`R` 封装前缀判据；新增 `_parse_description_params` 从 description 解析 capacitance/voltage/resistance 喂给规则引擎（SEL-002 耐压校验依赖）
+
+**教训（写入方法论）**：实机冒烟不可省。#8/#9 这类字段名/数据形态问题，纯离线单测（mock）永远发现不了——只有真实 invoke 才暴露。"ok:true ≠ 业务成功"在本轮再次应验：add_wire 返回 ok 但 wireId 一度为 null（读错字段），靠回读真实网表才发现。

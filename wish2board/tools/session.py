@@ -1,0 +1,229 @@
+"""BoardSession —— 一次"许愿→出板"的工程上下文。
+
+EdaWriter 是无状态的动作集合；BoardSession 持有状态：
+    会话 id、工程 uuid、原理图/图页名、PCB uuid、产物目录。
+所有 eda_* 工具经它读写，保证工具间不靠 LLM 记忆传递上下文
+（LLM 只传"意图参数"，坐标/uuid 等易错信息由代码保管）。
+
+产物落盘（2026-12-08 实测）：CLI 返回的 File 对象在编辑器沙箱里，
+沙箱无 require('fs')，文件必须经 stdout 回传 base64 再本地写盘。
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import time
+from pathlib import Path
+from typing import Any
+
+from .eda import EDAClient, EDAError
+from .lib import ComponentLibrary
+from .write import EdaWriter, _js
+
+
+class BoardSession:
+    """一次出板任务的工程上下文 + 产物管理。"""
+
+    def __init__(self, eda: EDAClient, out_dir: Path):
+        self.eda = eda
+        self.out_dir = Path(out_dir)
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        self.artifacts_dir = self.out_dir / "artifacts"
+        self.artifacts_dir.mkdir(exist_ok=True)
+        self.session_id: str | None = None
+        self.writer: EdaWriter | None = None
+        # 工程上下文（代码保管，不靠 LLM 记忆）
+        self.project_uuid: str | None = None
+        self.project_name: str | None = None
+        self.schematic_uuid: str | None = None
+        self.schematic_name: str | None = None
+        self.page_name: str | None = None
+        self.pcb_uuid: str | None = None
+        self.board_name: str | None = None
+        self.placed: list[dict[str, Any]] = []     # 已放置器件（primitiveId/designator/lcsc）
+        self.wires: int = 0
+
+    # ---------- 会话 ----------
+    def ensure_session(self) -> EdaWriter:
+        if self.writer is not None:
+            return self.writer
+        sessions = self.eda.session_list().get("value") or []
+        headless = [s for s in sessions if s.get("headless") and s.get("status") == "alive"]
+        if headless:
+            self.session_id = headless[0]["sessionId"]
+        else:
+            opened = self.eda.raw(["open", "--headless", "true"])
+            self.session_id = (opened.get("value") or {})["sessionId"]
+            self.eda.barrier(2.0)   # 新会话冷启动：库列表约 2s 才 ready（官方 remarks）
+        self.writer = EdaWriter(self.eda, self.session_id)
+        return self.writer
+
+    # ---------- 工程 ----------
+    def ensure_project(self, friendly_name: str) -> dict[str, Any]:
+        w = self.ensure_session()
+        result = w.ensure_project(friendly_name)
+        self.project_uuid = result["projectUuid"]
+        self.project_name = result.get("friendlyName") or friendly_name
+        # 打开工程 + 激活原理图页（画布 API 前置链）
+        w.open_project(self.project_uuid)
+        sch = w.ensure_schematic(self.project_uuid, "Schematic1")
+        self.schematic_uuid = sch["schematicUuid"]
+        self.schematic_name = sch["schematicName"]
+        self.page_name = sch["pageName"]
+        w.open_project(self.project_uuid, document_uuid=sch["pageUuid"])
+        pcb = w.ensure_pcb(self.project_uuid)
+        self.pcb_uuid = pcb["pcbUuid"]
+        self.board_name = pcb["boardName"]
+        return {
+            "ok": True,
+            "projectUuid": self.project_uuid,
+            "created": result["created"],
+            "schematic": self.schematic_name,
+            "page": self.page_name,
+            "pcb": pcb["pcbName"],
+            "board": self.board_name,
+        }
+
+    def require_project(self) -> str:
+        if not self.project_uuid:
+            raise EDAError("工程未创建：先调用 eda_new_project")
+        return self.project_uuid
+
+    # ---------- 器件放置（白名单硬拦截 + 网格布局，坐标由代码算）----------
+    def place_component(self, lib: ComponentLibrary, lcsc_id: str,
+                        designator: str | None = None,
+                        rotation: float | None = None) -> dict[str, Any]:
+        """按实查到的立创编号放置器件。
+
+        防幻觉三道闸的第 3 道：lib.guard() 白名单硬拦截，
+        未经 search 实查的编号在这里直接 PermissionError。
+        坐标用网格布局（列距 180 / 行距 160），LLM 不传坐标——
+        易错信息一律代码保管。designator 不指定时由引擎自动分配
+        （翻车记录：手传重复位号会 DUPLICATE_DESIGNATOR）。
+        """
+        w = self.ensure_session()
+        self.require_project()
+        comp = lib.guard(lcsc_id)          # 不在白名单 → PermissionError，LLM 被迫重选
+        n = len(self.placed)
+        row, col = divmod(n, 10)
+        x = 200 + col * 180
+        y = 150 + row * 160
+        result = w.place_component(
+            self.project_uuid, self.schematic_name, self.page_name,
+            library_uuid=comp.library_uuid, name=comp.name,
+            x=x, y=y, designator=designator, rotation=rotation,
+        )
+        entry = {
+            "primitiveId": result.get("primitiveId"),
+            "designator": result.get("designator"),
+            "lcsc_id": lcsc_id,
+            "name": comp.name,
+            "x": x, "y": y,
+        }
+        self.placed.append(entry)
+        return {"ok": True, **entry}
+
+    def pin_table(self, designator: str) -> dict[str, Any]:
+        """读某位号器件的引脚绝对坐标表（连线端点依据）。"""
+        w = self.ensure_session()
+        entry = self._find_placed(designator)
+        pins = w.get_pin_geometry(self.project_uuid, self.schematic_name,
+                                  self.page_name, entry["primitiveId"])
+        return {"ok": True, "designator": entry["designator"], "pins": pins}
+
+    def connect_pins(self, a: str, a_pin: str, b: str, b_pin: str,
+                     net: str) -> dict[str, Any]:
+        """按 位号+引脚名 连一根线（L 形折线，同名 net 自动并入同一网络）。
+
+        端点坐标从真实引脚几何取，LLM 只给逻辑意图（谁连谁）。
+        实测业务规则 WIRE_GEOMETRY_INVALID：导线只允许水平/垂直段。
+        """
+        w = self.ensure_session()
+        self.require_project()
+        p1 = self._pin_point(a, a_pin)
+        p2 = self._pin_point(b, b_pin)
+        if p1["y"] == p2["y"]:
+            line = [[p1["x"], p1["y"]], [p2["x"], p2["y"]]]
+        else:
+            mid_x = (p1["x"] + p2["x"]) / 2
+            line = [[p1["x"], p1["y"]], [mid_x, p1["y"]],
+                    [mid_x, p2["y"]], [p2["x"], p2["y"]]]
+        result = w.add_wire(self.project_uuid, self.schematic_name,
+                            self.page_name, line, net=net)
+        self.wires += 1
+        return {"ok": True, "net": net, "line": line, "wireId": result.get("wireId")}
+
+    def _find_placed(self, designator: str) -> dict[str, Any]:
+        for entry in self.placed:
+            if str(entry.get("designator", "")).upper() == str(designator).upper():
+                return entry
+        raise EDAError(
+            f"位号 {designator} 未找到。已放置: "
+            f"{[e.get('designator') for e in self.placed]}")
+
+    def _pin_point(self, designator: str, pin: str) -> dict[str, Any]:
+        w = self.ensure_session()
+        entry = self._find_placed(designator)
+        pins = w.get_pin_geometry(self.project_uuid, self.schematic_name,
+                                  self.page_name, entry["primitiveId"])
+        key = str(pin).upper()
+        # 实测 2026-12-08：sch_SourcePin.getGeometry 返回字段为
+        # pinNumber / pinName（不是 number / name），x/y 为引脚端点绝对坐标
+        for p in pins:
+            if (str(p.get("pinName", "")).upper() == key
+                    or str(p.get("pinNumber", "")) == str(pin)):
+                return p
+        avail = [(p.get("pinNumber"), p.get("pinName")) for p in pins]
+        raise EDAError(f"{designator} 没有引脚 '{pin}'。可用引脚(pinNumber,pinName): {avail}")
+
+    # ---------- 产物落盘（File 经 base64 回传）----------
+    def save_file_artifact(self, kind: str) -> dict[str, Any]:
+        """导出制造文件（gerber/bom/pickplace）并 base64 回传落盘。"""
+        w = self.ensure_session()
+        self.require_project()
+        # 制造导出要求 PCB 文档激活（实测：原理图激活时 getGerberFile 返回 null）
+        w.open_project(self.project_uuid, document_uuid=self.pcb_uuid)
+        resp = self.eda.run_js(self.session_id, _js("export_manufacture"),
+                               {"kind": kind, "withContent": True}, timeout_ms=180000)
+        value = resp.get("value") or {}
+        b64 = value.get("b64")
+        if not b64:
+            raise EDAError(f"{kind} 导出内容回传为空: {json.dumps(value, ensure_ascii=False)[:300]}")
+        data = base64.b64decode(b64)
+        dest = self.artifacts_dir / str(value.get("name") or f"{kind}.bin")
+        dest.write_bytes(data)
+        if value.get("size") and len(data) != int(value["size"]):
+            raise EDAError(f"{kind} 落盘字节数不符：{len(data)} != {value['size']}")
+        return {"ok": True, "kind": kind, "path": str(dest), "bytes": len(data), "name": dest.name}
+
+    # ---------- 网表 ----------
+    def export_netlist(self) -> dict[str, Any]:
+        """画布级网表读取（JLCEDA JSON）+ 落盘，供规则引擎校验。"""
+        w = self.ensure_session()
+        self.require_project()
+        text = w.get_netlist("JLCEDA")
+        if not text or not text.strip():
+            raise EDAError("网表导出为空：原理图可能未保存或画布未就绪")
+        path = self.out_dir / "netlist.json"
+        path.write_text(text, encoding="utf-8")
+        return {"ok": True, "path": str(path), "text": text}
+
+    # ---------- 快照 ----------
+    def snapshot(self) -> dict[str, Any]:
+        return {
+            "session": self.session_id,
+            "project": {"uuid": self.project_uuid, "name": self.project_name},
+            "schematic": {"uuid": self.schematic_uuid, "name": self.schematic_name,
+                          "page": self.page_name},
+            "pcb": {"uuid": self.pcb_uuid, "board": self.board_name},
+            "placed_components": self.placed,
+            "wires_drawn": self.wires,
+        }
+
+    def dump_state(self) -> Path:
+        path = self.out_dir / "session-state.json"
+        path.write_text(json.dumps(self.snapshot(), ensure_ascii=False, indent=2),
+                        encoding="utf-8")
+        return path
+

@@ -298,11 +298,34 @@ def _cmd_run(cfg: Config, args: argparse.Namespace) -> int:
         return 3
 
     confirm = None if args.no_confirm else _cli_confirm
-    trace = run_wish(cfg, eda, provider, args.wish, out_dir, on_confirm=confirm)
+    ask = None if args.no_confirm else _cli_ask
+    trace = run_wish(cfg, eda, provider, args.wish, out_dir,
+                     on_confirm=confirm, on_ask=ask)
     trace_path = out_dir / "trace.json"
     trace.dump(trace_path)
     print(f"\n运行轨迹：{trace_path}")
+    state_path = out_dir / "session-state.json"
+    if state_path.is_file():
+        print(f"工程快照：{state_path}")
     return 0
+
+
+def _cli_ask(question: str, options: list[str]) -> str:
+    """ask_user 工具的 CLI 交互实现（非交互模式下 pipeline 自动降级）。"""
+    print(f"\n{'-' * 60}")
+    print(f"【Agent 提问】{question}")
+    for i, opt in enumerate(options or [], 1):
+        print(f"  {i}. {opt}")
+    print("-" * 60)
+    try:
+        answer = input("你的回答：").strip()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return ""
+    # 纯数字且在选项范围内 → 展开为选项原文
+    if answer.isdigit() and options and 1 <= int(answer) <= len(options):
+        answer = options[int(answer) - 1]
+    return answer
 
 
 def _cli_confirm(interrupt: Any) -> bool:

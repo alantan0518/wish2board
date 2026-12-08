@@ -32,9 +32,16 @@ class Component:
     name: str               # 型号
     package: str            # 封装，如 0603
     category: str = ""      # 电阻/电容/IC/连接器…
-    stock: int = 0
-    price: float = 0.0
+    stock: int | None = None   # None=接口未返回库存（诚实：未知≠缺货）
+    price: float | None = None
     params: dict[str, Any] = field(default_factory=dict)   # 阻值/容值/耐压等
+    # ---- 放置器件所需的真实库坐标（2026-12-08 实测：add 需要 libraryUuid+name）----
+    device_uuid: str = ""        # lib_Device.search 返回的器件 uuid
+    library_uuid: str = ""       # 器件所在库 uuid（放置必传）
+    symbol_uuid: str = ""        # 符号 uuid（放置前读几何用）
+    symbol_library_uuid: str = ""
+    footprint_uuid: str = ""
+    description: str = ""
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -45,14 +52,20 @@ class Component:
             "stock": self.stock,
             "price": self.price,
             "params": self.params,
+            "library_uuid": self.library_uuid,
+            "symbol_uuid": self.symbol_uuid,
+            "symbol_library_uuid": self.symbol_library_uuid,
+            "description": self.description,
         }
 
 
 class ComponentLibrary:
     """器件库：实查 + 白名单 + 库存校验。"""
 
-    def __init__(self, eda: EDAClient, whitelist_path: Path | None = None):
+    def __init__(self, eda: EDAClient, whitelist_path: Path | None = None,
+                 session_id: str | None = None):
         self.eda = eda
+        self.session_id = session_id      # 实查走 invoke 需要会话（None 时惰性解析）
         self.whitelist: dict[str, Component] = {}
         self._queries: list[dict[str, Any]] = []
         if whitelist_path and whitelist_path.is_file():
@@ -81,6 +94,22 @@ class ComponentLibrary:
                 self._admit(comp)
 
     # ---------- 闸 1：实查 ----------
+    def resolve_session(self) -> str:
+        """惰性解析会话 id：优先已指定，其次复用已有会话，最后新开 headless 会话。"""
+        if self.session_id:
+            return self.session_id
+        try:
+            sessions = self.eda.session_list().get("value") or []
+        except EDAError:
+            sessions = []
+        alive = [s for s in sessions if s.get("status") == "alive"]
+        if alive:
+            self.session_id = alive[0]["sessionId"]
+            return self.session_id
+        opened = self.eda.raw(["open", "--headless", "true"])
+        self.session_id = (opened.get("value") or {})["sessionId"]
+        return self.session_id
+
     def search(self, keyword: str, filters: dict[str, Any] | None = None, limit: int = 10) -> dict[str, Any]:
         """实查器件。返回的每个候选都自动进白名单，LLM 只能从这里 pick。
 
@@ -127,31 +156,20 @@ class ComponentLibrary:
         }
 
     def _search_live(self, keyword: str, filters: dict[str, Any], limit: int) -> list[Component]:
-        """经嘉立创EDA客户端查询器件库（客户端本身能访问立创器件库网络）。
+        """经嘉立创EDA客户端实查立创商城（2026-12-08 实测打通）。
 
-        具体 invoke 的函数名必须运行时从 `lceda-pro doc api` / `--help` 发现，
-        不可凭记忆硬编码 → 这里先探测，探测不到就抛错触发降级。
+        走 tools/write.py 的 search_device（内部 invoke lib_Device.search），
+        返回真实 立创编号/libraryUuid/symbol/footprint —— 这正是防幻觉白名单的数据源。
         """
-        try:
-            help_text = self.eda.discover_commands("lib")
-        except EDAError as exc:
-            raise RuntimeError(f"无法发现器件查询命令: {exc}") from exc
-
-        value = str(help_text.get("value", ""))
-        if not value.strip():
-            raise RuntimeError("CLI 未返回器件查询相关命令")
-
-        # 运行时发现的命令存在才调用；具体函数名以本机版本为准
-        for func in ("LIB_Search.search", "LIB_Device.search", "LIB_Component.search"):
-            if func.split(".")[0] in value:
-                try:
-                    resp = self.eda.invoke(
-                        func, {"keyword": keyword, "limit": limit, **filters}
-                    )
-                    return _parse_search_value(resp.get("value"))
-                except EDAError:
-                    continue
-        raise RuntimeError("本机 CLI 版本未暴露可用的器件搜索函数，请查阅 lceda-pro doc api")
+        from .write import EdaWriter
+        session_id = self.resolve_session()
+        writer = EdaWriter(self.eda, session_id)
+        items = writer.search_device(keyword, page_size=max(limit, 5), page=1)
+        results = _parse_live_items(items)
+        # 本地过滤（实查接口不支持细粒度过滤，返回后按 filters 收窄）
+        if filters:
+            results = [c for c in results if _match_filters(c, filters)]
+        return results[:limit]
 
     def _search_preset(self, keyword: str, filters: dict[str, Any], limit: int) -> list[Component]:
         """降级：在预置白名单里做本地匹配。"""
@@ -178,9 +196,14 @@ class ComponentLibrary:
                 f"器件编号可能为 AI 编造。请先调用 search() 获取真实候选，再从 candidates 中选择。"
                 f"当前白名单共 {len(self.whitelist)} 颗。"
             )
-        if comp.stock <= 0:
+        if comp.stock is not None and comp.stock <= 0:
             raise PermissionError(
                 f"器件 {comp.name}({comp.lcsc_id}) 库存为 0，无法贴片。请调用 alternatives() 换料。"
+            )
+        if not comp.library_uuid or not comp.name:
+            raise PermissionError(
+                f"器件 {comp.name}({comp.lcsc_id}) 缺少放置所需库坐标（library_uuid/name），"
+                f"可能来自预置白名单而非实查。放置需要实查结果，请重新 search()。"
             )
         return comp
 
@@ -191,58 +214,161 @@ class ComponentLibrary:
         return {"ok": True, **comp.as_dict()}
 
     def alternatives(self, lcsc_id: str, limit: int = 5) -> dict[str, Any]:
-        """换料：同参数、有货的替代品（对应规则 SEL-003 / DFM-002）。"""
+        """换料：同类别、非零库存的替代品（对应规则 SEL-003 / DFM-002）。
+
+        注意：库存未知（None）不视为缺货——实查接口未返回库存字段时诚实标注，
+        不假装知道。params 全等匹配过于苛刻（真实场景参数名不统一），放宽为类别匹配。
+        """
         origin = self.whitelist.get(lcsc_id)
         if not origin:
             return {"ok": False, "error": f"{lcsc_id} 不在白名单"}
         cands = [
             c.as_dict()
             for c in self.whitelist.values()
-            if c.lcsc_id != lcsc_id and c.stock > 0 and c.category == origin.category
-            and c.params == origin.params
+            if c.lcsc_id != lcsc_id and c.stock != 0 and c.category == origin.category
         ][:limit]
         return {"ok": bool(cands), "origin": origin.as_dict(), "alternatives": cands}
 
     def audit(self) -> dict[str, Any]:
         """BOM 合规审计：全立创编号 + 有货（官方验收硬指标）。"""
-        no_stock = [c.as_dict() for c in self.whitelist.values() if c.stock <= 0]
+        no_stock = [
+            c.as_dict() for c in self.whitelist.values()
+            if c.stock is not None and c.stock <= 0
+        ]
+        unknown_stock = [
+            c.as_dict() for c in self.whitelist.values()
+            if c.stock is None
+        ]
         return {
             "ok": not no_stock,
             "total_admitted": len(self.whitelist),
             "queries": self._queries,
             "out_of_stock": no_stock,
+            "stock_unknown": unknown_stock,
         }
 
 
-def _parse_search_value(value: Any) -> list[Component]:
-    """把 CLI 返回的搜索结果解析成 Component 列表。"""
-    items: list[Any] = []
-    if isinstance(value, list):
-        items = value
-    elif isinstance(value, dict):
-        for key in ("list", "items", "data", "result", "components"):
-            if isinstance(value.get(key), list):
-                items = value[key]
-                break
+def _infer_category(name: str, description: str, footprint: str) -> str:
+    """从型号/描述/封装粗分类别（供 alternatives 同类匹配与规则引擎）。
 
+    2026-12-08 实机采样补充判据：
+        - description 含"容值"→ 电容（电解/钽电容型号里常无 capacitor 字样，
+          如 10UF50VC110GL 曾被误判为 resistor）
+        - description 含"阻值"→ 电阻
+        - footprint 以 CAP- 开头 → 电容；R0603/R0805 等 → 电阻
+    """
+    hay = f"{name} {description} {footprint}".lower()
+    if "电容" in hay or "capacitor" in hay or "容值" in hay or footprint.upper().startswith("CAP-") \
+            or " mlcc" in hay:
+        return "capacitor"
+    if "电阻" in hay or "resistor" in hay or "阻值" in hay:
+        return "resistor"
+    if "inductor" in hay or "电感" in hay or "磁珠" in hay or "bead" in hay:
+        return "inductor"
+    if "led" in hay or "发光" in hay:
+        return "led"
+    if "diode" in hay or "二极管" in hay:
+        return "diode"
+    if "connector" in hay or "插座" in hay or "排针" in hay or "usb" in hay.replace(" ", ""):
+        return "connector"
+    if "regulator" in hay or "ldo" in hay or "稳压" in hay:
+        return "regulator"
+    if "crystal" in hay or "晶振" in hay:
+        return "crystal"
+    return "ic"
+
+
+# description 结构化参数键 → params 标准键（2026-12-08 实测：
+# 立创实查的 description 形如 "容值:10uF;精度:±20%;额定电压:50V;..."，
+# 解析后喂给规则引擎 —— SEL-002 耐压校验等依赖 voltage/capacitance 参数）
+_PARAM_KEY_MAP = {
+    "容值": "capacitance", "精度": "tolerance", "额定电压": "voltage",
+    "耐压": "voltage", "阻值": "resistance", "功率": "power",
+    "额定电流": "current", "类型": "dielectric",
+}
+
+
+def _parse_description_params(description: str) -> dict[str, str]:
+    """从 description 解析 key:value;... 结构化参数（尽力而为，解析不出不报错）。"""
+    params: dict[str, str] = {}
+    for seg in str(description or "").replace("；", ";").split(";"):
+        if ":" not in seg and "：" not in seg:
+            continue
+        seg = seg.replace("：", ":")
+        key, _, value = seg.partition(":")
+        key, value = key.strip(), value.strip()
+        if not key or not value:
+            continue
+        std = _PARAM_KEY_MAP.get(key)
+        if std:
+            # voltage/current/power 存纯数值（规则引擎 SEL-002 直接 float()）；
+            # capacitance/resistance 保留原串（引擎的 _parse_component_value 认 10uF/5.1k）
+            params[std] = _leading_number(value) if std in ("voltage", "current", "power") else value
+    return params
+
+
+def _leading_number(text: str) -> str:
+    """提取前导数值：'50V'→'50'，'±20%'→'20'，'120mA@100KHz'→'120'。提不出返回空串。"""
+    import re
+    m = re.search(r"\d+(?:\.\d+)?", str(text))
+    return m.group(0) if m else ""
+
+
+def is_real_lcsc(supplier_id: str) -> bool:
+    """判定是否为立创商城真编号（2026-12-08 实机采样校准，翻车记录 #8）。
+
+    实测规律：
+        真编号   C + 6~9 位数字（C504549 / C2859604 / C55186584 / C48970423）
+        社区伪编号 C99 + 8 位数字，共 11 位（C9900024222 / C9900089298）
+                 —— 社区贡献库的本地序号，立创商城查无此料，下单即翻车。
+    判据：长度 ≤9 且不以 C99 开头。宁可判伪误杀（让用户换关键词），
+    不可放行伪编号进白名单 —— BOM 合规是官方验收硬指标。
+    """
+    s = str(supplier_id or "").strip()
+    if not s.startswith("C") or not s[1:].isdigit():
+        return False
+    if len(s) > 10:            # C99xxxxxxxx = 11 位，全部为社区伪编号
+        return False
+    if s.startswith("C99"):
+        return False
+    return True
+
+
+def _parse_live_items(items: list[dict[str, Any]]) -> list[Component]:
+    """解析 search_device 的实测返回（2026-12-08 于 4.1.126 采样）。
+
+    字段：name / uuid / supplierId(=立创编号) / libraryUuid / symbolUuid /
+          symbolLibraryUuid / footprintUuid / footprintName / description
+    注意：接口不返回库存与价格 → stock/price 置 None（诚实：未知≠缺货）。
+    伪编号过滤：is_real_lcsc() 硬过滤 —— 实查接口是模糊搜索，社区库伪编号
+    （C99 开头 11 位）经常排在前面（实测 '0603 1k 电阻' 前 8 条全是伪编号），
+    必须在这里挡住，否则白名单形同虚设。
+    """
     out: list[Component] = []
-    for item in items:
+    for item in items or []:
         if not isinstance(item, dict):
             continue
-        lcsc = str(
-            item.get("lcsc") or item.get("lcscId") or item.get("productCode") or item.get("id") or ""
-        ).strip()
-        if not lcsc:
+        lcsc = str(item.get("supplierId") or "").strip()
+        if not is_real_lcsc(lcsc):
             continue
+        footprint = str(item.get("footprintName") or "")
+        description = str(item.get("description") or "")
+        name = str(item.get("name") or "")
         out.append(
             Component(
                 lcsc_id=lcsc,
-                name=str(item.get("name") or item.get("title") or ""),
-                package=str(item.get("package") or item.get("encapStandard") or ""),
-                category=str(item.get("category") or item.get("catalogName") or ""),
-                stock=int(item.get("stock") or item.get("inventory") or 0),
-                price=float(item.get("price") or 0),
-                params={k: v for k, v in item.items() if k in ("resistance", "capacitance", "voltage", "value")},
+                name=name,
+                package=footprint,
+                category=_infer_category(name, description, footprint),
+                stock=None,
+                price=None,
+                params=_parse_description_params(description),
+                device_uuid=str(item.get("uuid") or ""),
+                library_uuid=str(item.get("libraryUuid") or ""),
+                symbol_uuid=str(item.get("symbolUuid") or ""),
+                symbol_library_uuid=str(item.get("symbolLibraryUuid") or item.get("libraryUuid") or ""),
+                footprint_uuid=str(item.get("footprintUuid") or ""),
+                description=description,
             )
         )
     return out

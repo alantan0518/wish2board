@@ -159,6 +159,108 @@ def parse_normalized(data: dict[str, Any]) -> Netlist:
     return Netlist(parts=parts, nets=nets, meta=data.get("meta", {}) or {})
 
 
+# ---------- 真实 JLCEDA 网表解析（2026-12-08 实测样本校准）----------
+
+# 引脚名 → electrical 推断（实测网表 pinInfoMap 无电气类型，pinClass 为空，
+# 只能按引脚名启发式；这是已知限制，README 如实注明）
+_POWER_PIN_NAMES = {"VCC", "VDD", "VBUS", "VBAT", "VDDA", "VCC3V3", "VCC5V", "3V3", "5V", "VIN", "V_IN", "AVDD"}
+_GROUND_PIN_NAMES = {"GND", "VSS", "AGND", "DGND", "PGND", "VSSA", "EARTH"}
+
+# 位号前缀 → category 推断
+_CATEGORY_BY_PREFIX = {
+    "R": "resistor", "C": "capacitor", "L": "inductor", "D": "diode",
+    "LED": "led", "U": "ic", "IC": "ic", "J": "connector", "CN": "connector",
+    "P": "connector", "USB": "connector", "Y": "crystal", "X": "crystal",
+    "Q": "transistor", "T": "transistor", "SW": "switch", "S": "switch",
+    "F": "fuse", "FB": "inductor", "TP": "testpoint", "MH": "mounting",
+}
+
+
+def _infer_electrical(pin_name: str, net: str) -> str:
+    """引脚电气类型推断：优先引脚名，其次所连网络名。"""
+    up = (pin_name or "").upper().strip()
+    if up in _POWER_PIN_NAMES:
+        return "power"
+    if up in _GROUND_PIN_NAMES:
+        return "ground"
+    net_up = (net or "").upper()
+    if net_up in GROUND_NET_HINTS:
+        return "ground"
+    if net_up in POWER_NET_HINTS:
+        return "power"
+    return "unspecified"
+
+
+def _infer_category(refdes: str) -> str:
+    """位号前缀 → 器件类别。LED/FB 等长前缀优先。"""
+    up = refdes.upper()
+    for length in (3, 2, 1):
+        prefix = up[:length]
+        if prefix in _CATEGORY_BY_PREFIX:
+            return _CATEGORY_BY_PREFIX[prefix]
+    letters = "".join(ch for ch in up[:3] if ch.isalpha())
+    return _CATEGORY_BY_PREFIX.get(letters, "")
+
+
+def parse_jlceda(data: dict[str, Any]) -> Netlist:
+    """解析嘉立创EDA `sch_Netlist.getNetlist('JLCEDA')` 的真实 JSON。
+
+    实测结构（v2.0.0，2026-12-08 于 4.1.126 采样）：
+        components: { "gge1": { props: {Designator, Supplier Part(=立创编号),
+                    LCSC Part Name, Supplier Footprint, ...},
+                    pinInfoMap: { "1": {name, number, net, ...}, ... } } }
+        designRule / differentialPair / netClass ...（规则引擎暂不消费）
+
+    没有顶层 nets 字段 → 从 pinInfoMap 的 net 反推（parse_normalized 同款逻辑）。
+    """
+    parts: list[Part] = []
+    nets: dict[str, list[tuple[str, str]]] = {}
+
+    for _uid, comp in (data.get("components") or {}).items():
+        props = comp.get("props") or {}
+        refdes = str(props.get("Designator") or _uid)
+        pins: dict[str, Pin] = {}
+        for num, pinfo in (comp.get("pinInfoMap") or {}).items():
+            net = (pinfo.get("net") or "").strip() or None
+            pname = str(pinfo.get("name") or "")
+            pins[str(num)] = Pin(
+                number=str(pinfo.get("number") or num),
+                net=net,
+                electrical=_infer_electrical(pname, net or ""),
+            )
+            if net:
+                nets.setdefault(net, []).append((refdes, str(num)))
+        parts.append(
+            Part(
+                refdes=refdes,
+                value=str(props.get("LCSC Part Name") or props.get("DeviceName") or ""),
+                footprint=str(props.get("Supplier Footprint") or props.get("FootprintName") or ""),
+                lcsc=str(props.get("Supplier Part") or ""),
+                category=_infer_category(refdes),
+                pins=pins,
+                params={},
+            )
+        )
+
+    return Netlist(parts=parts, nets=nets, meta={
+        "format": "JLCEDA",
+        "version": str(data.get("version") or ""),
+        "projectId": str(data.get("projectId") or ""),
+    })
+
+
+def parse_netlist(data: dict[str, Any]) -> Netlist:
+    """自动识别格式并解析：JLCEDA 真实网表 or 本项目归一化网表。
+
+    判据（实测）：JLCEDA 有 components 且为 dict（键是 ggeN 之类 uid）；
+    归一化格式的 parts 是 list。
+    """
+    comps = data.get("components")
+    if isinstance(comps, dict) and comps:
+        return parse_jlceda(data)
+    return parse_normalized(data)
+
+
 def export_normalized(netlist: Netlist, path: str | Path) -> None:
     """把归一化网表写盘（作为评审可核验的中间产物）。"""
     path = Path(path)

@@ -1,30 +1,34 @@
 """端到端流水线：一句话 → 可打样的板子。
 
-当前进度（Phase 1）：阶段定义 + 确认点 + 轨迹记录已就绪；
-`eda.*` 回写动作（放器件/连线/布线）待 Phase 2 接入。
+Phase 2（2026-12-08）：20 个占位工具全部绑定真实实现。
+    - eda_* 回写动作 → BoardSession（会话/工程/坐标全由代码保管）
+    - arch_* 架构工具 → 确定性渲染落盘（框图/连线表/分区建议）
+    - ask_user → 非阻塞队列（on_ask 回调，CLI 注入 input）
+    - apply_fix → 确定性修复计划（deterministic 类），tool/manual 类如实报告
+    - verify_outputs / write_acceptance → 产物校验 + 验收报告落盘
 
 设计原则：
     1. 每阶段只暴露该阶段允许的工具（收窄 LLM 行动空间 = 降低幻觉与跑偏）
     2. 决策②（已确认）：两个确认点 —— 框图后、网表报告后
-       理由：a) 差异化价值需要演示空间（"让小白看懂设计"）
-             b) 官方评审要求演示"条件变化或出现异常时如何处理"
-             c) 在错误扩散前拦住，比 PCB 布完再返工便宜得多
     3. 每个阶段产出落盘（规格书/框图/审查报告），既是交付物也是评审证据
+    4. LLM 只传"意图参数"（谁连谁、放什么料），坐标/uuid 等易错信息
+       一律由 BoardSession 代码保管 —— 这是对"AI 幻觉出废板"的结构性防御
 """
 
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 from typing import Any, Callable
 
 from .agent import AgentLoop, ConfirmInterrupt, Stage, ToolDef, Trace
-from .config import Config
+from .config import Config, rules_search_paths
 from .provider import Provider
-from .rules import RULES
+from .rules import RULES, parse_netlist
 from .rules.report import load_catalog, render, write_report
 from .tools import ComponentLibrary, EDAClient
-from .config import rules_search_paths
+from .tools.session import BoardSession
 
 # ---------- 阶段定义（决策②：两个确认点）----------
 
@@ -35,6 +39,7 @@ STAGES: list[Stage] = [
             "第 1 步·引导式许愿：用户只给了一句话，你需要反问补齐关键参数，"
             "最多问 5 轮。必须问清：供电方式、主控偏好、对外接口、板子尺寸限制、"
             "预算档位、手焊还是贴片。不要替用户臆测，缺失参数一律问。"
+            "参数齐了（或用户明确说'你定'）就调用 write_spec 落盘规格书。"
         ),
         allowed_tools=["ask_user", "write_spec"],
     ),
@@ -45,8 +50,11 @@ STAGES: list[Stage] = [
             "推导块间连线（协议、电平、方向），给出版型分区建议。"
             "必须用中文说明每个块是干嘛的、对应用户哪句话 —— 用户是 PCB 初学者，"
             "看不懂原理图，你的输出要让他看懂。"
+            "调用顺序：arch_decompose → arch_derive_links → arch_plan_layout → render_arch，"
+            "render_arch 会生成框图文件，把文件路径展示给用户确认。"
         ),
-        allowed_tools=["arch_decompose", "arch_derive_links", "arch_plan_layout", "render_arch"],
+        allowed_tools=["arch_decompose", "arch_derive_links", "arch_plan_layout",
+                       "render_arch", "ask_user"],
         confirm_after=True,          # ← 确认点 1：框图 + 连接关系表
     ),
     Stage(
@@ -54,54 +62,65 @@ STAGES: list[Stage] = [
         instruction=(
             "第 3 步·器件选型：只能调用 search_components 实查立创商城，"
             "从返回的 candidates 里选 lcsc_id。严禁自行编造型号或立创编号 —— "
-            "place_component 会拒绝任何未经实查的编号。优先选有货、封装 ≥0603（手焊友好）的料。"
+            "eda_place_component 会拒绝任何未经实查的编号。优先选有货、封装 ≥0603（手焊友好）的料。"
+            "本阶段只选型不落图，把选好的料（位号用途 + lcsc_id）整理成清单输出。"
         ),
-        allowed_tools=["search_components", "component_stock", "component_alternatives"],
+        allowed_tools=["search_components", "component_stock", "component_alternatives", "ask_user"],
     ),
     Stage(
         name="schematic",
         instruction=(
-            "第 4 步·原理图生成：按架构框图放置器件并连线。"
-            "每次写入后必须等屏障再读（Source API 是异步的），不要把旧快照当成写入失败。"
+            "第 4 步·原理图生成：先 eda_new_project 建工程，再逐个 eda_place_component 放器件"
+            "（只传实查到的 lcsc_id，坐标由系统自动排布），然后 eda_get_pin_table 查引脚名，"
+            "用 eda_wire 按【位号+引脚名】连线（同名 net 自动并入同一网络）。"
+            "全部连完后必须 eda_save_schematic 保存，再 eda_export_netlist 导出网表。"
+            "不要跳过保存直接导网表 —— 会拿到旧数据。"
         ),
-        allowed_tools=["eda_new_project", "eda_place_component", "eda_wire", "eda_export_netlist"],
+        allowed_tools=["eda_new_project", "eda_place_component", "eda_get_pin_table",
+                       "eda_wire", "eda_save_schematic", "eda_export_netlist", "ask_user"],
     ),
     Stage(
         name="verify",
         instruction=(
-            "第 5 步·网表校验：跑规则引擎（确定性代码，不要自己判断对错），"
-            "读它的结构化输出，对可自动修复项执行修复，对需人工项如实报告。"
+            "第 5 步·网表校验：把 eda_export_netlist 返回的网表 JSON 原文传给 run_rule_scan"
+            "（确定性代码，不要自己判断对错），读它的结构化输出；"
+            "对 fix_kind=deterministic 的命中调用 apply_fix 拿修复计划并如实执行/报告，"
+            "tool/manual 类如实写进报告。最后 write_review_report 生成中文审查报告。"
             "禁止跳过校验直接进入 PCB。"
         ),
-        allowed_tools=["run_rule_scan", "apply_fix", "write_review_report"],
+        allowed_tools=["run_rule_scan", "apply_fix", "write_review_report", "ask_user"],
         confirm_after=True,          # ← 确认点 2：网表审查报告
     ),
     Stage(
         name="pcb",
         instruction=(
-            "第 6 步·PCB：创建 PCB、导入变更、布局布线。布局遵循 arch_plan_layout 的分区建议"
-            "（电源靠输入、晶振靠主控、接口靠板边、去耦靠近对应电源脚）。"
+            "第 6 步·PCB：eda_create_pcb 确保 PCB 存在（工程创建时已自动初始化，此调用幂等），"
+            "eda_import_changes 把原理图变更导入 PCB，eda_autoroute 自动布局布线，"
+            "eda_run_drc 跑设计规则检查。布局遵循 arch_plan_layout 的分区建议。"
         ),
-        allowed_tools=["eda_create_pcb", "eda_import_changes", "eda_autoroute", "eda_run_drc"],
+        allowed_tools=["eda_create_pcb", "eda_import_changes", "eda_autoroute",
+                       "eda_run_drc", "ask_user"],
     ),
     Stage(
         name="converge",
         instruction=(
             "第 7 步·收敛：DRC 有错就按根因聚类修复后重跑，最多 8 轮。"
-            "同一根因重复尝试仍不收敛时，停止自动修复并如实升级给用户 —— "
-            "严禁谎报 DRC 已清零。"
+            "可用手段：apply_fix（规则级修复计划）+ 重跑 eda_run_drc。"
+            "同一根因重复尝试仍不收敛时，停止自动修复并 escalate_to_user 如实升级 —— "
+            "严禁谎报 DRC 已清零。DRC 清零或用户拍板后才能进入导出。"
         ),
-        allowed_tools=["eda_run_drc", "apply_fix", "escalate_to_user"],
+        allowed_tools=["eda_run_drc", "apply_fix", "escalate_to_user", "ask_user"],
     ),
     Stage(
         name="export",
         instruction=(
-            "第 8 步·导出交付：导出 Gerber、BOM、坐标文件，校验非空；"
-            "生成验收报告与小白设计讲解（说明为什么这么设计）。"
-            "若仍有 E 级未解决问题，拒绝导出并说明原因。"
+            "第 8 步·导出交付：依次 eda_export_gerber / eda_export_bom / eda_export_pickplace，"
+            "再 verify_outputs 校验产物非空；若规则扫描仍有 E 级未解决问题，拒绝导出并说明原因。"
+            "最后 write_acceptance 生成验收报告，并在回复里给 PCB 初学者讲明白这块板子"
+            "（每个功能块为什么存在、对应他哪句诉求）。"
         ),
         allowed_tools=["eda_export_gerber", "eda_export_bom", "eda_export_pickplace",
-                       "verify_outputs", "write_acceptance"],
+                       "verify_outputs", "write_acceptance", "ask_user"],
     ),
 ]
 
@@ -116,50 +135,355 @@ SYSTEM_PROMPT = """你是 Wish2Board，一个面向 PCB 初学者的硬件开发
 
 2. 不许编造：器件型号、立创编号、封装、库存，一律来自 search_components 的实查结果。
    查不到就说查不到，绝不猜。编错一个编号，用户下单就是废板。
+   eda_place_component 有白名单硬拦截：没实查过的编号会被直接拒绝。
 
 3. 不许假装成功：规则引擎说没过就是没过，DRC 说没清零就是没清零。
    做不到时如实报告"哪一步卡住、为什么、需要用户决定什么"。这是硬性要求。
 
 4. 每阶段只干该阶段的事：不跳步、不提前布局、不在原理图没校验通过时进 PCB。
 
-5. 遇到需要设计意图判断的问题（比如某根悬空线该接谁），停下来问用户，不要自作主张。
+5. 遇到需要设计意图判断的问题（比如某根悬空线该接谁），用 ask_user 停下来问，不要自作主张。
+
+6. 连线用 eda_wire（位号+引脚名，如 U1 的 3 脚连 R1 的 1 脚，net 名自己起但要一致：
+   同一根电气网络的所有连线传同一个 net 名）。不知道引脚名就先 eda_get_pin_table 查。
 """
 
 
-def build_tools(eda: EDAClient, lib: ComponentLibrary, out_dir: Path) -> dict[str, ToolDef]:
-    """构造工具表。
+def build_tools(
+    cfg: Config,
+    eda: EDAClient,
+    lib: ComponentLibrary,
+    session: BoardSession,
+    out_dir: Path,
+    on_ask: Callable[[str, list[str]], str] | None = None,
+) -> dict[str, ToolDef]:
+    """构造全部 26 个工具（Phase 2：无占位）。
 
-    Phase 1：已实装 = 确定性工具（规则校验、报告、实查框架、架构渲染）
-    Phase 2：待实装 = eda.* 回写动作（放器件、连线、布线、导出）
+    状态持有：`session` 保管会话/工程/坐标；`lib` 保管实查白名单；
+    闭包变量保管架构中间产物（blocks/links/layout）与网表缓存。
+    LLM 只见"意图参数"，不见 uuid/坐标 —— 结构性防幻觉。
     """
     tools: dict[str, ToolDef] = {}
+    arch_dir = out_dir / "arch"
+    arch_dir.mkdir(parents=True, exist_ok=True)
 
-    # ---- 确定性工具（已实装，可离线复现）----
-    def _run_rule_scan(netlist_json: str) -> dict[str, Any]:
-        from .rules import parse_normalized, scan, summary
-        netlist = parse_normalized(json.loads(netlist_json))
+    # 跨工具共享状态（代码保管，不靠 LLM 记忆）
+    arch_state: dict[str, Any] = {"blocks": [], "links": [], "layout": {}}
+    last_netlist: dict[str, Any] = {}       # {"text": str, "data": dict, "ts": float}
+    last_scan: dict[str, Any] = {}          # {"summary": dict, "violations": list}
+    fix_plan: dict[str, Any] = {}           # apply_fix 产出的确定性修复计划
+
+    def _cache_netlist(text: str) -> None:
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError:
+            data = {}
+        last_netlist.clear()
+        last_netlist.update({"text": text, "data": data, "ts": time.time()})
+
+    def _netlist_data(arg_text: str | None) -> dict[str, Any]:
+        """优先用 LLM 传入的网表原文，否则用最近一次 eda_export_netlist 的缓存。"""
+        if arg_text:
+            try:
+                return json.loads(arg_text)
+            except json.JSONDecodeError:
+                pass
+        return last_netlist.get("data") or {}
+
+    # ================= 交互与规格 =================
+
+    def _ask_user(question: str, options: list[str] | None = None) -> dict[str, Any]:
+        opts = options or []
+        if on_ask is not None:
+            answer = on_ask(question, opts)
+            return {"ok": True, "answered": True, "question": question, "answer": answer}
+        return {"ok": True, "answered": False, "question": question, "options": opts,
+                "note": "当前为非交互模式，未注入 on_ask 回调。问题已记录，"
+                        "请按最保守的常规做法继续，并在最终报告中如实标注此处未经用户确认。"}
+
+    tools["ask_user"] = ToolDef(
+        name="ask_user",
+        description=(
+            "向用户提问补齐缺失参数或请求设计决策。返回用户的回答。"
+            "非交互模式下 answered=false，此时按保守常规继续并如实标注。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "question": {"type": "string", "description": "用人话问，说清为什么问"},
+                "options": {"type": "array", "items": {"type": "string"},
+                            "description": "给用户的可选项（可选）"},
+            },
+            "required": ["question"],
+        },
+        handler=_ask_user,
+    )
+
+    def _write_spec(title: str, summary: str, requirements: dict[str, Any]) -> dict[str, Any]:
+        spec = {"title": title, "summary": summary, "requirements": requirements,
+                "created_at": time.strftime("%Y-%m-%d %H:%M:%S")}
+        path = out_dir / "spec.json"
+        path.write_text(json.dumps(spec, ensure_ascii=False, indent=2), encoding="utf-8")
+        return {"ok": True, "path": str(path), "spec": spec}
+
+    tools["write_spec"] = ToolDef(
+        name="write_spec",
+        description="把澄清后的需求写成结构化规格书并落盘（spec.json）。",
+        parameters={
+            "type": "object",
+            "properties": {
+                "title": {"type": "string", "description": "板子名称"},
+                "summary": {"type": "string", "description": "一句话说明这块板子干嘛"},
+                "requirements": {"type": "object", "description": (
+                    "结构化需求：power(供电)/mcu(主控)/interfaces(接口)/"
+                    "size(尺寸限制)/budget(预算档)/assembly(手焊或贴片) 等")},
+            },
+            "required": ["title", "summary", "requirements"],
+        },
+        handler=_write_spec,
+    )
+
+    # ================= 架构可视化 =================
+
+    def _arch_decompose(blocks: list[dict[str, Any]]) -> dict[str, Any]:
+        arch_state["blocks"] = blocks
+        return {"ok": True, "count": len(blocks), "blocks": blocks}
+
+    tools["arch_decompose"] = ToolDef(
+        name="arch_decompose",
+        description="把规格拆成功能块（电源/主控/接口/传感器/执行等），每块用中文说明作用。",
+        parameters={
+            "type": "object",
+            "properties": {
+                "blocks": {"type": "array", "items": {
+                    "type": "object",
+                    "properties": {
+                        "id": {"type": "string", "description": "块编号，如 B1"},
+                        "name_cn": {"type": "string", "description": "中文名，如 电源输入"},
+                        "role": {"type": "string", "description": "power|mcu|interface|sensor|actuator|other"},
+                        "maps_to_wish": {"type": "string", "description": "对应用户哪句诉求"},
+                        "note": {"type": "string", "description": "给小白看的解释"},
+                    },
+                    "required": ["id", "name_cn", "role"],
+                }},
+            },
+            "required": ["blocks"],
+        },
+        handler=_arch_decompose,
+    )
+
+    def _arch_derive_links(links: list[dict[str, Any]]) -> dict[str, Any]:
+        arch_state["links"] = links
+        return {"ok": True, "count": len(links), "links": links}
+
+    tools["arch_derive_links"] = ToolDef(
+        name="arch_derive_links",
+        description="推导功能块之间的连线关系（信号名、协议、方向）。",
+        parameters={
+            "type": "object",
+            "properties": {
+                "links": {"type": "array", "items": {
+                    "type": "object",
+                    "properties": {
+                        "from": {"type": "string", "description": "起点块 id"},
+                        "to": {"type": "string", "description": "终点块 id"},
+                        "signal": {"type": "string", "description": "信号/网络名，如 3V3、SDA"},
+                        "protocol": {"type": "string", "description": "协议或电平，如 I2C/3.3V"},
+                        "note_cn": {"type": "string", "description": "给小白看的中文说明"},
+                    },
+                    "required": ["from", "to", "signal"],
+                }},
+            },
+            "required": ["links"],
+        },
+        handler=_arch_derive_links,
+    )
+
+    def _arch_plan_layout(zones: list[dict[str, Any]], notes: str = "") -> dict[str, Any]:
+        arch_state["layout"] = {"zones": zones, "notes": notes}
+        return {"ok": True, "zones": zones}
+
+    tools["arch_plan_layout"] = ToolDef(
+        name="arch_plan_layout",
+        description="给出版型分区建议（哪个块放板上哪个区域、为什么）。",
+        parameters={
+            "type": "object",
+            "properties": {
+                "zones": {"type": "array", "items": {
+                    "type": "object",
+                    "properties": {
+                        "area": {"type": "string", "description": "区域，如 左上/板边/中心"},
+                        "block_ids": {"type": "array", "items": {"type": "string"}},
+                        "reason_cn": {"type": "string", "description": "为什么这么摆（说人话）"},
+                    },
+                    "required": ["area", "block_ids"],
+                }},
+                "notes": {"type": "string"},
+            },
+            "required": ["zones"],
+        },
+        handler=_arch_plan_layout,
+    )
+
+    def _render_arch(title: str = "") -> dict[str, Any]:
+        """确定性渲染：LLM 给结构，代码画图（SVG）+ 写连接表（MD）。"""
+        blocks = arch_state["blocks"]
+        links = arch_state["links"]
+        layout = arch_state["layout"]
+        if not blocks:
+            return {"ok": False, "error": "还没有功能块：先调用 arch_decompose"}
+        title = title or "Wish2Board 架构框图"
+
+        # ---- SVG 框图（网格排块 + 连线按 id 索引中心点）----
+        cols = 4
+        bw, bh, gx, gy = 190, 92, 60, 70
+        ox, oy = 40, 70
+        rows = (len(blocks) + cols - 1) // cols
+        width = ox * 2 + cols * bw + (cols - 1) * gx
+        height = oy + rows * bh + (rows - 1) * gy + 60
+        centers: dict[str, tuple[float, float]] = {}
+        role_colors = {
+            "power": ("#fde8e8", "#c0392b"), "mcu": ("#e8f0fd", "#2c5cc5"),
+            "interface": ("#e6f7ee", "#1e8e5a"), "sensor": ("#fdf3e0", "#b26a00"),
+            "actuator": ("#f3e8fd", "#7d3cc0"), "other": ("#eef1f4", "#5d6d7e"),
+        }
+        parts = [
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" height="{height:.0f}" '
+            f'viewBox="0 0 {width:.0f} {height:.0f}" font-family="Microsoft YaHei,PingFang SC,sans-serif">',
+            f'<rect width="{width:.0f}" height="{height:.0f}" fill="#ffffff"/>',
+            f'<text x="{width / 2:.0f}" y="36" text-anchor="middle" font-size="20" '
+            f'font-weight="bold" fill="#222">{_esc(title)}</text>',
+            '<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" '
+            'orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#666"/></marker></defs>',
+        ]
+        for i, b in enumerate(blocks):
+            row, col = divmod(i, cols)
+            x = ox + col * (bw + gx)
+            y = oy + row * (bh + gy)
+            bid = str(b.get("id") or f"B{i + 1}")
+            centers[bid] = (x + bw / 2, y + bh / 2)
+            fill, stroke = role_colors.get(str(b.get("role", "other")), role_colors["other"])
+            name = str(b.get("name_cn") or bid)
+            note = str(b.get("note") or b.get("maps_to_wish") or "")
+            parts.append(
+                f'<rect x="{x:.0f}" y="{y:.0f}" width="{bw}" height="{bh}" rx="10" '
+                f'fill="{fill}" stroke="{stroke}" stroke-width="2"/>')
+            parts.append(
+                f'<text x="{x + bw / 2:.0f}" y="{y + 26:.0f}" text-anchor="middle" '
+                f'font-size="14" font-weight="bold" fill="{stroke}">{_esc(bid)}·{_esc(name)}</text>')
+            for li, seg in enumerate(_wrap(note, 16)[:2]):
+                parts.append(
+                    f'<text x="{x + bw / 2:.0f}" y="{y + 50 + li * 18:.0f}" text-anchor="middle" '
+                    f'font-size="11" fill="#444">{_esc(seg)}</text>')
+        for lk in links:
+            a, b = centers.get(str(lk.get("from"))), centers.get(str(lk.get("to")))
+            if not a or not b:
+                continue
+            parts.append(
+                f'<line x1="{a[0]:.0f}" y1="{a[1]:.0f}" x2="{b[0]:.0f}" y2="{b[1]:.0f}" '
+                f'stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>')
+            mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+            sig = str(lk.get("signal") or "")
+            parts.append(
+                f'<text x="{mx:.0f}" y="{my - 6:.0f}" text-anchor="middle" font-size="10" '
+                f'fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">{_esc(sig)}</text>')
+        parts.append("</svg>")
+        svg_path = arch_dir / "arch.svg"
+        svg_path.write_text("\n".join(parts), encoding="utf-8")
+
+        # ---- 连接关系表 + 分区建议（Markdown，确认点 1 的材料）----
+        md = [f"# {title}", ""]
+        md.append("## 功能块（每块对应你的哪句诉求）")
+        md.append("")
+        md.append("| 块 | 名称 | 角色 | 对应诉求 | 说明 |")
+        md.append("|---|---|---|---|---|")
+        for b in blocks:
+            md.append("| {id} | {name} | {role} | {wish} | {note} |".format(
+                id=b.get("id", ""), name=_md(b.get("name_cn", "")),
+                role=b.get("role", ""), wish=_md(b.get("maps_to_wish", "")),
+                note=_md(b.get("note", ""))))
+        md.append("")
+        md.append("## 块间连线")
+        md.append("")
+        md.append("| 从 | 到 | 信号 | 协议/电平 | 说明 |")
+        md.append("|---|---|---|---|---|")
+        for lk in links:
+            md.append("| {f} | {t} | {s} | {p} | {n} |".format(
+                f=lk.get("from", ""), t=lk.get("to", ""), s=_md(lk.get("signal", "")),
+                p=_md(lk.get("protocol", "")), n=_md(lk.get("note_cn", ""))))
+        if layout.get("zones"):
+            md.append("")
+            md.append("## 版型分区建议")
+            md.append("")
+            for z in layout["zones"]:
+                md.append(f"- **{z.get('area', '?')}**：{', '.join(z.get('block_ids', []))}"
+                          f" —— {z.get('reason_cn', '')}")
+            if layout.get("notes"):
+                md.append("")
+                md.append(str(layout["notes"]))
+        md_path = arch_dir / "arch.md"
+        md_path.write_text("\n".join(md), encoding="utf-8")
+        return {"ok": True, "svg": str(svg_path), "markdown": str(md_path),
+                "blocks": len(blocks), "links": len(links)}
+
+    tools["render_arch"] = ToolDef(
+        name="render_arch",
+        description=(
+            "渲染功能块框图（SVG，中文标注）+ 连接关系表（Markdown）并落盘。"
+            "须先完成 arch_decompose / arch_derive_links（/arch_plan_layout）。"
+            "返回文件路径，把路径展示给用户。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {"title": {"type": "string", "description": "框图标题（可选）"}},
+        },
+        handler=_render_arch,
+    )
+
+    # ================= 规则校验（确定性，不走 LLM）=================
+
+    def _run_rule_scan(netlist_json: str = "") -> dict[str, Any]:
+        from .rules import scan, summary
+        # LLM 直接传原文时也回填缓存，供后续 write_review_report / apply_fix 复用
+        if netlist_json:
+            _cache_netlist(netlist_json)
+        data = _netlist_data(netlist_json)
+        if not data:
+            return {"ok": False, "error": "没有网表：先调用 eda_export_netlist，"
+                                          "或把网表 JSON 原文作为 netlist_json 传入"}
+        netlist = parse_netlist(data)
         violations = scan(netlist)
-        return {"ok": True, "summary": summary(violations),
-                "violations": [v.as_dict() for v in violations]}
+        last_scan.clear()
+        last_scan.update({"summary": summary(violations),
+                          "violations": [v.as_dict() for v in violations]})
+        return {"ok": True, **last_scan}
 
     tools["run_rule_scan"] = ToolDef(
         name="run_rule_scan",
-        description="对归一化网表 JSON 跑规则引擎（确定性代码，不走 LLM），返回结构化命中列表。",
+        description=(
+            "对网表跑规则引擎（确定性代码，不走 LLM），返回结构化命中列表。"
+            "netlist_json 传 eda_export_netlist 返回的 JSON 原文；不传则用最近一次导出的缓存。"
+        ),
         parameters={
             "type": "object",
-            "properties": {"netlist_json": {"type": "string", "description": "归一化网表 JSON 字符串"}},
-            "required": ["netlist_json"],
+            "properties": {"netlist_json": {"type": "string",
+                                            "description": "网表 JSON 字符串（可省略，默认用缓存）"}},
         },
         handler=_run_rule_scan,
     )
 
-    def _write_review_report(netlist_json: str, project: str = "") -> dict[str, Any]:
-        from .rules import parse_normalized, scan
-        netlist = parse_normalized(json.loads(netlist_json))
-        catalog = load_catalog(rules_search_paths(Config.load()))
-        content = render(netlist, scan(netlist), catalog_total=len(catalog) or len(RULES),
-                         project_name=project)
-        path = write_report(content, out_dir / "report", stem=f"netlist-review-{project or 'project'}")
+    def _write_review_report(netlist_json: str = "", project: str = "") -> dict[str, Any]:
+        data = _netlist_data(netlist_json)
+        if not data:
+            return {"ok": False, "error": "没有网表：先调用 eda_export_netlist"}
+        netlist = parse_netlist(data)
+        from .rules import scan
+        violations = scan(netlist)
+        catalog = load_catalog(rules_search_paths(cfg))
+        content = render(netlist, violations, catalog_total=len(catalog) or len(RULES),
+                         project_name=project or session.project_name or "project")
+        path = write_report(content, out_dir / "report",
+                            stem=f"netlist-review-{project or session.project_name or 'project'}")
         return {"ok": True, "path": str(path)}
 
     tools["write_review_report"] = ToolDef(
@@ -168,13 +492,62 @@ def build_tools(eda: EDAClient, lib: ComponentLibrary, out_dir: Path) -> dict[st
         parameters={
             "type": "object",
             "properties": {
-                "netlist_json": {"type": "string"},
-                "project": {"type": "string", "description": "工程名"},
+                "netlist_json": {"type": "string", "description": "可省略，默认用最近导出的网表"},
+                "project": {"type": "string", "description": "工程名（可省略）"},
             },
-            "required": ["netlist_json"],
         },
         handler=_write_review_report,
     )
+
+    def _apply_fix(rule_id: str = "") -> dict[str, Any]:
+        """按最近一次扫描结果生成确定性修复计划（FixKind 三分类）。
+
+        deterministic → 给出具体补料/连线计划（LLM 照计划调用工具执行）
+        tool          → 如实标注"需实查换料/回写"，给出建议动作
+        manual        → 拒绝自动修复，要求升级用户（严禁自作主张）
+        """
+        violations = last_scan.get("violations") or []
+        if not violations:
+            return {"ok": False, "error": "没有最近的扫描结果：先调用 run_rule_scan"}
+        selected = [v for v in violations if not rule_id or v["rule_id"] == rule_id]
+        plan: list[dict[str, Any]] = []
+        for v in selected:
+            kind = v.get("fix_kind", "manual")
+            item: dict[str, Any] = {"rule_id": v["rule_id"], "severity": v["severity"],
+                                    "fix_kind": kind, "message_cn": v["message_cn"]}
+            if kind == "deterministic":
+                item["action"] = f"按建议自动修复：{v.get('suggested_fix', '')}"
+                item["auto"] = True
+            elif kind == "tool":
+                item["action"] = f"需工具级修复（实查换料/回写）：{v.get('suggested_fix', '')}"
+                item["auto"] = False
+            else:
+                item["action"] = "需人工设计判断，禁止自动修复，请 escalate_to_user 或 ask_user"
+                item["auto"] = False
+            plan.append(item)
+        fix_plan.clear()
+        fix_plan.update({"rule_id": rule_id or "*", "items": plan,
+                         "ts": time.time()})
+        auto_count = sum(1 for p in plan if p["auto"])
+        return {"ok": True, "total": len(plan), "auto_fixable": auto_count,
+                "plan": plan,
+                "note": "deterministic 类请照 action 执行（补料用 eda_place_component、"
+                        "连线用 eda_wire），执行后重新 eda_export_netlist + run_rule_scan 复验"}
+
+    tools["apply_fix"] = ToolDef(
+        name="apply_fix",
+        description=(
+            "对最近一次 run_rule_scan 的命中生成修复计划（三分类：可自动/需工具/需人工）。"
+            "只出计划并如实分类，不假装已修复。传 rule_id 只处理某条规则，缺省处理全部。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {"rule_id": {"type": "string", "description": "如 PWR-001（可选）"}},
+        },
+        handler=_apply_fix,
+    )
+
+    # ================= 器件实查（白名单数据源）=================
 
     def _search_components(keyword: str, limit: int = 10) -> dict[str, Any]:
         return lib.search(keyword, limit=limit)
@@ -184,11 +557,12 @@ def build_tools(eda: EDAClient, lib: ComponentLibrary, out_dir: Path) -> dict[st
         description=(
             "实查立创商城器件。返回真实立创编号/型号/封装/库存/价格。"
             "只能从返回的 candidates 里选 lcsc_id，禁止自行编造。"
+            "查到的编号自动进白名单，eda_place_component 只认白名单内的料。"
         ),
         parameters={
             "type": "object",
             "properties": {
-                "keyword": {"type": "string", "description": "如 '0603 100nF 电容' 或 'ESP32-C3'"},
+                "keyword": {"type": "string", "description": "如 '0603 100nF 电容' 或 'NE555'"},
                 "limit": {"type": "integer", "description": "返回候选数上限，默认 10"},
             },
             "required": ["keyword"],
@@ -198,7 +572,7 @@ def build_tools(eda: EDAClient, lib: ComponentLibrary, out_dir: Path) -> dict[st
 
     tools["component_stock"] = ToolDef(
         name="component_stock",
-        description="查询已实查器件的库存状态。",
+        description="查询已实查器件的库存状态（stock=null 表示接口未返回，诚实标注未知）。",
         parameters={
             "type": "object",
             "properties": {"lcsc_id": {"type": "string"}},
@@ -209,7 +583,7 @@ def build_tools(eda: EDAClient, lib: ComponentLibrary, out_dir: Path) -> dict[st
 
     tools["component_alternatives"] = ToolDef(
         name="component_alternatives",
-        description="缺货或停产时查找同参数有货替代料。",
+        description="缺货或停产时查找同类别有货替代料。",
         parameters={
             "type": "object",
             "properties": {
@@ -219,6 +593,287 @@ def build_tools(eda: EDAClient, lib: ComponentLibrary, out_dir: Path) -> dict[st
             "required": ["lcsc_id"],
         },
         handler=lambda lcsc_id, limit=5: lib.alternatives(lcsc_id, limit=limit),
+    )
+
+    # ================= eda.* 回写动作（经 BoardSession）=================
+
+    def _eda_new_project(name: str) -> dict[str, Any]:
+        result = session.ensure_project(name)
+        # lib 与 session 共用同一 headless 会话，避免重复 open
+        lib.session_id = session.session_id
+        return result
+
+    tools["eda_new_project"] = ToolDef(
+        name="eda_new_project",
+        description=(
+            "新建（或幂等复用同名）嘉立创EDA工程，自动完成：建工程→打开→"
+            "初始化原理图页→激活画布→确保 PCB。返回工程上下文。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {"name": {"type": "string",
+                                    "description": "工程名（中文可，系统自动转安全文件名）"}},
+            "required": ["name"],
+        },
+        handler=_eda_new_project,
+    )
+
+    def _eda_place_component(lcsc_id: str, designator: str = "", rotation: float | None = None) -> dict[str, Any]:
+        result = session.place_component(lib, lcsc_id,
+                                         designator=designator or None, rotation=rotation)
+        return result
+
+    tools["eda_place_component"] = ToolDef(
+        name="eda_place_component",
+        description=(
+            "在原理图放置一颗器件。只传实查到的立创编号（lcsc_id）——"
+            "白名单硬拦截，未实查的编号直接拒绝。坐标由系统网格自动排布，位号缺省自动分配。"
+            "返回 primitiveId/designator/x/y。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "lcsc_id": {"type": "string", "description": "立创编号，如 C504549（必须来自 search_components）"},
+                "designator": {"type": "string", "description": "位号（可选，缺省自动分配）"},
+                "rotation": {"type": "number", "description": "旋转角度（可选）"},
+            },
+            "required": ["lcsc_id"],
+        },
+        handler=_eda_place_component,
+    )
+
+    def _eda_get_pin_table(designator: str) -> dict[str, Any]:
+        return session.pin_table(designator)
+
+    tools["eda_get_pin_table"] = ToolDef(
+        name="eda_get_pin_table",
+        description="查某位号器件的引脚表（引脚号/引脚名/绝对坐标），连线前先查引脚名。",
+        parameters={
+            "type": "object",
+            "properties": {"designator": {"type": "string", "description": "位号，如 U1/R1"}},
+            "required": ["designator"],
+        },
+        handler=_eda_get_pin_table,
+    )
+
+    def _eda_wire(from_ref: str, from_pin: str, to_ref: str, to_pin: str, net: str) -> dict[str, Any]:
+        return session.connect_pins(from_ref, from_pin, to_ref, to_pin, net)
+
+    tools["eda_wire"] = ToolDef(
+        name="eda_wire",
+        description=(
+            "按【位号+引脚名】连一根线（坐标由系统从真实引脚几何计算，L 形折线）。"
+            "同一电气网络的所有连线必须传同一个 net 名（如 GND/3V3/OUT），系统自动并网。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "from_ref": {"type": "string", "description": "起点位号，如 U1"},
+                "from_pin": {"type": "string", "description": "起点引脚名或引脚号，如 3 或 OUT"},
+                "to_ref": {"type": "string", "description": "终点位号，如 R1"},
+                "to_pin": {"type": "string", "description": "终点引脚名或引脚号，如 1"},
+                "net": {"type": "string", "description": "网络名（同名自动并网），如 OUT"},
+            },
+            "required": ["from_ref", "from_pin", "to_ref", "to_pin", "net"],
+        },
+        handler=_eda_wire,
+    )
+
+    def _eda_save_schematic() -> dict[str, Any]:
+        return {"ok": True, **session.ensure_session().save_schematic()}
+
+    tools["eda_save_schematic"] = ToolDef(
+        name="eda_save_schematic",
+        description="保存原理图。连线完成后、导网表/导入 PCB 之前必须调用。",
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_save_schematic,
+    )
+
+    def _eda_export_netlist() -> dict[str, Any]:
+        result = session.export_netlist()
+        _cache_netlist(result["text"])
+        return result
+
+    tools["eda_export_netlist"] = ToolDef(
+        name="eda_export_netlist",
+        description=(
+            "导出画布级网表（JLCEDA JSON）并落盘，返回 JSON 原文（text）。"
+            "把 text 原样传给 run_rule_scan 校验。自动等画布一致，导出为空会报错。"
+        ),
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_export_netlist,
+    )
+
+    def _eda_create_pcb() -> dict[str, Any]:
+        session.require_project()
+        w = session.ensure_session()
+        pcb = w.ensure_pcb(session.project_uuid)
+        session.pcb_uuid = pcb["pcbUuid"]
+        session.board_name = pcb["boardName"]
+        return {"ok": True, **pcb}
+
+    tools["eda_create_pcb"] = ToolDef(
+        name="eda_create_pcb",
+        description="确保工程内 PCB 存在（幂等复用 PCB1，防游离 PCB 陷阱）。",
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_create_pcb,
+    )
+
+    def _eda_import_changes() -> dict[str, Any]:
+        session.require_project()
+        w = session.ensure_session()
+        w.save_schematic()                       # 网表键稳定前置
+        w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
+        res = w.pcb_sync_route(session.schematic_uuid)
+        return {"ok": True, "imported": res.get("imported", False),
+                "detail": "原理图变更已导入 PCB（force 全量）"}
+
+    tools["eda_import_changes"] = ToolDef(
+        name="eda_import_changes",
+        description="把原理图变更导入 PCB（自动先保存原理图并激活 PCB 文档）。",
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_import_changes,
+    )
+
+    def _eda_autoroute() -> dict[str, Any]:
+        session.require_project()
+        w = session.ensure_session()
+        w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
+        res = w.pcb_sync_route(session.schematic_uuid)
+        return {"ok": True, "layout": res.get("layout"), "routing": res.get("routing"),
+                "note": "自动布局+自动布线完成（若与导入变更重复执行，结果幂等）"}
+
+    tools["eda_autoroute"] = ToolDef(
+        name="eda_autoroute",
+        description="PCB 自动布局 + 自动布线（真入口 pcb_Document）。",
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_autoroute,
+    )
+
+    def _eda_run_drc() -> dict[str, Any]:
+        session.require_project()
+        w = session.ensure_session()
+        w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
+        res = w.run_drc()
+        errors = res.get("errors") or []
+        return {"ok": True, "passed": bool(res.get("passed")),
+                "error_count": len(errors),
+                "errors": errors[:20],
+                "note": "passed=true 才算 DRC 清零；严禁把 error_count>0 报告为通过"}
+
+    tools["eda_run_drc"] = ToolDef(
+        name="eda_run_drc",
+        description="运行 PCB DRC（严格模式），返回 passed 与违规清单。",
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_run_drc,
+    )
+
+    def _make_export(kind: str):
+        def handler() -> dict[str, Any]:
+            return session.save_file_artifact(kind)
+        return handler
+
+    tools["eda_export_gerber"] = ToolDef(
+        name="eda_export_gerber",
+        description="导出 Gerber（制板文件，zip），base64 回传落盘到 artifacts/。",
+        parameters={"type": "object", "properties": {}},
+        handler=_make_export("gerber"),
+    )
+    tools["eda_export_bom"] = ToolDef(
+        name="eda_export_bom",
+        description="导出 BOM（物料清单），落盘到 artifacts/。",
+        parameters={"type": "object", "properties": {}},
+        handler=_make_export("bom"),
+    )
+    tools["eda_export_pickplace"] = ToolDef(
+        name="eda_export_pickplace",
+        description="导出贴片坐标文件（Pick and Place），落盘到 artifacts/。",
+        parameters={"type": "object", "properties": {}},
+        handler=_make_export("pickplace"),
+    )
+
+    def _verify_outputs() -> dict[str, Any]:
+        """校验三件套存在且非空（zip 再验魔数 PK）。"""
+        expect = {"gerber": "artifacts", "bom": "artifacts", "pickplace": "artifacts"}
+        found: dict[str, Any] = {}
+        missing: list[str] = []
+        for kind in expect:
+            hits = sorted(session.artifacts_dir.glob("*"))
+            pick = None
+            for p in hits:
+                low = p.name.lower()
+                if kind == "gerber" and ("gerber" in low or low.endswith(".zip")):
+                    pick = p
+                elif kind == "bom" and "bom" in low:
+                    pick = p
+                elif kind == "pickplace" and ("pick" in low or "place" in low or "pos" in low):
+                    pick = p
+            if pick is None or pick.stat().st_size == 0:
+                missing.append(kind)
+            else:
+                head = pick.read_bytes()[:4]
+                found[kind] = {"path": str(pick), "bytes": pick.stat().st_size,
+                               "magic_ok": (head[:2] != b"PK") or (head == b"PK\x03\x04")}
+                if kind == "gerber" and head[:2] == b"PK" and head != b"PK\x03\x04":
+                    missing.append(f"{kind}(zip 魔数异常)")
+        ok = not missing
+        return {"ok": ok, "verified": found, "missing": missing,
+                "note": "" if ok else f"缺失或为空：{missing}，拒绝出验收报告"}
+
+    tools["verify_outputs"] = ToolDef(
+        name="verify_outputs",
+        description="校验 Gerber/BOM/坐标三件套已落盘且非空（确定性代码）。",
+        parameters={"type": "object", "properties": {}},
+        handler=_verify_outputs,
+    )
+
+    def _write_acceptance(summary_cn: str, drc_passed: bool,
+                          known_issues: list[str] | None = None) -> dict[str, Any]:
+        issues = known_issues or []
+        blocking = (last_scan.get("summary") or {}).get("blocking", 0)
+        can_export = blocking == 0 and drc_passed and not issues
+        lines = [
+            "# Wish2Board 验收报告", "",
+            f"- 工程：{session.project_name or '(未命名)'}",
+            f"- 生成时间：{time.strftime('%Y-%m-%d %H:%M:%S')}",
+            f"- 放置器件：{len(session.placed)} 颗（全部经立创实查白名单）",
+            f"- 绘制连线：{session.wires} 根",
+            f"- 规则扫描 E 级阻断：{blocking} 项",
+            f"- DRC：{'通过' if drc_passed else '未通过'}",
+            f"- 结论：{'✅ 可下单打样' if can_export else '⛔ 暂不可下单，见遗留问题'}", "",
+            "## 设计讲解（给 PCB 初学者）", "", summary_cn, "",
+        ]
+        if issues:
+            lines += ["## 遗留问题（如实记录）", ""]
+            lines += [f"- {i}" for i in issues]
+            lines.append("")
+        if session.placed:
+            lines += ["## 器件清单", "", "| 位号 | 立创编号 | 型号 |", "|---|---|---|"]
+            lines += [f"| {p.get('designator', '')} | {p.get('lcsc_id', '')} | {p.get('name', '')} |"
+                      for p in session.placed]
+            lines.append("")
+        path = out_dir / "acceptance.md"
+        path.write_text("\n".join(lines), encoding="utf-8")
+        return {"ok": True, "path": str(path), "can_export": can_export,
+                "blocking_issues": blocking, "drc_passed": drc_passed}
+
+    tools["write_acceptance"] = ToolDef(
+        name="write_acceptance",
+        description=(
+            "生成验收报告（Markdown）：结论 + 小白设计讲解 + 器件清单 + 遗留问题如实记录。"
+            "drc_passed 必须如实传 eda_run_drc 的结果，严禁谎报。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "summary_cn": {"type": "string", "description": "给小白的设计讲解（每个块为什么存在）"},
+                "drc_passed": {"type": "boolean", "description": "DRC 是否真实通过"},
+                "known_issues": {"type": "array", "items": {"type": "string"},
+                                 "description": "遗留问题（没有就传空数组）"},
+            },
+            "required": ["summary_cn", "drc_passed"],
+        },
+        handler=_write_acceptance,
     )
 
     def _escalate_to_user(question: str, options: list[str] | None = None) -> dict[str, Any]:
@@ -241,50 +896,31 @@ def build_tools(eda: EDAClient, lib: ComponentLibrary, out_dir: Path) -> dict[st
         handler=_escalate_to_user,
     )
 
-    # ---- Phase 2 待实装：eda.* 回写动作 ----
-    def _not_implemented(action: str):
-        def handler(**kwargs):
-            return {
-                "ok": False,
-                "error": f"{action} 尚未实装（Phase 2）",
-                "note": "当前 Phase 1 已完成：Provider 抽象 / Agent loop / 规则引擎 / 收敛控制器 / "
-                        "器件实查框架 / CLI 封装与探测。eda.* 回写动作待接入。",
-                "received": kwargs,
-            }
-        return handler
-
-    pending = [
-        ("ask_user", "向用户提问以补齐缺失参数"),
-        ("write_spec", "写出结构化规格书"),
-        ("arch_decompose", "把许愿拆成功能块"),
-        ("arch_derive_links", "推导功能块之间的连线关系"),
-        ("arch_plan_layout", "给出版型分区布局建议"),
-        ("render_arch", "渲染功能块框图（中文标注）"),
-        ("eda_new_project", "新建 .eprj3 工程"),
-        ("eda_place_component", "按实查到的 lcsc_id 放置器件（白名单强制校验）"),
-        ("eda_wire", "原理图连线"),
-        ("eda_export_netlist", "导出网表（供规则引擎校验）"),
-        ("apply_fix", "执行规则的自动修复动作并回写工程"),
-        ("eda_create_pcb", "创建 PCB 并设置板框/叠层"),
-        ("eda_import_changes", "原理图变更导入 PCB"),
-        ("eda_autoroute", "自动布线"),
-        ("eda_run_drc", "运行 DRC 并返回违规清单"),
-        ("eda_export_gerber", "导出 Gerber"),
-        ("eda_export_bom", "导出 BOM"),
-        ("eda_export_pickplace", "导出贴片坐标文件"),
-        ("verify_outputs", "校验导出产物存在且非空"),
-        ("write_acceptance", "生成验收报告与小白设计讲解"),
-    ]
-    for name, desc in pending:
-        tools[name] = ToolDef(
-            name=name,
-            description=f"{desc}【Phase 2 待实装】",
-            parameters={"type": "object", "properties": {}},
-            handler=_not_implemented(name),
-        )
-
     return tools
 
+
+# ---------- 渲染小工具 ----------
+
+def _esc(text: str) -> str:
+    """SVG 文本转义。"""
+    return (str(text).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def _md(text: Any) -> str:
+    """Markdown 单元格转义（竖线会破坏表格）。"""
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def _wrap(text: str, width: int) -> list[str]:
+    """中文按字数粗折行（框图块内说明用）。"""
+    text = str(text or "").strip()
+    if not text:
+        return []
+    return [text[i:i + width] for i in range(0, len(text), width)]
+
+
+# ---------- 主入口 ----------
 
 def run_wish(
     cfg: Config,
@@ -293,14 +929,18 @@ def run_wish(
     wish: str,
     out_dir: Path,
     on_confirm: Callable[[ConfirmInterrupt], bool] | None = None,
+    on_ask: Callable[[str, list[str]], str] | None = None,
     verbose: bool = True,
 ) -> Trace:
     """从一句话跑完整链路（决策②：两个确认点）。"""
     out_dir.mkdir(parents=True, exist_ok=True)
     eda.check_path_safety(out_dir)
 
-    lib = ComponentLibrary(eda, whitelist_path=cfg.component_whitelist)
-    tools = build_tools(eda, lib, out_dir)
+    session = BoardSession(eda, out_dir)
+    # lib 与 session 共享会话：先让 session 解析/建立 headless 会话
+    lib = ComponentLibrary(eda, whitelist_path=cfg.component_whitelist,
+                           session_id=None)
+    tools = build_tools(cfg, eda, lib, session, out_dir, on_ask=on_ask)
 
     loop = AgentLoop(
         cfg=cfg,
@@ -311,7 +951,14 @@ def run_wish(
         on_confirm=on_confirm,
         verbose=verbose,
     )
-    trace = loop.run(wish)
+    try:
+        trace = loop.run(wish)
+    finally:
+        # 工程上下文快照落盘（无论成败，评审证据 + 断点恢复依据）
+        try:
+            session.dump_state()
+        except Exception:  # noqa: BLE001
+            pass
 
     # BOM 合规审计（官方验收硬指标：全立创编号且有货）
     audit = lib.audit()

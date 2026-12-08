@@ -3,7 +3,16 @@
 from __future__ import annotations
 
 from .engine import RULES, Violation, rule, scan, summary
-from .netlist import Netlist, Part, Pin, export_normalized, load_netlist, parse_normalized
+from .netlist import (
+    Netlist,
+    Part,
+    Pin,
+    export_normalized,
+    load_netlist,
+    parse_jlceda,
+    parse_netlist,
+    parse_normalized,
+)
 
 __all__ = [
     "RULES",
@@ -16,5 +25,7 @@ __all__ = [
     "Pin",
     "export_normalized",
     "load_netlist",
+    "parse_jlceda",
+    "parse_netlist",
     "parse_normalized",
 ]

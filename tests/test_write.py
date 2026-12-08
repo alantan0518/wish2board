@@ -34,6 +34,33 @@ def test_safe_name_truncates():
     assert len(_safe_name("a" * 100)) <= 40
 
 
+def test_is_real_lcsc_accepts_shop_ids():
+    """真编号：C + 6~9 位数字（2026-12-08 实机采样）。"""
+    from wish2board.tools.lib import is_real_lcsc
+    for good in ("C504549", "C2859604", "C55186584", "C48970423", "C131266"):
+        assert is_real_lcsc(good), good
+
+
+def test_is_real_lcsc_rejects_community_ids():
+    """社区伪编号：C99 开头 11 位 —— 立创商城查无此料，必须挡在白名单外（翻车 #8）。"""
+    from wish2board.tools.lib import is_real_lcsc
+    for bad in ("C9900024222", "C9900089298", "C9900005891", "", None,
+                "504549", "X504549", "C99", "C991"):
+        assert not is_real_lcsc(bad), bad
+
+
+def test_parse_live_items_filters_fake_ids():
+    """_parse_live_items 必须丢弃伪编号条目（实查接口模糊搜索会把社区库排前面）。"""
+    from wish2board.tools.lib import _parse_live_items
+    items = [
+        {"supplierId": "C9900024222", "name": "KRMV0805G350NXT?", "libraryUuid": "u1"},
+        {"supplierId": "C504549", "name": "NE555", "libraryUuid": "u2"},
+        {"supplierId": "", "name": "无编号", "libraryUuid": "u3"},
+    ]
+    comps = _parse_live_items(items)
+    assert [c.lcsc_id for c in comps] == ["C504549"]
+
+
 def test_js_fragments_exist():
     from pathlib import Path
     from wish2board.tools import write as w
