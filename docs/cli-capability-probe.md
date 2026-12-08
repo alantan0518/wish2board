@@ -1062,5 +1062,7 @@
 - **建工程成功**：`createProject` 返回 uuid `ebcab0de...`，1725ms；`getProjectInfo` 回读 friendlyName 正确
 - `getAllProjectsUuid()` 恒返回 `[]`、`getReadyState()` 恒 `notLoaded`（两个会话皆然）——**工程列表/文档树在 CLI 会话中不加载**，枚举工程须走 `dmt_Workspace.getWorkspaceTree()`（实测返回全部 7 个工程，可靠）
 - **`deleteProject` 静默返回 false（无异常）**：headless/GUI 会话均失败，`waitForReady` 无效；`dmt_SourceProject.closeVirtualProject/getAllVirtualOpenedProjects` 返回「尚未实现」→ 删除依赖文档树 UI 加载，CLI 链路暂无法删除工程
-- **翻车记录 #1**：探测工程 `W2B探测_w2b-probe-1796699776911`（uuid ebcab0de995d4367911106452fe32d1b）残留在账号 Personal 空间，需 GUI 手动删除
+- **翻车记录 #1（已闭环）**：`deleteProject` 返回值不可信——多次调用均返回 false，但删除**异步生效**；约 4 分钟后 `getWorkspaceTree()` 确认探测工程已消失（树 7→6 项），而 `getProjectInfo` 因缓存仍能查到旧记录
+  → **验证铁律升级**：写操作后的验证必须以 `getWorkspaceTree()`（树视图）为准；返回值与 getProjectInfo 均不可作验证依据
+  → 用户 GUI 无需手动清理，账号空间已干净（6 个旧工程均为用户历史作品）
 - **架构影响**：eda.* 实装时——①工程枚举用 getWorkspaceTree 不用 getAllProjectsUuid；②清理类操作（删工程）标注 manual 交用户 GUI；③每步写操作后必须回读验证（ok:true ≠ 业务成功，本测试三连验证该铁律）
