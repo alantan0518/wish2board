@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "project": "broken-demo",
+    "hand_solder": true,
+    "layers": 2,
+    "note": "故意做坏的样例：用于验证规则引擎能抓出小白常见错误"
+  },
+  "parts": [
+    {
+      "refdes": "U1",
+      "value": "CH32V203C8T6",
+      "footprint": "LQFP48",
+      "lcsc": "C2901907",
+      "category": "ic",
+      "params": {},
+      "pins": {
+        "1": {"net": "3V3", "electrical": "power"},
+        "9": {"net": "3V3", "electrical": "power"},
+        "23": {"net": "GND", "electrical": "ground"},
+        "24": {"net": "GND", "electrical": "ground"},
+        "7": {"net": "NRST", "electrical": "input"},
+        "30": {"net": "I2C_SDA", "electrical": "bidirectional"},
+        "31": {"net": "I2C_SCL", "electrical": "bidirectional"},
+        "44": {"net": "USB_DM", "electrical": "bidirectional"},
+        "45": {"net": "USB_DP", "electrical": "bidirectional"},
+        "12": {"net": null, "electrical": "power"}
+      }
+    },
+    {
+      "refdes": "U2",
+      "value": "HT16K33A",
+      "footprint": "SOP28",
+      "lcsc": "",
+      "category": "ic",
+      "params": {},
+      "pins": {
+        "1": {"net": "5V", "electrical": "power"},
+        "14": {"net": "GND", "electrical": "ground"},
+        "2": {"net": "I2C_SDA", "electrical": "bidirectional"},
+        "3": {"net": "I2C_SCL", "electrical": "bidirectional"}
+      }
+    },
+    {
+      "refdes": "J1",
+      "value": "USB-C-16P",
+      "footprint": "USB-C-SMD",
+      "lcsc": "C165948",
+      "category": "connector",
+      "params": {},
+      "pins": {
+        "A1": {"net": "GND", "electrical": "ground"},
+        "A4": {"net": "VBUS", "electrical": "power"},
+        "A5": {"net": "CC1", "electrical": "bidirectional"},
+        "B5": {"net": "CC2", "electrical": "bidirectional"},
+        "A6": {"net": "USB_DP", "electrical": "bidirectional"},
+        "A7": {"net": "USB_DM", "electrical": "bidirectional"}
+      }
+    },
+    {
+      "refdes": "D1",
+      "value": "LED-RED",
+      "footprint": "0402",
+      "lcsc": "C72043",
+      "category": "led",
+      "params": {},
+      "pins": {
+        "1": {"net": "5V", "electrical": "passive"},
+        "2": {"net": "GND", "electrical": "passive"}
+      }
+    },
+    {
+      "refdes": "C1",
+      "value": "100nF",
+      "footprint": "0402",
+      "lcsc": "C1525",
+      "category": "capacitor",
+      "params": {"capacitance": "100nF", "voltage": 6.3},
+      "pins": {
+        "1": {"net": "3V3", "electrical": "passive"},
+        "2": {"net": "GND", "electrical": "passive"}
+      }
+    }
+  ],
+  "nets": {
+    "3V3": [["U1", "1"], ["U1", "9"], ["C1", "1"]],
+    "5V": [["U2", "1"], ["D1", "1"]],
+    "GND": [["U1", "23"], ["U1", "24"], ["U2", "14"], ["J1", "A1"], ["D1", "2"], ["C1", "2"]],
+    "VBUS": [["J1", "A4"]],
+    "CC1": [["J1", "A5"]],
+    "CC2": [["J1", "B5"]],
+    "NRST": [["U1", "7"]],
+    "I2C_SDA": [["U1", "30"], ["U2", "2"]],
+    "I2C_SCL": [["U1", "31"], ["U2", "3"]],
+    "USB_DP": [["U1", "45"], ["J1", "A6"]],
+    "USB_DM": [["U1", "44"], ["J1", "A7"]]
+  }
+}

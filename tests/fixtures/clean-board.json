@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "project": "clean-demo",
+    "hand_solder": true,
+    "layers": 2,
+    "note": "健康样例：验证规则引擎不误报（0 命中即 CLEAN，可导出）"
+  },
+  "parts": [
+    {
+      "refdes": "U1",
+      "value": "CH32V203C8T6",
+      "footprint": "LQFP48",
+      "lcsc": "C2901907",
+      "category": "ic",
+      "params": {},
+      "pins": {
+        "1": {"net": "3V3", "electrical": "power"},
+        "23": {"net": "GND", "electrical": "ground"},
+        "7": {"net": "NRST", "electrical": "input"},
+        "30": {"net": "I2C_SDA", "electrical": "bidirectional"},
+        "31": {"net": "I2C_SCL", "electrical": "bidirectional"},
+        "40": {"net": "SWDIO", "electrical": "bidirectional"},
+        "41": {"net": "SWCLK", "electrical": "input"}
+      }
+    },
+    {
+      "refdes": "U2",
+      "value": "AHT20",
+      "footprint": "DFN-8",
+      "lcsc": "C2916192",
+      "category": "ic",
+      "params": {},
+      "pins": {
+        "1": {"net": "3V3", "electrical": "power"},
+        "2": {"net": "I2C_SDA", "electrical": "bidirectional"},
+        "3": {"net": "I2C_SCL", "electrical": "bidirectional"},
+        "7": {"net": "GND", "electrical": "ground"}
+      }
+    },
+    {
+      "refdes": "R1",
+      "value": "4.7k",
+      "footprint": "0603",
+      "lcsc": "C23162",
+      "category": "resistor",
+      "params": {"resistance": "4.7k"},
+      "pins": {
+        "1": {"net": "I2C_SDA", "electrical": "passive"},
+        "2": {"net": "3V3", "electrical": "passive"}
+      }
+    },
+    {
+      "refdes": "R2",
+      "value": "4.7k",
+      "footprint": "0603",
+      "lcsc": "C23162",
+      "category": "resistor",
+      "params": {"resistance": "4.7k"},
+      "pins": {
+        "1": {"net": "I2C_SCL", "electrical": "passive"},
+        "2": {"net": "3V3", "electrical": "passive"}
+      }
+    },
+    {
+      "refdes": "R3",
+      "value": "10k",
+      "footprint": "0603",
+      "lcsc": "C25804",
+      "category": "resistor",
+      "params": {"resistance": "10k"},
+      "pins": {
+        "1": {"net": "NRST", "electrical": "passive"},
+        "2": {"net": "3V3", "electrical": "passive"}
+      }
+    },
+    {
+      "refdes": "R4",
+      "value": "1k",
+      "footprint": "0603",
+      "lcsc": "C21190",
+      "category": "resistor",
+      "params": {"resistance": "1k"},
+      "pins": {
+        "1": {"net": "3V3", "electrical": "passive"},
+        "2": {"net": "LED_PWR_A", "electrical": "passive"}
+      }
+    },
+    {
+      "refdes": "C1",
+      "value": "100nF",
+      "footprint": "0603",
+      "lcsc": "C14663",
+      "category": "capacitor",
+      "params": {"capacitance": "100nF", "voltage": 16},
+      "pins": {
+        "1": {"net": "3V3", "electrical": "passive"},
+        "2": {"net": "GND", "electrical": "passive"}
+      }
+    },
+    {
+      "refdes": "C2",
+      "value": "10uF",
+      "footprint": "0805",
+      "lcsc": "C15850",
+      "category": "capacitor",
+      "params": {"capacitance": "10uF", "voltage": 16},
+      "pins": {
+        "1": {"net": "3V3", "electrical": "passive"},
+        "2": {"net": "GND", "electrical": "passive"}
+      }
+    },
+    {
+      "refdes": "D1",
+      "value": "LED-RED",
+      "footprint": "0603",
+      "lcsc": "C72043",
+      "category": "led",
+      "params": {},
+      "pins": {
+        "1": {"net": "LED_PWR_A", "electrical": "passive"},
+        "2": {"net": "GND", "electrical": "passive"}
+      }
+    },
+    {
+      "refdes": "J1",
+      "value": "HDR-1x4",
+      "footprint": "HDR-TH_4P",
+      "lcsc": "C49257",
+      "category": "connector",
+      "params": {},
+      "pins": {
+        "1": {"net": "3V3", "electrical": "passive"},
+        "2": {"net": "SWDIO", "electrical": "passive"},
+        "3": {"net": "SWCLK", "electrical": "passive"},
+        "4": {"net": "GND", "electrical": "passive"}
+      }
+    }
+  ],
+  "nets": {
+    "3V3": [["U1", "1"], ["U2", "1"], ["R1", "2"], ["R2", "2"], ["R3", "2"], ["R4", "1"], ["C1", "1"], ["C2", "1"], ["J1", "1"]],
+    "GND": [["U1", "23"], ["U2", "7"], ["C1", "2"], ["C2", "2"], ["D1", "2"], ["J1", "4"]],
+    "NRST": [["U1", "7"], ["R3", "1"]],
+    "I2C_SDA": [["U1", "30"], ["U2", "2"], ["R1", "1"]],
+    "I2C_SCL": [["U1", "31"], ["U2", "3"], ["R2", "1"]],
+    "SWDIO": [["U1", "40"], ["J1", "2"]],
+    "SWCLK": [["U1", "41"], ["J1", "3"]],
+    "LED_PWR_A": [["R4", "2"], ["D1", "1"]]
+  }
+}

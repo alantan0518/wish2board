@@ -1,0 +1,167 @@
+# Wish2Board 规则库 v1 - 机器可执行版（节选 8 条 [A] 级规则的 schema 示例）
+#
+# 完整 54 条规则见同目录 规则库v1.md
+# 本文件定义 Agent 校验器实际读取的数据结构。v1 MVP 只需实现 detect=auto 的规则。
+#
+# 字段说明：
+#   id          规则编号
+#   category    分类
+#   severity    E=阻断 / W=警告 / I=提示
+#   detect      auto=全自动 / semi=需LLM / human=需用户确认
+#   message_cn  给小白看的中文解释（必须说"人话"，含后果）
+#   check       校验逻辑描述（对应 .eprj3 网表查询）
+#   fix         Agent 自动修复动作
+#   params      可配置参数
+
+version: "1.0"
+project: "Wish2Board"
+rules:
+
+  # ---------- A 电源完整性 ----------
+  - id: PWR-001
+    category: power
+    severity: E
+    detect: auto
+    title: "IC 电源引脚去耦电容"
+    message_cn: "你的 {ic} 有 {n} 个电源引脚，但附近没有去耦电容。没有它，芯片会因为电源噪声随机死机或复位——这是新手板子'时好时坏'最常见的原因。"
+    check: "遍历所有 IC 的 power_pin，检查同网络下是否存在 cap 且 distance <= threshold"
+    fix: "为每个缺失的电源引脚放置一颗电容，VDD 端接电源网络，另一端接 GND，就近布局"
+    params:
+      default_value: "100nF"
+      default_package: "0603"
+      max_distance_mm: 5
+
+  - id: PWR-003
+    category: power
+    severity: E
+    detect: auto
+    title: "LDO 输入输出电容"
+    message_cn: "稳压芯片 {ic} 的输入端或输出端缺电容。缺输入电容会导致上电瞬间过冲烧芯片；缺输出电容会让稳压环路振荡，输出电压乱跳。"
+    check: "识别 LDO/DCDC 器件，检查 in_cap 和 out_cap 是否都存在"
+    fix: "按器件手册推荐值补齐；手册缺失时用 1uF(in) + 10uF(out) 兜底并在报告中标注"
+    params:
+      fallback_in: "1uF"
+      fallback_out: "10uF"
+
+  - id: PWR-011
+    category: power
+    severity: E
+    detect: auto
+    title: "LED 限流电阻"
+    message_cn: "LED {led} 直接接到了电源上，没有限流电阻。通电瞬间 LED 就会烧毁，严重时还会烧坏电源芯片。"
+    check: "每个 LED 阳极回路中是否存在 series_resistor"
+    fix: "串联电阻，按 (Vin - Vf) / If 计算，目标电流 1~3mA"
+    params:
+      target_current_ma: 2
+      default_resistance: "1k"
+
+  # ---------- B 数字接口 ----------
+  - id: DIG-001
+    category: interface
+    severity: E
+    detect: auto
+    title: "I2C 上拉电阻"
+    message_cn: "你的 I2C 总线（{net_sda} / {net_scl}）没有上拉电阻。I2C 是开漏输出，没有上拉电阻总线永远读不出数据——代码没错，但板子就是不通。"
+    check: "识别 I2C 网络，检查是否存在连接到 VDD 的上拉电阻"
+    fix: "SDA/SCL 各加一颗上拉电阻到对应 VDD"
+    params:
+      default_resistance: "4.7k"
+      fast_mode_resistance: "2.2k"
+
+  - id: DIG-009
+    category: interface
+    severity: E
+    detect: semi
+    title: "晶振负载电容"
+    message_cn: "晶振的两个负载电容取值不对。容值错误会导致时钟频率偏移，表现为串口乱码、USB 枚举失败、计时不准。"
+    check: "读取晶振 CL 规格，按 CL = (C1*C2)/(C1+C2) + Cstray 反算 C1/C2"
+    fix: "按计算值替换电容，Cstray 默认取 3pF"
+    params:
+      stray_capacitance_pf: 3
+
+  # ---------- C USB Type-C ----------
+  - id: USB-001
+    category: usb
+    severity: E
+    detect: auto
+    title: "Type-C CC 下拉电阻"
+    message_cn: "USB Type-C 的 CC1/CC2 引脚没有接 5.1k 下拉电阻。少了这两颗电阻，用 C-to-C 线连接时充电器根本不给电——板子看起来'完全没反应'，新手会以为整块板子废了。"
+    check: "检测 USB-C 连接器 CC1/CC2 是否各接一颗下拉电阻到 GND"
+    fix: "CC1、CC2 各放置一颗下拉电阻到 GND"
+    params:
+      resistance: "5.1k"
+      note: "5.1k = Rd，标准受电端标识"
+
+  # ---------- D 封装 / 可制造性 ----------
+  - id: DFM-002
+    category: dfm
+    severity: E
+    detect: auto
+    title: "立创编号与库存"
+    message_cn: "有 {n} 个器件缺少立创编号或当前缺货。这样导出的 BOM 无法直接下单贴片，你得自己一个个找替代料。"
+    check: "遍历 BOM，校验 LCSC Part # 非空且库存 > 0"
+    fix: "自动替换为同参数有货料，输出替换对照表供用户确认"
+    params:
+      prefer_basic_library: true
+
+  # ---------- H 网表核验（项目最高价值点）----------
+  - id: NET-002
+    category: netlist
+    severity: E
+    detect: auto
+    title: "电源-地短接"
+    message_cn: "检测到 {net_a} 和 GND 直接短接了！如果就这样下单，板子回来一通电就会烧，甚至冒烟。必须修复后才能出板。"
+    check: "所有 power_net 两两之间做连通性检查，power_net 与 GND 之间不可导通"
+    fix: "定位短接位置（通常是电容放反或连线错误），阻断导出并要求修复"
+    params:
+      block_export: true
+
+  - id: NET-006
+    category: netlist
+    severity: E
+    detect: auto
+    title: "网表审查报告"
+    message_cn: "已为你生成中文网表审查报告，逐条说明了检查了什么、通过了什么、修改了什么。"
+    check: "规则扫描结束后汇总所有命中项"
+    fix: "生成 report/netlist-review-{timestamp}.md，含统计、命中明细、修复记录、遗留建议"
+    params:
+      output_dir: "report"
+      language: "zh-CN"
+
+  # ---------- I 架构与布局推导（设计前）----------
+  # 来源：参赛者真实考试体验——"最难的不是画，而是看不懂原理图、
+  #       搞不清每部分之间怎么连、怎么分布到指定版型，一头雾水"。
+
+  - id: ARC-001
+    category: architecture
+    severity: E
+    detect: auto
+    title: "功能块自动分解"
+    message_cn: "我先把你这句话拆成几个功能块，告诉你每一块是干嘛的：{blocks}。这样你就能看懂整块板子由哪几部分组成，而不是面对一张看不懂的原理图。"
+    check: "LLM 解析许愿 → 映射到标准功能块模板（电源/主控/接口/传感器/执行）"
+    fix: "生成《功能块框图》，逐块标注中文用途与用户需求来源"
+    params:
+      block_templates: ["power", "mcu", "interface", "sensor", "actuator"]
+
+  - id: ARC-002
+    category: architecture
+    severity: E
+    detect: auto
+    title: "块间连线自动推导"
+    message_cn: "这几块之间的连接关系我帮你理出来了：{links}。每条线都标了协议、电平和方向，你不用再自己琢磨'这根线该接到谁'。"
+    check: "根据功能块类型推导块间信号关系（电源→负载，主控↔传感器协议，接口→主控）"
+    fix: "生成《连接关系表》，每条连线含 signal_name / protocol / voltage_domain / direction"
+    params:
+      protocols: ["I2C", "SPI", "UART", "GPIO", "ADC", "PWM"]
+
+  - id: ARC-006
+    category: architecture
+    severity: E
+    detect: auto
+    title: "框图先行、确认后再画"
+    message_cn: "在开始画原理图之前，先请你确认这份功能块框图和连接关系。确认之后我再动手接线，这样你就不会'一头雾水'，每一根线都知道为什么连。"
+    check: "强制流程：许愿 → 生成框图+连线表+分区 → 用户确认/修改 → 才进入原理图生成"
+    fix: "阻断'直接生成成品'，必须先过架构确认环节"
+    params:
+      require_user_confirm: true
+      stage: "pre_schematic"

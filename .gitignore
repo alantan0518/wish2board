@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# 运行产物（check/run 每次重新生成，不入库；样例报告以后放 docs/）
+report/
+debug.log
+
+# 编辑器
+.vscode/
+.idea/

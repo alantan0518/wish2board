@@ -1,0 +1,28 @@
+[project]
+name = "wish2board"
+version = "0.1.0"
+description = "面向 PCB 初学者的一句话硬件开发 Agent —— 从一句想法到可打样的完整板子"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "tan-k" }]
+keywords = ["eda", "pcb", "agent", "easyeda", "lceda", "hardware", "ai"]
+
+# 零重型依赖：只用标准库 + PyYAML，便于评审一键复现
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+wish2board = "wish2board.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["wish2board*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

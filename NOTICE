@@ -1,0 +1,13 @@
+Wish2Board
+Copyright (c) 2026 alantan0518
+
+This project incorporates CLI usage knowledge, version-gate checks and
+detection-script concepts from:
+
+  easyeda-cli-skill - official JLCEDA Pro CLI skill for AI agents
+  https://github.com/easyeda/easyeda-cli-skill
+  Copyright (c) JLC / LCEDA
+  Licensed under the Apache License, Version 2.0
+
+This project is licensed under the Apache License, Version 2.0;
+see the LICENSE file for the full text.

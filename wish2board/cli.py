@@ -1,0 +1,324 @@
+"""Wish2Board 命令行入口。
+
+设计决策（已确认）：入口形态 = CLI 中文交互式对话优先，Web UI 仅工期富余时做。
+
+子命令：
+    doctor    探测嘉立创EDA专业版客户端与 CLI 可用性（Phase 1 生死门前置检查）
+    providers 列出已配置的模型厂商及可用状态（兼容性矩阵基础）
+    check     对一份网表 JSON 跑规则引擎 + 收敛控制器 + 中文审查报告（确定性，不烧 token）
+    run       一句话 → 完整板子（需已配置 Provider 与 EDA 客户端）
+    version   版本信息
+
+`check` 是本项目最重要的可离线验证入口：评审无需模型 Key、无需装 EDA，
+就能复现规则引擎与收敛控制器的全部行为。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from . import __version__
+from .config import Config, rules_search_paths
+from .converge import ConvergenceController, State
+from .provider import LLMError, build_providers, select_provider
+from .rules import RULES, load_netlist, scan, summary
+from .rules.report import dump_json, load_catalog, render, write_report
+from .tools import ComponentLibrary, EDAClient
+
+BANNER = r"""
+ __        ___ _     _ ____             ____                  _
+ \ \      / (_) |__ | / ___|_      ____| __ )  ___   __ _ _ __| |
+  \ \ /\ / /| | / _` |\___ \ \ /\ / / _ \  _ \ / _ \ / _` | '__| |
+   \ V  V / | | | (_| | ___) \ V  V /  __/ |_) | (_) | (_| | |  |_|
+    \_/\_/  |_|_|\__,_||____/ \_/\_/ \___|____/ \___/ \__,_|_|  (_)
+   一句话，到一块能下单的板子
+"""
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="wish2board",
+        description="Wish2Board —— 面向 PCB 初学者的一句话硬件开发独立 Agent",
+    )
+    parser.add_argument("--config", help="配置文件路径（JSON）")
+    sub = parser.add_subparsers(dest="command")
+
+    sub.add_parser("doctor", help="探测嘉立创EDA专业版客户端与 CLI")
+    sub.add_parser("providers", help="列出已配置的模型厂商及可用状态")
+
+    p_check = sub.add_parser("check", help="对网表跑规则校验 + 收敛 + 出报告（离线可复现）")
+    p_check.add_argument("netlist", help="归一化网表 JSON 路径")
+    p_check.add_argument("-o", "--out", default="report", help="报告输出目录（默认 report）")
+    p_check.add_argument("--rules", help="只跑指定规则，逗号分隔（如 NET-002,PWR-001）")
+    p_check.add_argument("--max-rounds", type=int, default=8, help="收敛最大轮次（默认 8）")
+    p_check.add_argument("--project", default="", help="工程名（写进报告标题）")
+
+    p_run = sub.add_parser("run", help="一句话生成板子（需 Provider + EDA 客户端）")
+    p_run.add_argument("wish", help="一句话诉求")
+    p_run.add_argument("--provider", help="指定模型厂商（默认取配置里的 default_provider）")
+    p_run.add_argument("-o", "--out", default=None, help="工程输出目录（须纯英文短路径）")
+    p_run.add_argument("--no-confirm", action="store_true", help="跳过确认点（全自动，不推荐）")
+
+    sub.add_parser("version", help="版本信息")
+
+    args = parser.parse_args(argv)
+    cfg = Config.load(args.config)
+
+    if args.command in (None, "version"):
+        return _cmd_version(args.command)
+    if args.command == "doctor":
+        return _cmd_doctor(cfg)
+    if args.command == "providers":
+        return _cmd_providers(cfg)
+    if args.command == "check":
+        return _cmd_check(cfg, args)
+    if args.command == "run":
+        return _cmd_run(cfg, args)
+    parser.print_help()
+    return 1
+
+
+# ---------------- version ----------------
+
+def _cmd_version(command: str | None) -> int:
+    print(BANNER)
+    print(f"Wish2Board v{__version__}")
+    print(f"已注册规则：{len(RULES)} 条（{', '.join(sorted(RULES))}）")
+    if command is None:
+        print("\n用 -h 查看子命令：doctor / providers / check / run")
+    return 0
+
+
+# ---------------- doctor ----------------
+
+def _cmd_doctor(cfg: Config) -> int:
+    print("== 嘉立创EDA 客户端探测 ==")
+    eda = EDAClient(cfg)
+    detect = eda.detect(force=True)
+    print(json.dumps(detect.as_dict(), ensure_ascii=False, indent=2))
+    if not detect.found:
+        print("\n" + detect.note)
+        return 2
+
+    print("\n== 版本门槛核对 ==")
+    ok, note = eda.version_ok(cfg.eda_min_version)
+    print(f"  探测到版本：{detect.version}")
+    print(f"  {'✅' if ok else '❌'} {note}")
+    print("  门槛：CLI v4.1.70+ / Source API v4.1.83+ / 落盘等待 v4.1.106+ / 画布一致性 v4.1.118+")
+
+    print("\n== 端点连通性（doctor）==")
+    try:
+        result = eda.doctor()
+        value = result.get("value") or {}
+        print(json.dumps(result, ensure_ascii=False, indent=2)[:600])
+        if isinstance(value, dict):
+            print(f"\n  connected   : {value.get('connected')}")
+            print(f"  bridgeVersion: {value.get('bridgeVersion')}")
+            print(f"  versionMatch : {value.get('versionMatch')}")
+            if not value.get("connected"):
+                print("\n  ⚠ connected=false：请先打开嘉立创EDA专业版，或运行 lceda-pro open")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  doctor 调用失败：{exc}")
+        print("  （客户端未运行时属正常现象，先打开专业版再试）")
+
+    print("\n== 运行模式与会话 ==")
+    try:
+        mode = eda.raw(["mode", "query"])
+        print(f"  当前模式：{(mode.get('value') or {}).get('mode', '?')}"
+              f"（online 模式不可切换；offline/half_offline 均可用 CLI）")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  mode query 失败：{exc}")
+    try:
+        sessions = eda.session_list()
+        items = sessions.get("value") or []
+        print(f"  现有会话：{len(items)} 个")
+        for s in items[:5]:
+            print(f"    - {s.get('sessionId', '')[:8]}… origin={s.get('origin')} "
+                  f"status={s.get('status')} title={s.get('title')}")
+    except Exception as exc:  # noqa: BLE001
+        print(f"  session list 失败：{exc}")
+
+    print("\n== 运行时命令发现（不靠记忆，以本机 --help 为准）==")
+    try:
+        found = eda.discover_commands("format")
+        print(str(found.get("value", ""))[:400])
+    except Exception as exc:  # noqa: BLE001
+        print(f"  命令发现失败：{exc}")
+
+    print("\n⚠ Windows 注意：PowerShell 无法捕获 lceda-pro 的 stdout")
+    print("   （$x = & lceda-pro --help 会得到空值）。请用管道 | Out-String，")
+    print("   或 Start-Process -Wait -RedirectStandardOutput；本项目内部走 subprocess 管道，不受影响。")
+    return 0 if ok else 3
+
+
+# ---------------- providers ----------------
+
+def _cmd_providers(cfg: Config) -> int:
+    print("== 模型厂商配置状态 ==")
+    print(f"默认厂商：{cfg.default_provider}\n")
+    specs = build_providers(cfg)
+    rows = []
+    for name, spec in specs.items():
+        has_key = bool(spec.api_key)
+        rows.append({
+            "内部名": name,
+            "厂商": spec.vendor,
+            "模型": spec.model or "（未配置）",
+            "API Key": "✅ 已配置" if has_key else "❌ 缺失",
+            "工具调用": "支持" if spec.supports_tools else "不支持",
+            "base_url": spec.base_url,
+        })
+    print(f"{'内部名':<12}{'厂商':<22}{'模型':<22}{'API Key':<12}")
+    print("-" * 78)
+    for r in rows:
+        print(f"{r['内部名']:<12}{r['厂商']:<22}{r['模型']:<22}{r['API Key']:<12}")
+
+    ready = [r["厂商"] for r in rows if r["API Key"].startswith("✅")]
+    print(f"\n可实测厂商：{len(ready)} 家" + (f"（{', '.join(ready)}）" if ready else ""))
+    if len(ready) < 5:
+        print("\n💡 官方规则：实测通过的厂商越多，兼容性加分越多（鼓励挑战十余家）。")
+        print("   配置方式：设置环境变量 WISH2BOARD_<NAME>_API_KEY，")
+        print("   或写入 ~/.wish2board/config.json 的 providers 字段。")
+        print("   ⚠ Key 只放环境变量或凭据存储，绝不写进工程文件或提交到 git。")
+    return 0
+
+
+# ---------------- check ----------------
+
+def _cmd_check(cfg: Config, args: argparse.Namespace) -> int:
+    path = Path(args.netlist)
+    if not path.is_file():
+        print(f"❌ 网表文件不存在：{path}", file=sys.stderr)
+        return 2
+    try:
+        netlist = load_netlist(path)
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"❌ 网表解析失败：{exc}", file=sys.stderr)
+        return 2
+
+    only = [r.strip() for r in args.rules.split(",")] if args.rules else None
+    print(f"== 规则校验 ==\n输入：{path}\n规模：{json.dumps(netlist.stats(), ensure_ascii=False)}\n")
+
+    controller = ConvergenceController(
+        netlist,
+        fixers=_default_fixers(),
+        max_rounds=args.max_rounds,
+        verbose=True,
+    )
+    result = controller.run(rules=only)
+
+    print(f"\n== 收敛结果 ==\n状态：{result.state}\n可导出：{'✅' if result.can_export else '⛔'}")
+    print(result.message_cn)
+
+    catalog = load_catalog(rules_search_paths(cfg))
+    content = render(
+        netlist,
+        result.final_violations,
+        catalog_total=len(catalog) or len(RULES),
+        converge=result.as_dict(),
+        project_name=args.project,
+    )
+    md_path = write_report(content, args.out, stem=f"netlist-review-{args.project or 'project'}")
+    json_path = dump_json(result.final_violations, args.out, stem=f"violations-{args.project or 'project'}")
+    controller.export_trace(Path(args.out) / "converge-trace.json", result)
+
+    print(f"\n== 交付物 ==")
+    print(f"  审查报告：{md_path}")
+    print(f"  结构化结果：{json_path}")
+    print(f"  收敛轨迹：{Path(args.out) / 'converge-trace.json'}")
+
+    s = summary(result.final_violations)
+    return 0 if s["blocking"] == 0 else 1
+
+
+def _default_fixers() -> dict[str, Any]:
+    """默认修复器表。
+
+    Phase 2 会在这里接入真实的 eda.* 回写动作（放器件、连线）。
+    当前阶段返回占位实现，用于验证收敛控制器的状态机行为——
+    占位修复器一律返回 ok=False，因此控制器会如实进入 BLOCKED/EXHAUSTED，
+    不会假装修复成功（对应官方"不得虚构使用效果"）。
+    """
+    def not_yet(netlist, violation):  # noqa: ANN001
+        return {
+            "ok": False,
+            "rule_id": violation.rule_id,
+            "reason": "自动修复器尚未接入 eda.* 回写（Phase 2）；本项如实标记为需人工处理",
+        }
+
+    return {rid: not_yet for rid in RULES}
+
+
+# ---------------- run ----------------
+
+def _cmd_run(cfg: Config, args: argparse.Namespace) -> int:
+    print(BANNER)
+    print(f"一句话诉求：{args.wish}\n")
+
+    # 前置检查 1：EDA 客户端
+    eda = EDAClient(cfg)
+    detect = eda.detect()
+    if not detect.found:
+        print("❌ 未找到嘉立创EDA专业版 CLI，无法生成工程。", file=sys.stderr)
+        print(f"   {detect.note}", file=sys.stderr)
+        print("   提示：可先用 `wish2board check <netlist.json>` 离线验证规则引擎。", file=sys.stderr)
+        return 2
+
+    # 前置检查 2：路径合规（官方 FAQ：路径含中文/空格会写入失败）
+    out_dir = Path(args.out) if args.out else cfg.workspace_dir / "run"
+    try:
+        eda.check_path_safety(out_dir)
+    except Exception as exc:  # noqa: BLE001
+        print(f"❌ {exc}", file=sys.stderr)
+        return 2
+
+    # 前置检查 3：Provider
+    try:
+        provider = select_provider(cfg, args.provider)
+    except LLMError as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 2
+
+    print(f"EDA 客户端：{detect.edition} {detect.version}")
+    print(f"模型厂商  ：{provider.label()}")
+    print(f"输出目录  ：{out_dir.resolve()}")
+    print()
+
+    try:
+        from .pipeline import run_wish  # 延迟导入：Phase 1 之后才有完整流水线
+    except ImportError:
+        print("⚠ 端到端流水线（pipeline）尚未实装。")
+        print("  当前进度：Phase 1 —— 已完成 Provider 抽象、Agent loop、eda/lib 工具层、")
+        print("            规则引擎与收敛控制器；`wish2board check` 可离线验证校验链路。")
+        print("  下一步：接入 stages 定义与 fixers 回写，打通 555 呼吸灯基准。")
+        return 3
+
+    confirm = None if args.no_confirm else _cli_confirm
+    trace = run_wish(cfg, eda, provider, args.wish, out_dir, on_confirm=confirm)
+    trace_path = out_dir / "trace.json"
+    trace.dump(trace_path)
+    print(f"\n运行轨迹：{trace_path}")
+    return 0
+
+
+def _cli_confirm(interrupt: Any) -> bool:
+    """确认点交互（决策②：B 方案，两个确认点）。"""
+    print(f"\n{'=' * 60}")
+    print(f"【确认点：{interrupt.stage}】")
+    print("=" * 60)
+    print(interrupt.payload or "（无内容）")
+    print("=" * 60)
+    try:
+        answer = input("确认继续？[Y/n] ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return False
+    return answer in ("", "y", "yes")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
