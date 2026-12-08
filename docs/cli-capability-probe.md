@@ -1105,3 +1105,83 @@ DRC 未清零时系统如实报告 passed=False，不谎报（对应官方"不�
 - **附带修正**：`_infer_category` 曾把电解电容 `10UF50VC110GL`（型号无 capacitor 字样）误判为 resistor → 补"容值/阻值"描述词 + `CAP-`/`R` 封装前缀判据；新增 `_parse_description_params` 从 description 解析 capacitance/voltage/resistance 喂给规则引擎（SEL-002 耐压校验依赖）
 
 **教训（写入方法论）**：实机冒烟不可省。#8/#9 这类字段名/数据形态问题，纯离线单测（mock）永远发现不了——只有真实 invoke 才暴露。"ok:true ≠ 业务成功"在本轮再次应验：add_wire 返回 ok 但 wireId 一度为 null（读错字段），靠回读真实网表才发现。
+
+## Phase 3 板框攻关（2026-12-08）—— ✅ 翻车 #10 闭环：布线 0/8 → routabitity=1
+
+### 症状与因果链
+
+DeepSeek 真 LLM 首跑 555 呼吸灯板（351.4s / 103 次工具调用 / 8 阶段全走完）中，
+`eda_autoroute` 两轮全败：同步版 `autoRouting()` 返回 0/8，`startAutoRouting()` 抛
+"自动布线作业启动失败（引擎拒绝或画布未就绪）"，`getAutoJobLog` 恒 `{logs:[],result:null}`
+（作业从未启动）。逐层诊断（`tests/diag_autoroute.py`，结果落盘 `run/diag-autoroute.json`）
+锁定根因：
+
+**`createProject` 初始化的 PCB 没有板框**（`pcb_PrimitiveLine.getAll()` = 0 条，
+layer 11 = Board Outline Layer 上无任何图元）→ 布线引擎把所有引脚标记
+`outside the board outline, marked as unreachable` → 拒绝启动。
+
+补板框后同一块板重布（autoroute-7，16:22 实测）：
+`routabitity=1`、62 条走线、0 过孔、0 飞线残留、0 error、0 outside、PCB Score 888.2。
+
+### 攻关路上踩的三个坑（全部实机证据）
+
+1. **板框层不能用 PrimitiveLine 画**。`pcb_PrimitiveLine.create(net, 11, ...)`
+   任何 net 取值（1/11/null/0/''/undefined）都报
+   `Cannot read properties of undefined (reading 'primitiveId')`。
+   官方文档 `PCB_PrimitiveLine.create` 备注原文：「板框层（BOARD_OUTLINE = 11）
+   须用 Polyline 绘制，本接口不适用」。
+   附带发现：`modify(pid,{layer:11})` / 直接 `setState_Layer(11)` 返回对象里 layer=11
+   但 `get()` 回读仍是 1——**引擎静默拒绝改层，返回值撒谎**。
+2. **`createPolygon` 入参是"源数组"**，不是点列。正确格式：
+   `['R', x, y, w, h, rot, fillet]`（矩形）/ `['CIRCLE', cx, cy, r]` / `[x,y,'L',x2,y2,...]`（路径）。
+   传错格式**不报错**、内部 `catch{}` 吞异常返回 undefined →
+   `Polyline.create` 死在 `complexPolygon.getSource is not a function`（误导性报错）。
+3. **单位 = mil，R 模式 (x,y) 是左上角（顶边 maxY）**。
+   - 单位铁证：`getPrimitivesBBox` 元件 bbox 返回 mil（324.2/-599.1），
+     布线日志 pin center=(54097,-25189) 是引擎内部 0.01mil 表示（自己 ×100，不要代劳）。
+     Round 11 误把入参 ×100 → 板框跑到 50 倍远 → 28 个 outside、routabitity=0.111。
+   - Y 语义铁证：Round 11 读回 outline bbox `{minY:-123137, maxY:-62862}`（传入 y=-62912）
+     → y 是顶边、矩形向下延伸 H。元件 y 全为负（origin 上方），把 minY 当顶边板框会整个下沉。
+   - Round 13 修正后：`['R', 274, -7, 1238, 642, 0, 0]` 包住元件区 → outside=0，布线全通。
+
+### 附带翻车：`setDocumentSource` 假成功（源码注入路径）
+
+攻关中途尝试从 `getDocumentSource()`（eprj3 记录文本，`|\n` 分隔）注入 4 条
+layerId=11 的 LINE 记录再 `setDocumentSource()` 写回：返回 `"true"`、
+`pcb_Document.save()` 也返回 `"true"`，但**重读源码长度分毫不差（59974）、注入记录消失**，
+画布与布线引擎均无感知。又一例"ok:true ≠ 业务成功"，且连"读回验证"都验不出
+（写入端静默丢弃）。此路径放弃，证据在 `run/probe-inject-save-reopen.js`。
+
+其它已排除路径：`dmt_SourceBoard.addBoard/getBoard/getAllBoards` 全部"尚未实现"
+（源码即 `throw UNSUPPORTED`）；`pcb_PrimitiveRegion.create` 同样死在 getSource；
+扩展 API 无命令/菜单触发通道（`sys_MessageBus.rpcCallPublic` 盲试候选方法名全部失败）。
+
+### 产品化落地（本轮代码变更）
+
+- 新工具 **`eda_set_board_outline`**（`js/set_board_outline.js`）：自动量元件 bbox
+  外扩 margin（默认 50mil）画 layer 11 板框，幂等（重复调用替换旧框），
+  必须在 autoLayout 之后调用（布局会挪元件）。实机验证 `replaced=1, layer=11`。
+- **`eda_autoroute` 重写为异步 job 版**（`js/auto_route.js`）：前置硬检查 layer 11
+  折线存在（缺板框直接 throw，报错文案告诉 LLM 先画板框）；`startAutoRouting` +
+  `getAutoJobStatus` 轮询；`routabitity<1` 一律 throw（严禁部分布线报成功）；
+  返回画布实测 trackCount/viaCount/ratlineCount。实机验证 autoroute-8 routabitity=1。
+- `eda_import_changes` 职责收窄为"导入 + 自动布局"（`auto_layout_route.js` 拆掉布线），
+  PCB 阶段指令与白名单更新为固定顺序：导入布局 → 板框 → 布线 → DRC。
+- **`write_acceptance` 硬闸门代码化**（首跑复盘产物）：`can_export` 不再信 LLM 传的
+  `drc_passed`——改为代码记录的真实 DRC 结果（`last_drc`，从未跑过 = 不通过）+
+  布线收敛（`last_route.routabitity==1`）+ 三件套实际落盘（复用 verify_outputs 判据）；
+  LLM 上报与代码记录不符时在报告中显式标注警告。
+- `build_tools` 返回 `(tools, gates)`；`run_wish` 结束时用 gates 实测数据覆写
+  `trace.converged` / `trace.drc_errors_final`（Trace 也不信 LLM 自述）。
+- 冒烟脚本新增两个回归点：无板框时 `eda_autoroute` 必须报错；画板框后布线必须
+  routabitity=1。工具总数 28 → 29。
+
+### 教训（写入方法论）
+
+- **官方文档的"备注"是金矿**：三个坑里最关键的两个（Polyline-only、createPolygon
+  格式）文档备注/示例里都有，实机穷举半天不如先读文档。
+- **静默失败最危险**：createPolygon 吞异常返回 undefined、setState_Layer 返回撒谎、
+  setDocumentSource 写入丢弃——三者都不报错。防御手段只有一个：每步写后**独立通道回读**
+  （get 回读 / getPrimitivesBBox / getAutoJobLog），返回值本身不可信。
+- **单位问题用"同一接口对比"定位**：元件 bbox 与板框 bbox 走同一个
+  getPrimitivesBBox，读回值对不上入参假设 → 单位/语义错误当场暴露。

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="384" viewBox="0 0 1020 384" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+<rect width="1020" height="384" fill="#ffffff"/>
+<text x="510" y="36" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">555 呼吸灯板 · 功能块框图</text>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#666"/></marker></defs>
+<rect x="40" y="70" width="190" height="92" rx="10" fill="#fde8e8" stroke="#c0392b" stroke-width="2"/>
+<text x="135" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#c0392b">B1·USB 供电输入</text>
+<text x="135" y="120" text-anchor="middle" font-size="11" fill="#444">板子的电从这里进来。我按最保守方</text>
+<text x="135" y="138" text-anchor="middle" font-size="11" fill="#444">案定为 Type-C 母座（16</text>
+<rect x="290" y="70" width="190" height="92" rx="10" fill="#fde8e8" stroke="#c0392b" stroke-width="2"/>
+<text x="385" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#c0392b">B2·电源滤波与去耦</text>
+<text x="385" y="120" text-anchor="middle" font-size="11" fill="#444">USB 的 5V 并不干净，插拔</text>
+<text x="385" y="138" text-anchor="middle" font-size="11" fill="#444">瞬间还有尖峰。这里放一颗电解/钽</text>
+<rect x="540" y="70" width="190" height="92" rx="10" fill="#e8f0fd" stroke="#2c5cc5" stroke-width="2"/>
+<text x="635" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c5cc5">B3·NE555 振荡主控</text>
+<text x="635" y="120" text-anchor="middle" font-size="11" fill="#444">这是板子的心脏。555 接成无稳</text>
+<text x="635" y="138" text-anchor="middle" font-size="11" fill="#444">态多谐振荡器，自己不停地在充放电</text>
+<rect x="790" y="70" width="190" height="92" rx="10" fill="#eef1f4" stroke="#5d6d7e" stroke-width="2"/>
+<text x="885" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#5d6d7e">B4·定时阻容网络</text>
+<text x="885" y="120" text-anchor="middle" font-size="11" fill="#444">两颗电阻 + 一颗电容决定呼吸快</text>
+<text x="885" y="138" text-anchor="middle" font-size="11" fill="#444">慢。改电容容量就能改呼吸周期（比</text>
+<rect x="40" y="232" width="190" height="92" rx="10" fill="#f3e8fd" stroke="#7d3cc0" stroke-width="2"/>
+<text x="135" y="258" text-anchor="middle" font-size="14" font-weight="bold" fill="#7d3cc0">B5·LED 驱动与限流</text>
+<text x="135" y="282" text-anchor="middle" font-size="11" fill="#444">555 的输出脚带不动大电流 L</text>
+<text x="135" y="300" text-anchor="middle" font-size="11" fill="#444">ED，中间加一颗限流电阻。这颗电</text>
+<rect x="290" y="232" width="190" height="92" rx="10" fill="#f3e8fd" stroke="#7d3cc0" stroke-width="2"/>
+<text x="385" y="258" text-anchor="middle" font-size="14" font-weight="bold" fill="#7d3cc0">B6·LED 本体</text>
+<text x="385" y="282" text-anchor="middle" font-size="11" fill="#444">发光的那颗。按你「手焊友好」的要</text>
+<text x="385" y="300" text-anchor="middle" font-size="11" fill="#444">求，用插件 LED（3mm 或 </text>
+<line x1="135" y1="116" x2="385" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="260" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">VBUS_5V</text>
+<line x1="135" y1="116" x2="635" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="385" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">GND</text>
+<line x1="385" y1="116" x2="635" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="510" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">VCC_5V</text>
+<line x1="635" y1="116" x2="885" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="760" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">THRES_TRIG</text>
+<line x1="885" y1="116" x2="635" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="760" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">DISCH</text>
+<line x1="635" y1="116" x2="135" y2="278" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="385" y="191" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">OUT_3</text>
+<line x1="135" y1="278" x2="385" y2="278" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="260" y="272" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">LED_A</text>
+<line x1="385" y1="278" x2="135" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="260" y="191" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">GND</text>
+</svg>

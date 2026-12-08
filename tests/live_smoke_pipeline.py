@@ -7,7 +7,7 @@
 链路：eda_new_project → search_components(NE555/电阻/LED) → eda_place_component×N
      → eda_get_pin_table → eda_wire → eda_save_schematic → eda_export_netlist
      → run_rule_scan → apply_fix → eda_create_pcb → eda_import_changes
-     → eda_autoroute → eda_run_drc → 三件套导出 → verify_outputs
+     → eda_set_board_outline → eda_autoroute → eda_run_drc → 三件套导出 → verify_outputs
 运行：W2B_LIVE=1 python tests/live_smoke_pipeline.py
 """
 
@@ -38,7 +38,7 @@ def main() -> int:
     eda = EDAClient(cfg)
     lib = ComponentLibrary(eda, whitelist_path=cfg.component_whitelist)
     session = BoardSession(eda, OUT)
-    tools = build_tools(cfg, eda, lib, session, OUT)
+    tools, gates = build_tools(cfg, eda, lib, session, OUT)
 
     def call(tool_name: str, **kw):
         t0 = time.time()
@@ -116,10 +116,25 @@ def main() -> int:
     rr = tools["write_review_report"].run(project=f"W2B-PipeSmoke")
     print(f"[OK ] 审查报告：{rr['path']}")
 
-    print("\n== 6 PCB：导入 + 布局布线 + DRC ==")
+    print("\n== 6 PCB：导入布局 + 板框 + 布线 + DRC ==")
     call("eda_create_pcb")
     call("eda_import_changes")
-    call("eda_autoroute")
+    # 翻车 #10 回归点：无板框 → 布线引擎拒绝（0/N 全败）。
+    # 先验证 eda_autoroute 缺板框时必须报错（不许静默假成功），再画板框布通。
+    try:
+        tools["eda_autoroute"].run()
+        raise SystemExit("板框前置检查失效！无板框时 eda_autoroute 竟然没报错")
+    except Exception as exc:  # noqa: BLE001
+        msg = str(exc)
+        assert "板框" in msg, f"eda_autoroute 无板框报错文案不对: {msg[:200]}"
+        print(f"[OK ] 无板框拦截生效：{msg[:100]}")
+    ob = call("eda_set_board_outline")
+    assert ob["layer"] == 11, f"板框层回读异常: {ob}"
+    print(f"    板框矩形(mil)：{ob.get('rect_mil')} {ob.get('size')}")
+    rt = call("eda_autoroute")
+    assert rt.get("routabitity") == 1, f"布线未收敛: {rt}"
+    print(f"[OK ] 布线收敛 routabitity=1 走线 {rt['trackCount']} 条 "
+          f"飞线残留 {rt['ratlineCount']}（翻车 #10 回归通过）")
     drc = tools["eda_run_drc"].run()
     print(f"[{'OK ' if drc['ok'] else 'FAIL'}] DRC passed={drc['passed']} "
           f"errors={drc['error_count']}（如实记录，冒烟电路不要求清零）")

@@ -152,9 +152,27 @@ class EdaWriter:
         return self._run("get_netlist", {"type": netlist_type})["text"]
 
     def pcb_sync_route(self, schematic_uuid: str | None = None) -> dict[str, Any]:
-        """原理图→PCB 导入变更 + 自动布局 + 自动布线（PCB 侧真入口）。"""
+        """原理图→PCB 导入变更 + 自动布局（不含布线）。
+
+        翻车 #10：布线拆到 auto_route()——布线前必须先有板框，
+        且必须走异步 job 版（同步 autoRouting 无板框时静默 0/N 全败）。
+        """
         args = {"schematicUuid": schematic_uuid} if schematic_uuid else None
         return self._run("auto_layout_route", args, timeout_ms=300000, barrier=True)
+
+    def set_board_outline(self, margin: float = 50) -> dict[str, Any]:
+        """画板框（layer 11，Polyline + createPolygon 源数组，单位 mil）。
+
+        翻车 #10 闭环产物：createProject 的 PCB 没有板框 → 布线引擎拒绝。
+        必须在 autoLayout 之后调用（布局会挪元件，先画框会把元件甩到框外）。
+        """
+        return self._run("set_board_outline", {"margin": margin},
+                         timeout_ms=120000, barrier=True)
+
+    def auto_route(self, timeout_ms: int = 120000) -> dict[str, Any]:
+        """异步自动布线（startAutoRouting + 轮询），routabitity<1 会 throw。"""
+        return self._run("auto_route", {"timeoutMs": timeout_ms},
+                         timeout_ms=timeout_ms + 30000, barrier=True)
 
     def run_drc(self) -> dict[str, Any]:
         self.wait_canvas_consistent()

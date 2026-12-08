@@ -95,11 +95,14 @@ STAGES: list[Stage] = [
         name="pcb",
         instruction=(
             "第 6 步·PCB：eda_create_pcb 确保 PCB 存在（工程创建时已自动初始化，此调用幂等），"
-            "eda_import_changes 把原理图变更导入 PCB，eda_autoroute 自动布局布线，"
-            "eda_run_drc 跑设计规则检查。布局遵循 arch_plan_layout 的分区建议。"
+            "eda_import_changes 把原理图变更导入 PCB 并自动布局，"
+            "然后【必须】eda_set_board_outline 画板框（新建的 PCB 没有板框，"
+            "缺板框时布线引擎会拒绝工作、所有引脚都布不通），"
+            "再 eda_autoroute 自动布线，最后 eda_run_drc 跑设计规则检查。"
+            "调用顺序不可颠倒：导入布局 → 板框 → 布线 → DRC。"
         ),
-        allowed_tools=["eda_create_pcb", "eda_import_changes", "eda_autoroute",
-                       "eda_run_drc", "ask_user"],
+        allowed_tools=["eda_create_pcb", "eda_import_changes", "eda_set_board_outline",
+                       "eda_autoroute", "eda_run_drc", "ask_user"],
     ),
     Stage(
         name="converge",
@@ -156,12 +159,15 @@ def build_tools(
     session: BoardSession,
     out_dir: Path,
     on_ask: Callable[[str, list[str]], str] | None = None,
-) -> dict[str, ToolDef]:
-    """构造全部 26 个工具（Phase 2：无占位）。
+) -> tuple[dict[str, ToolDef], dict[str, Any]]:
+    """构造全部 29 个工具（Phase 2：无占位；+eda_set_board_outline 翻车 #10 产物）。
 
     状态持有：`session` 保管会话/工程/坐标；`lib` 保管实查白名单；
     闭包变量保管架构中间产物（blocks/links/layout）与网表缓存。
     LLM 只见"意图参数"，不见 uuid/坐标 —— 结构性防幻觉。
+
+    返回 (tools, gates)：gates 是跨工具硬闸门状态（last_drc/last_route/last_scan），
+    run_wish 用它把 Trace.converged / drc_errors_final 写为代码实测值（非 LLM 上报）。
     """
     tools: dict[str, ToolDef] = {}
     arch_dir = out_dir / "arch"
@@ -172,6 +178,8 @@ def build_tools(
     last_netlist: dict[str, Any] = {}       # {"text": str, "data": dict, "ts": float}
     last_scan: dict[str, Any] = {}          # {"summary": dict, "violations": list}
     fix_plan: dict[str, Any] = {}           # apply_fix 产出的确定性修复计划
+    last_drc: dict[str, Any] = {}           # 最后一次 eda_run_drc 真实结果（硬闸门数据源）
+    last_route: dict[str, Any] = {}         # 最后一次 eda_autoroute 真实结果（布线率）
 
     def _cache_netlist(text: str) -> None:
         try:
@@ -726,26 +734,70 @@ def build_tools(
         w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
         res = w.pcb_sync_route(session.schematic_uuid)
         return {"ok": True, "imported": res.get("imported", False),
-                "detail": "原理图变更已导入 PCB（force 全量）"}
+                "layout": res.get("layout"),
+                "detail": "原理图变更已导入 PCB 并自动布局（force 全量）；"
+                          "下一步必须 eda_set_board_outline 画板框，否则布线引擎拒绝"}
 
     tools["eda_import_changes"] = ToolDef(
         name="eda_import_changes",
-        description="把原理图变更导入 PCB（自动先保存原理图并激活 PCB 文档）。",
+        description=(
+            "把原理图变更导入 PCB 并自动布局（自动先保存原理图并激活 PCB 文档）。"
+            "不含布线——布线前必须先调 eda_set_board_outline 画板框。"
+        ),
         parameters={"type": "object", "properties": {}},
         handler=_eda_import_changes,
+    )
+
+    def _eda_set_board_outline(margin_mil: float = 50) -> dict[str, Any]:
+        session.require_project()
+        w = session.ensure_session()
+        w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
+        res = w.set_board_outline(margin=margin_mil)
+        rect = res.get("rect") or {}
+        size_mm = ""
+        if rect.get("W") and rect.get("H"):
+            size_mm = f"（约 {rect['W'] * 0.0254:.1f} × {rect['H'] * 0.0254:.1f} mm）"
+        return {"ok": True, "primitiveId": res.get("pid"), "layer": res.get("layer"),
+                "rect_mil": rect, "size": size_mm,
+                "detail": "板框已画在 Board Outline 层并保存；必须在自动布局之后调用"}
+
+    tools["eda_set_board_outline"] = ToolDef(
+        name="eda_set_board_outline",
+        description=(
+            "画 PCB 板框（Board Outline 层）：自动量全部元件的包围盒并外扩 margin_mil。"
+            "必须在 eda_import_changes（含自动布局）之后、eda_autoroute 之前调用——"
+            "没有板框时布线引擎会拒绝工作（所有引脚标记 outside the board outline）。"
+            "幂等：重复调用会替换旧板框。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "margin_mil": {"type": "number", "description": "元件区外扩边距（mil），默认 50"},
+            },
+        },
+        handler=_eda_set_board_outline,
     )
 
     def _eda_autoroute() -> dict[str, Any]:
         session.require_project()
         w = session.ensure_session()
         w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
-        res = w.pcb_sync_route(session.schematic_uuid)
-        return {"ok": True, "layout": res.get("layout"), "routing": res.get("routing"),
-                "note": "自动布局+自动布线完成（若与导入变更重复执行，结果幂等）"}
+        # 翻车 #10：无板框时布线引擎拒绝（JS 内硬检查 layer 11 折线，缺则 throw）
+        res = w.auto_route(timeout_ms=120000)
+        last_route.update({"ok": True, "ts": time.time(),
+                           "routabitity": res.get("routabitity"),
+                           "trackCount": res.get("trackCount"),
+                           "ratlineCount": res.get("ratlineCount")})
+        return {"ok": True, **res,
+                "note": "routabitity=1 才是布线收敛；<1 时本工具会抛错而非假成功"}
 
     tools["eda_autoroute"] = ToolDef(
         name="eda_autoroute",
-        description="PCB 自动布局 + 自动布线（真入口 pcb_Document）。",
+        description=(
+            "PCB 自动布线（异步作业 + 轮询，返回真实布线率 routabitity 与走线统计）。"
+            "前置硬要求：板上已有板框（eda_set_board_outline）——缺板框会直接报错。"
+            "布线未收敛（routabitity<1）会抛错，严禁把部分布线报成完成。"
+        ),
         parameters={"type": "object", "properties": {}},
         handler=_eda_autoroute,
     )
@@ -756,6 +808,9 @@ def build_tools(
         w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
         res = w.run_drc()
         errors = res.get("errors") or []
+        last_drc.clear()
+        last_drc.update({"passed": bool(res.get("passed")), "error_count": len(errors),
+                         "ts": time.time()})
         return {"ok": True, "passed": bool(res.get("passed")),
                 "error_count": len(errors),
                 "errors": errors[:20],
@@ -829,17 +884,43 @@ def build_tools(
 
     def _write_acceptance(summary_cn: str, drc_passed: bool,
                           known_issues: list[str] | None = None) -> dict[str, Any]:
-        issues = known_issues or []
+        issues = list(known_issues or [])
         blocking = (last_scan.get("summary") or {}).get("blocking", 0)
-        can_export = blocking == 0 and drc_passed and not issues
+
+        # ---- 硬闸门代码化（首跑复盘：can_export 不得信 LLM 传参）----
+        # ① DRC：以代码记录的 eda_run_drc 真实结果为准；从未跑过 DRC = 不通过
+        if not last_drc:
+            real_drc_passed = False
+            issues.append("从未运行 eda_run_drc：DRC 状态未知，按未通过处理")
+        else:
+            real_drc_passed = bool(last_drc.get("passed"))
+        if bool(drc_passed) != real_drc_passed:
+            issues.append(
+                f"警告：LLM 上报 drc_passed={drc_passed} 与代码记录的真实结果 "
+                f"{real_drc_passed} 不符，以代码记录为准")
+        # ② 布线：routabitity 必须为 1（eda_autoroute 抛错则 last_route 为空）
+        route_ok = bool(last_route) and last_route.get("routabitity") == 1
+        if not route_ok:
+            issues.append("自动布线未收敛或未执行（routabitity≠1）：板子无法生产")
+        # ③ 三件套：实际落盘校验（复用 verify_outputs 同一判据）
+        verify = _verify_outputs()
+        artifacts_ok = bool(verify.get("ok"))
+        if not artifacts_ok:
+            issues.append(f"交付产物缺失：{verify.get('missing')}（未通过 verify_outputs）")
+
+        can_export = (blocking == 0 and real_drc_passed and route_ok
+                      and artifacts_ok and not known_issues)
         lines = [
             "# Wish2Board 验收报告", "",
             f"- 工程：{session.project_name or '(未命名)'}",
             f"- 生成时间：{time.strftime('%Y-%m-%d %H:%M:%S')}",
             f"- 放置器件：{len(session.placed)} 颗（全部经立创实查白名单）",
             f"- 绘制连线：{session.wires} 根",
+            f"- 自动布线：{'收敛 routabitity=' + str(last_route.get('routabitity')) if route_ok else '未收敛/未执行'}"
+            f"（走线 {last_route.get('trackCount', 0)} 条，残留飞线 {last_route.get('ratlineCount', '?')}）",
             f"- 规则扫描 E 级阻断：{blocking} 项",
-            f"- DRC：{'通过' if drc_passed else '未通过'}",
+            f"- DRC：{'通过' if real_drc_passed else '未通过'}（代码实测记录，非 LLM 上报）",
+            f"- 三件套（Gerber/BOM/坐标）：{'已落盘' if artifacts_ok else '缺失 ' + str(verify.get('missing'))}",
             f"- 结论：{'✅ 可下单打样' if can_export else '⛔ 暂不可下单，见遗留问题'}", "",
             "## 设计讲解（给 PCB 初学者）", "", summary_cn, "",
         ]
@@ -855,13 +936,19 @@ def build_tools(
         path = out_dir / "acceptance.md"
         path.write_text("\n".join(lines), encoding="utf-8")
         return {"ok": True, "path": str(path), "can_export": can_export,
-                "blocking_issues": blocking, "drc_passed": drc_passed}
+                "blocking_issues": blocking,
+                "drc_passed": real_drc_passed,
+                "drc_claim_mismatch": bool(drc_passed) != real_drc_passed,
+                "route_ok": route_ok, "artifacts_ok": artifacts_ok,
+                "issues": issues}
 
     tools["write_acceptance"] = ToolDef(
         name="write_acceptance",
         description=(
             "生成验收报告（Markdown）：结论 + 小白设计讲解 + 器件清单 + 遗留问题如实记录。"
-            "drc_passed 必须如实传 eda_run_drc 的结果，严禁谎报。"
+            "can_export 由代码硬闸门裁定（真实 DRC 记录 + 布线收敛 + 三件套落盘），"
+            "LLM 传的 drc_passed 仅作对照——与代码记录不符会在报告中标注警告。"
+            "调用前必须已依次跑过 eda_run_drc / eda_autoroute / 三件套导出，否则必然不可交付。"
         ),
         parameters={
             "type": "object",
@@ -896,7 +983,9 @@ def build_tools(
         handler=_escalate_to_user,
     )
 
-    return tools
+    gates = {"last_drc": last_drc, "last_route": last_route, "last_scan": last_scan,
+             "verify_outputs": _verify_outputs}
+    return tools, gates
 
 
 # ---------- 渲染小工具 ----------
@@ -940,7 +1029,7 @@ def run_wish(
     # lib 与 session 共享会话：先让 session 解析/建立 headless 会话
     lib = ComponentLibrary(eda, whitelist_path=cfg.component_whitelist,
                            session_id=None)
-    tools = build_tools(cfg, eda, lib, session, out_dir, on_ask=on_ask)
+    tools, gates = build_tools(cfg, eda, lib, session, out_dir, on_ask=on_ask)
 
     loop = AgentLoop(
         cfg=cfg,
@@ -959,6 +1048,21 @@ def run_wish(
             session.dump_state()
         except Exception:  # noqa: BLE001
             pass
+
+    # Trace 收敛状态按代码实测的硬闸门数据覆写（不信 LLM 自述，首跑复盘产物）
+    last_drc = gates.get("last_drc") or {}
+    last_route = gates.get("last_route") or {}
+    try:
+        artifacts_ok = bool((gates["verify_outputs"])().get("ok"))
+    except Exception:  # noqa: BLE001
+        artifacts_ok = False
+    trace.drc_errors_final = (last_drc.get("error_count")
+                              if last_drc else None)
+    trace.converged = bool(
+        last_drc.get("passed")
+        and last_route.get("routabitity") == 1
+        and artifacts_ok
+    )
 
     # BOM 合规审计（官方验收硬指标：全立创编号且有货）
     audit = lib.audit()

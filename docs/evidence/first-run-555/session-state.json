@@ -1,0 +1,91 @@
+{
+  "session": "7477ea75-9880-484a-b78f-dc32dd4d0574",
+  "project": {
+    "uuid": "1d30910fb22f40849d747fd4488eaa60",
+    "name": "555呼吸灯板"
+  },
+  "schematic": {
+    "uuid": "f15637ae37e44356",
+    "name": "Schematic1",
+    "page": "P1"
+  },
+  "pcb": {
+    "uuid": "a1b90599d0ad7724",
+    "board": "Board1"
+  },
+  "placed_components": [
+    {
+      "primitiveId": "6a24d938e1437e07",
+      "designator": "U1",
+      "lcsc_id": "C2859604",
+      "name": "NE555PE4",
+      "x": 200,
+      "y": 150
+    },
+    {
+      "primitiveId": "67ce053dff12b7ba",
+      "designator": "J1",
+      "lcsc_id": "C2908238",
+      "name": "type-c母座16pin",
+      "x": 380,
+      "y": 150
+    },
+    {
+      "primitiveId": "9785006b8d7dfea0",
+      "designator": "R1",
+      "lcsc_id": "C269748",
+      "name": "RMC08055.1K1%N",
+      "x": 560,
+      "y": 150
+    },
+    {
+      "primitiveId": "bd35339e23938750",
+      "designator": "R2",
+      "lcsc_id": "C269748",
+      "name": "RMC08055.1K1%N",
+      "x": 740,
+      "y": 150
+    },
+    {
+      "primitiveId": "aded87fc3e5f107f",
+      "designator": "C1",
+      "lcsc_id": "C46867109",
+      "name": "10UF50VC110GL",
+      "x": 920,
+      "y": 150
+    },
+    {
+      "primitiveId": "57b9ab63b3f9ea6b",
+      "designator": "C2",
+      "lcsc_id": "C46867109",
+      "name": "10UF50VC110GL",
+      "x": 1100,
+      "y": 150
+    },
+    {
+      "primitiveId": "e960cf065ef2d58a",
+      "designator": "R3",
+      "lcsc_id": "C327042",
+      "name": "RT0805DRD07100KL",
+      "x": 1280,
+      "y": 150
+    },
+    {
+      "primitiveId": "a3807cf5233d3398",
+      "designator": "D1",
+      "lcsc_id": "C28105",
+      "name": "发光二极管（黄绿色）",
+      "x": 1460,
+      "y": 150
+    },
+    {
+      "primitiveId": "645e54b1188f1517",
+      "designator": "R4",
+      "lcsc_id": "C2844177",
+      "name": "HOHM0805KA2GT40A",
+      "x": 1640,
+      "y": 150
+    }
+  ],
+  "wires_drawn": 19
+}
