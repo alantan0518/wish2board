@@ -1,0 +1,39 @@
+{
+  "title": "NE555 呼吸灯板（USB 5V 供电）",
+  "summary": "一块用 NE555 产生 PWM 方波、驱动单颗 LED 渐亮渐暗的入门级手焊小板，USB 5V 供电，尺寸尽量小。",
+  "requirements": {
+    "power": {
+      "input": "USB 5V",
+      "connector": "Type-C 母座（保守默认，未经用户确认）",
+      "cc_resistors": "两颗 5.1k 下拉到 GND（C-to-C 线必需，否则充电器不给电）",
+      "protection": "预留 5V 到 GND 的 100nF 去耦电容；是否加保险丝/ESD 待定",
+      "note": "不做电池、不做升压，纯 5V 直供"
+    },
+    "mcu": {
+      "type": "无 MCU，纯模拟",
+      "core": "NE555 定时器，DIP-8 直插（保守默认，未经用户确认）",
+      "function": "无稳态多谐振荡，输出方波占空比约 50%，通过 RC 充放电实现渐亮渐暗"
+    },
+    "interfaces": {
+      "external": "仅 Type-C 供电口，无数据通信",
+      "led": "单颗 LED（保守默认，未经用户确认），串限流电阻接 555 输出",
+      "timing": "呼吸周期约 1 秒（保守默认，未经用户确认），由 R1/R2/C 决定",
+      "debug": "预留 5V/GND 测试点或排针（可选）"
+    },
+    "size": {
+      "target": "30x30mm 以内（保守默认，未经用户确认）",
+      "layers": "2 层",
+      "note": "越小越挤，手焊需留焊盘间距"
+    },
+    "budget": {
+      "tier": "经济档（保守默认，未经用户确认）",
+      "policy": "优先立创基础库常见件，总价尽量低"
+    },
+    "assembly": {
+      "method": "手焊",
+      "preference": "直插优先，贴片仅限 0805 及以上或必须的座子",
+      "note": "Type-C 座为贴片件，手焊需注意；如用户改主意可换排针进线"
+    }
+  },
+  "created_at": "2026-12-08 16:47:22"
+}

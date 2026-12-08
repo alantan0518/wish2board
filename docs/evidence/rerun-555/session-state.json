@@ -1,0 +1,115 @@
+{
+  "session": "7477ea75-9880-484a-b78f-dc32dd4d0574",
+  "project": {
+    "uuid": "a2a29f1fd3f04e33a7d51c001974b175",
+    "name": "NE555呼吸灯板"
+  },
+  "schematic": {
+    "uuid": "36fe67f525b5f3ff",
+    "name": "Schematic1",
+    "page": "P1"
+  },
+  "pcb": {
+    "uuid": "19f09aef6bc6d8b4",
+    "board": "Board1"
+  },
+  "placed_components": [
+    {
+      "primitiveId": "8284e352ebce96ce",
+      "designator": "U1",
+      "lcsc_id": "C2859604",
+      "name": "NE555PE4",
+      "x": 200,
+      "y": 150
+    },
+    {
+      "primitiveId": "e70801c2cc8a1833",
+      "designator": "J1",
+      "lcsc_id": "C2927041",
+      "name": "USB-TYPE-C-021",
+      "x": 380,
+      "y": 150
+    },
+    {
+      "primitiveId": "5dd76b6c7313f1dc",
+      "designator": "R1",
+      "lcsc_id": "C269748",
+      "name": "RMC08055.1K1%N",
+      "x": 560,
+      "y": 150
+    },
+    {
+      "primitiveId": "0acaeb04db9325eb",
+      "designator": "R2",
+      "lcsc_id": "C269748",
+      "name": "RMC08055.1K1%N",
+      "x": 740,
+      "y": 150
+    },
+    {
+      "primitiveId": "ee0332f4bda41848",
+      "designator": "R3",
+      "lcsc_id": "C269744",
+      "name": "RMC08051K1%N",
+      "x": 920,
+      "y": 150
+    },
+    {
+      "primitiveId": "bdab19087c01b3db",
+      "designator": "R4",
+      "lcsc_id": "C237768",
+      "name": "RMCF0805JT47K0",
+      "x": 1100,
+      "y": 150
+    },
+    {
+      "primitiveId": "245474ee68282873",
+      "designator": "R5",
+      "lcsc_id": "C269744",
+      "name": "RMC08051K1%N",
+      "x": 1280,
+      "y": 150
+    },
+    {
+      "primitiveId": "2b9610e9b156d9b8",
+      "designator": "R6",
+      "lcsc_id": "C269744",
+      "name": "RMC08051K1%N",
+      "x": 1460,
+      "y": 150
+    },
+    {
+      "primitiveId": "ccef31ffa7e3008f",
+      "designator": "C1",
+      "lcsc_id": "C126469",
+      "name": "CT41G-0805-2X1-50V-0.1uF-K(N)",
+      "x": 1640,
+      "y": 150
+    },
+    {
+      "primitiveId": "880e031b3322fb10",
+      "designator": "C2",
+      "lcsc_id": "C46867109",
+      "name": "10UF50VC110GL",
+      "x": 1820,
+      "y": 150
+    },
+    {
+      "primitiveId": "d1430f5789acb3fa",
+      "designator": "D1",
+      "lcsc_id": "C2889166",
+      "name": "EC04-0805QRC/E-AV",
+      "x": 200,
+      "y": 310
+    },
+    {
+      "primitiveId": "ee7a252904a71ed1",
+      "designator": "D2",
+      "lcsc_id": "C28105",
+      "name": "发光二极管（黄绿色）",
+      "x": 380,
+      "y": 310
+    }
+  ],
+  "wires_drawn": 24
+}

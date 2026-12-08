@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="384" viewBox="0 0 1020 384" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+<rect width="1020" height="384" fill="#ffffff"/>
+<text x="510" y="36" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">NE555 呼吸灯板 · 功能块框图</text>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#666"/></marker></defs>
+<rect x="40" y="70" width="190" height="92" rx="10" fill="#fde8e8" stroke="#c0392b" stroke-width="2"/>
+<text x="135" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#c0392b">B1·USB 供电输入</text>
+<text x="135" y="120" text-anchor="middle" font-size="11" fill="#444">板子的“插座”。Type-C 母</text>
+<text x="135" y="138" text-anchor="middle" font-size="11" fill="#444">座把充电器/电脑的 5V 和 G</text>
+<rect x="290" y="70" width="190" height="92" rx="10" fill="#fde8e8" stroke="#c0392b" stroke-width="2"/>
+<text x="385" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#c0392b">B2·电源去耦与滤波</text>
+<text x="385" y="120" text-anchor="middle" font-size="11" fill="#444">紧贴 555 芯片放一颗 100</text>
+<text x="385" y="138" text-anchor="middle" font-size="11" fill="#444">nF 小电容，作用是“把 5V </text>
+<rect x="540" y="70" width="190" height="92" rx="10" fill="#e8f0fd" stroke="#2c5cc5" stroke-width="2"/>
+<text x="635" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c5cc5">B3·NE555 振荡核心</text>
+<text x="635" y="120" text-anchor="middle" font-size="11" fill="#444">整块板的大脑（其实是个纯模拟芯片</text>
+<text x="635" y="138" text-anchor="middle" font-size="11" fill="#444">，不用写程序）。它自己不停地把输</text>
+<rect x="790" y="70" width="190" height="92" rx="10" fill="#eef1f4" stroke="#5d6d7e" stroke-width="2"/>
+<text x="885" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#5d6d7e">B4·定时阻容网络</text>
+<text x="885" y="120" text-anchor="middle" font-size="11" fill="#444">两颗电阻 + 一颗电解电容，决定</text>
+<text x="885" y="138" text-anchor="middle" font-size="11" fill="#444">“呼吸”的快慢。电容充电时 LE</text>
+<rect x="40" y="232" width="190" height="92" rx="10" fill="#f3e8fd" stroke="#7d3cc0" stroke-width="2"/>
+<text x="135" y="258" text-anchor="middle" font-size="14" font-weight="bold" fill="#7d3cc0">B5·LED 驱动与限流</text>
+<text x="135" y="282" text-anchor="middle" font-size="11" fill="#444">555 输出脚不能直接接 LED</text>
+<text x="135" y="300" text-anchor="middle" font-size="11" fill="#444">，中间必须串一颗限流电阻，否则 </text>
+<rect x="290" y="232" width="190" height="92" rx="10" fill="#f3e8fd" stroke="#7d3cc0" stroke-width="2"/>
+<text x="385" y="258" text-anchor="middle" font-size="14" font-weight="bold" fill="#7d3cc0">B6·LED 发光体</text>
+<text x="385" y="282" text-anchor="middle" font-size="11" fill="#444">真正亮的那颗灯。默认 1 颗（保</text>
+<text x="385" y="300" text-anchor="middle" font-size="11" fill="#444">守默认，未经用户确认）；如果要多</text>
+<rect x="540" y="232" width="190" height="92" rx="10" fill="#eef1f4" stroke="#5d6d7e" stroke-width="2"/>
+<text x="635" y="258" text-anchor="middle" font-size="14" font-weight="bold" fill="#5d6d7e">B7·电源指示（可选）</text>
+<text x="635" y="282" text-anchor="middle" font-size="11" fill="#444">一颗常亮小 LED + 电阻，用</text>
+<text x="635" y="300" text-anchor="middle" font-size="11" fill="#444">来判断“板子到底有没有通电”。调</text>
+<line x1="135" y1="116" x2="385" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="260" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">5V</text>
+<line x1="135" y1="116" x2="635" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="385" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">5V</text>
+<line x1="135" y1="116" x2="635" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="385" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">GND</text>
+<line x1="135" y1="116" x2="635" y2="278" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="385" y="191" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">5V</text>
+<line x1="635" y1="116" x2="885" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="760" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">THRES/TRIG/DISCH</text>
+<line x1="635" y1="116" x2="135" y2="278" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="385" y="191" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">OUT</text>
+<line x1="135" y1="278" x2="385" y2="278" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="260" y="272" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">LED_A</text>
+<line x1="385" y1="278" x2="135" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="260" y="191" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">GND</text>
+<line x1="635" y1="278" x2="135" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="385" y="191" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">GND</text>
+</svg>
