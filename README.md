@@ -409,8 +409,10 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 | 限制 | 说明 |
 |---|---|
-| **端到端链路已实装，但未收敛到零缺陷** | 29 个工具零占位、61 项测试通过；DeepSeek 真 LLM 已跑通 555 全链路（336.3s / 94 次调用 / 布线 routabitity=1、111 条走线）。剩余问题如实列在 `docs/cli-capability-probe.md` 与 `docs/first-run-555-retro.md`：Type-C 封装库轮廓线导致 DRC 未清零、USB-001/TST-003 规则误报、`component_stock` 恒 null、3 个测试案例只完成 1 个 |
-| 规则实装 14 / 60 | 已实装为可执行校验器的 14 条；其余在规则目录 `docs/rules/` 中，按路线图逐步实现。报告里会**如实标注执行了多少条** |
+| **端到端链路已实装，但未收敛到零缺陷** | 32 个工具零占位、**86 项测试通过（+1 skipped）**；DeepSeek 真 LLM 已跑通 555 全链路（336.3s / 94 次调用 / 布线 routabitity=1、111 条走线）。剩余问题如实列在 `docs/cli-capability-probe.md` 与 `docs/first-run-555-retro.md`：Type-C 封装库轮廓线导致 DRC 未清零、USB-001/TST-003 规则误报、`component_stock` 恒 null、3 个测试案例只完成 1 个 |
+| 规则实装 14 / 60 | 已实装为可执行校验器的 14 条（`wish2board/rules/engine.py` 的 `@rule` 注册表）；其余 46 条在规则目录 [`rules/`](rules/)（`规则库v1.md` + `rules_v1.yaml`）中，按路线图逐步实现。报告里会**如实标注执行了多少条** |
+| 电源/地符号 26 颗放不下 | 75 个电源/地脚中 49 颗落符号、26 颗因 MCU/Type-C 同侧 10mil 引脚间距物理上排不下（符号占 20~26mil），这些脚退回「导线带网名」，电气等价。要全部落符号需 A3 幅面或分页，而 `createSchematicPage` 仍未打通 |
+| 原理图 A4 单页已近容量极限 | 6 分区 / 39 器件 / 128 短桩已接近 A4 单页上限，再加器件必然拥挤 |
 | 不支持 SPICE 仿真 | 嘉立创EDA CLI 本身不支持，官方教程同样注明 |
 | 不支持电磁热仿真 | 同上，需导出后用外部工具（如 KiPI） |
 | 3D 光追渲染需手动 | CLI 不支持直接输出 3D 光追图片 |
@@ -425,11 +427,15 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 |---|---|---|
 | 0 | 跑通官方 555 练习，摸清 CLI 真实边界 | ✅ 已完成 |
 | 1 | 独立 Agent 内核：Provider 抽象 + agent loop + 规则引擎 + 收敛控制器 | ✅ **已完成** |
-| 2 | `eda.*` 回写动作 + `lib.*` 实查接通 + 8 阶段流水线（29 工具零占位） | ✅ **已完成** |
+| 2 | `eda.*` 回写动作 + `lib.*` 实查接通 + 8 阶段流水线（32 工具零占位） | ✅ **已完成** |
 | 3 | 板框/自动布线打通（翻车 #10 闭环）+ 验收硬闸门代码化 | ✅ **已完成** |
 | 4 | 案例 A（555）跑通 + 架构可视化；案例 B/C 待做（**1/3**） | 🔄 进行中 |
+| 4b | `draw` 命令：Agent 自主画工程化原理图（12-09 一天从 Phase 5 推到 **Phase 14**） | ✅ **已完成** |
 | 5 | 案例 C + 增量改版 ECO + 兼容性矩阵（现 2 家，目标 ≥5 家） | ⬜ |
 | 6 | 演示视频 + 文档 + 提交（截止 2027-02-12） | ⬜ |
+
+> **案例进度说明（2026-12-09）**：A/B/C 三个验收案例仍是 **1/3**。12-09 做的 USB 简易电流表
+> 属于 `draw` 命令的产物（原理图质量攻坚，Phase 5–14），**不计入 A/B/C 验收案例**。
 
 > 真实进度与翻车记录见 [`docs/cli-capability-probe.md`](docs/cli-capability-probe.md)
 > 与 [`docs/first-run-555-retro.md`](docs/first-run-555-retro.md)。
@@ -440,7 +446,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 ```bash
 pip install -e ".[dev]"
-pytest tests/ -q              # 61 项测试（+1 skipped）
+pytest tests/ -q              # 86 项测试（+1 skipped）
 pytest tests/test_rules.py -v # 只看规则引擎
 ```
 
