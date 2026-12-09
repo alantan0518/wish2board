@@ -261,11 +261,18 @@ class BoardSession:
         self.require_project()
         self.eda.barrier(1.2)     # Source 写入异步生效，官方文档约 1s
         res = w.verify_schematic(self.schematic_name, self.page_name)
-        if res.get("wireCount") is not None and res["wireCount"] == 0 and self.wires > 0:
+        # getAll() 只在「原理图页处于激活状态」时可靠（PCB 文档激活时返回空数组），
+        # 实测 getElementsInRegion 带 schematicName/pageName 跨文档稳定。
+        # 因此以区域统计的 Wire 数为主判据，避免把「文档没激活」误判成「导线没写进去」。
+        stats = (res.get("region") or {}).get("stats") or {}
+        observed = stats.get("Wire")
+        if observed is None:
+            observed = res.get("wireCount")
+        if observed is not None and observed == 0 and self.wires > 0:
             raise EDAError(
                 f"原理图写后回读失败：代码记录了 {self.wires} 次连线，"
-                "但画布读到 0 条导线。禁止把 ok:true 当成连线成功"
-                "（跨会话/保存时序问题）。")
+                f"但画布读到 0 条导线（getAll={res.get('wireCount')} / "
+                f"region.Wire={stats.get('Wire')}）。禁止把 ok:true 当成连线成功。")
         drc = res.get("drc") or {}
         if drc:
             self.last_sch_drc = drc

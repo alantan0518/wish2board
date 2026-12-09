@@ -18,7 +18,7 @@ try {
   const l = Array.isArray(r) ? r : (r && (r.value || r.elements)) || [];
   const stats = {};
   for (const e of l) { const t = String((e && e.type) || '?'); stats[t] = (stats[t] || 0) + 1; }
-  out.region = { total: l.length, stats };
+  out.region = { total: l.length, stats, wireCount: stats.Wire || 0 };
 } catch (e) { out.errors.push('region: ' + String(e && e.message || e).slice(0, 160)); }
 try {
   const d = await eda.sch_Drc.check(true, false, true);

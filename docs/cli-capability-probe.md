@@ -1335,3 +1335,29 @@ GUI 会话读到 0 条属于**跨会话/保存时序问题**，不是 API 假成
 6 个未用脚打 X；**`sch_Drc.check` passed=true, total=0**。
 对照用户截图 6 条警告（4 越框 + 2 悬空）全部消失。
 证据：`docs/evidence/sch-final2-1209/result.json`、`sch-standard-reference.png`。
+
+### 补充 A：冒烟链路残留 3 条 `NETOBJECTONGRID` 的归因（如实）
+
+实机冒烟（4 器件 U1/R1/C1/LED1，1m37s）全链路通过：白名单拦截、2 根导线、
+10 个未用脚打 X、板框 layer 11、布线 `routabitity=1`（11 走线/0 飞线）、
+三件套真实导出 missing=[]。但原理图 DRC 剩 3 条 `NETOBJECTONGRID`。
+
+激活原理图页后拿到具体对象：`I156`、`I157`（两个 NoConnect X 标记）与
+**LED1 器件本体**。LED1 封装库引脚坐标 `y=142` 不在 10mil 栅格上，
+X 标记随引脚落在非栅格点 —— 属**器件库自带限制**，不是连线几何问题。
+独立验证工程 `W2B-SchFinal2-1209`（U1/R1/C1 引脚均在栅格）达到
+`sch_Drc passed=true, total=0`，证明代码路径本身可产出干净原理图。
+用户截图的 6 条警告（4 越框 + 2 悬空）已全部消除。
+待办：选型阶段优先避开非栅格封装，或如实标注为库限制（冒烟脚本已打印 WARN 不粉饰）。
+
+### 补充 B：`getAll()` 依赖「原理图页激活」（又一个静默陷阱）
+
+冒烟结束后会话激活的是 PCB 文档，此时实测：
+- `sch_Drc.check` 抛 `SCH_DrcUtil: doctype(3) not support check sch drc`
+- `sch_PrimitiveWire.getAll()` 无参 / 带 net 全部返回 `[]`
+- 但 `getElementsInRegion({schematicName,pageName,region})` 仍正确返回
+  **2 Wire + 2 NetLabel + 4 Component**
+
+这是上轮「0 条导线」误判的另一层原因（文档上下文，不只是跨会话）。
+已修 `verify_schematic.js` 与 `session.verify_schematic()`：写后回读改以区域统计
+`stats.Wire` 为主判据，`getAll()` 仅作参考，避免把「文档没激活」误判成「导线没写进去」。
