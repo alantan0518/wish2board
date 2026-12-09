@@ -258,3 +258,111 @@ def test_flag_rot_table_matches_measured_directions():
     for side, out in (("left", (-1, 0)), ("right", (1, 0)), ("top", (0, 1)), ("bottom", (0, -1))):
         for kind in ("Power", "Ground"):
             assert FLAG_DIR[(kind, FLAG_ROT[side][kind])] == out, (side, kind)
+
+
+# ---------- 有符号的线不再写网名（用户 2026-12-09 要求）----------
+class _FakeWriter:
+    """记录 add_wire 的 net 参数，用于离线验证「网名写不写进导线」。"""
+
+    def __init__(self):
+        self.wires: list[dict] = []
+
+    def add_wire(self, project_id, schematic_name, page_name, line, net=None):
+        self.wires.append({"line": line, "net": net})
+        return {"wireId": f"w{len(self.wires)}"}
+
+
+class _FakeSession:
+    project_uuid = "P"
+    schematic_name = "Schematic1"
+    page_name = "P1"
+
+
+def _engineer_for_stub_test():
+    eng = SchematicEngineer.__new__(SchematicEngineer)
+    eng.log = {}
+    eng.s = _FakeSession()
+    return eng
+
+
+def test_symbol_pins_drop_wire_net_but_skipped_pins_keep_it():
+    """落了电源/地符号的脚，导线**不再带网名**；放不下符号的脚仍带网名。
+
+    用户 2026-12-09 要求：「3V3 / +5V / VBUS / GND 现在都有 EDA 原生的电源符号和
+    地符号的线路就不用再加网络名了」。
+    实测依据（run/probe-flag13/14-1209.py，DRC 致命 0 / 错误 0）：
+      · 符号承载网名：导线不带 net、只放 Power 3V3 符号 → 网表该脚网名仍是 3V3
+      · 符号网与导线同名网并成同一网络（Protel2 分组同时含导线派与符号派）
+    所以「有符号 → 不写网名」电气等价；「无符号 → 必须写网名」否则该脚会悬空。
+    """
+    eng = _engineer_for_stub_test()
+    w = _FakeWriter()
+    # 两颗 0603（符号 40×17），单元给足余量 → 符号都能落地
+    plan = [
+        {"ref": "C1", "lcsc": "C56174830", "x": 200, "y": 600,
+         "stub_room": (40, 40), "pin_nets": {"1": "3V3", "2": "GND"}},
+        {"ref": "C2", "lcsc": "C56174830", "x": 400, "y": 600,
+         "stub_room": (40, 40), "pin_nets": {"1": "ADC_CURRENT"}},
+    ]
+    tables = {
+        "C1": [{"pinNumber": "1", "pinName": "1", "side": "left",
+                "x": 180.0, "y": 600.0, "pinId": "p1"},
+               {"pinNumber": "2", "pinName": "2", "side": "right",
+                "x": 220.0, "y": 600.0, "pinId": "p2"}],
+        "C2": [{"pinNumber": "1", "pinName": "1", "side": "left",
+                "x": 380.0, "y": 600.0, "pinId": "p3"},
+               {"pinNumber": "2", "pinName": "2", "side": "right",
+                "x": 420.0, "y": 600.0, "pinId": "p4"}],
+    }
+    placed = {"C1": {"primitiveId": "i1"}, "C2": {"primitiveId": "i2"}}
+    stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
+
+    by_pin = {(s["ref"], s["pin"]): s for s in stubs}
+    # 电源脚 / 地脚：符号落地 → 导线不带网名
+    for key, net in ((("C1", "1"), "3V3"), (("C1", "2"), "GND")):
+        s = by_pin[key]
+        assert s["net_by_symbol"] is True, key
+        assert s["net_on_wire"] is None, f"{key} 落了符号却还在导线上写网名 {s['net_on_wire']}"
+        assert s["net"] == net, "逻辑网名必须保留（供审计/对端说明）"
+    # 普通信号脚：没有符号 → 必须带网名
+    s = by_pin[("C2", "1")]
+    assert s["net_by_symbol"] is False
+    assert s["net_on_wire"] == "ADC_CURRENT"
+    # 实际写进 EDA 的导线参数与 stubs 记录一致
+    assert [x["net"] for x in w.wires] == [s["net_on_wire"] for s in stubs]
+    assert stat["net_by_symbol"] == stat["flags"] == 2
+    # 符号 op 仍然带着网名（网名改由符号承载）
+    flag_nets = {o["net"] for o in ops if o["kind"] == "flag"}
+    assert flag_nets == {"3V3", "GND"}
+
+
+def test_skipped_symbol_pins_fall_back_to_wire_net():
+    """符号放不下时（锚点已被占用），该脚必须退回「导线带网名」，不能两者都没有。"""
+    eng = _engineer_for_stub_test()
+    w = _FakeWriter()
+    # 两颗电容紧贴：第二颗的符号锚点会与已落符号/器件本体相交 → 放不下
+    plan = [
+        {"ref": "C1", "lcsc": "C56174830", "x": 200, "y": 600,
+         "stub_room": (40, 40), "pin_nets": {"1": "3V3"}},
+        {"ref": "C2", "lcsc": "C56174830", "x": 240, "y": 600,
+         "stub_room": (40, 40), "pin_nets": {"1": "GND"}},
+    ]
+    tables = {
+        "C1": [{"pinNumber": "1", "pinName": "1", "side": "left",
+                "x": 180.0, "y": 600.0, "pinId": "p1"}],
+        "C2": [{"pinNumber": "1", "pinName": "1", "side": "left",
+                "x": 220.0, "y": 600.0, "pinId": "p2"}],
+    }
+    placed = {"C1": {"primitiveId": "i1"}, "C2": {"primitiveId": "i2"}}
+    stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
+
+    for s in stubs:
+        if s["net_by_symbol"]:
+            assert s["net_on_wire"] is None
+        else:
+            assert s["net_on_wire"] == s["net"], f"{s['ref']}.{s['pin']} 既无符号又无网名"
+    # 不变量：每个电源/地脚要么有符号、要么导线带网名，绝不能两者皆无
+    for s in stubs:
+        assert s["net_by_symbol"] or s["net_on_wire"], s
+    assert stat["flags"] + stat["flag_skipped"] == 2
+

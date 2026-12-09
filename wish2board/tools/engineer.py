@@ -48,9 +48,18 @@ GRID = 10
 # GLOBALNETSHORTED）经隔离实测**不成立**：
 #   · 图形压到别的网络的导线 / 端点 → DRC 不报任何错误（probe-flag8 全部 6 组）
 #   · 只有两颗符号的**锚点完全重合**才报 fatalError:OVERLAPPIN
-#   · 符号本身**不承载网名**（只放符号时网表网名为空），网名仍由短桩 wire(net=) 承载
-# 因此符号是「可读性图层」，可以安全叠加；真正要守的硬约束是锚点互不重合 + 不出图框。
+# 符号**承载网名**（2026-12-09 二次实测推翻 Phase 13 旧结论，见下），因此：
+#   · 落了符号的电源/地脚 → 导线**不再写 net**（用户要求：图上不重复出现网名文字）
+#   · 放不下符号的脚 → 导线仍带网名，电气等价
 POWER_FLAGS = True
+
+# 【2026-12-09 二次实测，推翻 Phase 13「符号不承载网名」的旧结论】
+# 旧结论来自 run/probe-flag10-1209.py，但那次探测里连**带 net 的导线**也读出空网名，
+# 说明探测本身失效（裸 JS 走 points 字段、未走生产路径），结论不可信。
+# 用生产路径重测（run/probe-flag13-1209.py + probe-flag14-1209.py，DRC 致命 0 / 错误 0）：
+#   · 导线不带 net、只放 Power 3V3 符号 → 网表该脚网名 **3V3**（Ground → **GND**）
+#   · Protel2 分组网表：3V3 同时包含「导线派 C1」+「符号派 C2/C3」+「混合派 C4」
+#     → 符号网与导线同名网**并成同一网络**，不会分裂成孤岛
 
 # 符号几何（相对锚点，mil，y 向上为正）—— 2026-12-09 隔离实测（run/probe-flag12-1209.py，
 # 8 颗符号两行四列放在图纸中部，逐颗量红色图形 + 蓝色网名文字的像素包围盒再换算）。
@@ -258,6 +267,7 @@ class SchematicEngineer:
             "ground_flags": stats["ground"],
             "symbols": stats["flags"],
             "symbols_skipped": stats["flag_skipped"],
+            "net_by_symbol": stats["net_by_symbol"],
             "flag_skipped": self.log.get("flag_skipped", []),
             "interface_nets": stats["ports"],
             "unresolved_pins": stats["unresolved"],
@@ -403,7 +413,7 @@ class SchematicEngineer:
         anchors: set[tuple[int, int]] = set()
         flag_reqs: list[dict] = []
         stat = {"power": 0, "ground": 0, "flags": 0, "flag_skipped": 0,
-                "ports": len(port_nets), "nc_x": 0,
+                "ports": len(port_nets), "nc_x": 0, "net_by_symbol": 0,
                 "unresolved": unresolved, "nc_pins": []}
 
         # 先算出每个器件「有网名引脚」的分布，用于判断同侧是否需要阶梯错位：
@@ -413,6 +423,11 @@ class SchematicEngineer:
             pre[item["ref"]] = [p for p in (self._resolve(tables[item["ref"]], k)
                                             for k in item["pin_nets"]) if p]
 
+        # ---- 第 1 遍：只算短桩几何，不写导线 ----
+        # 顺序很关键：网名写不写进导线，取决于该脚最终**有没有落到符号**，
+        # 而符号落位要等全部几何算完才能判（避让要看到所有已落符号）。
+        # 所以必须「先几何 → 先定符号 → 再写导线」，不能边算边写。
+        geo: list[dict] = []
         for item in plan:
             ref = item["ref"]
             room = item.get("stub_room") or (STUB_LEN, STUB_LEN)
@@ -437,43 +452,38 @@ class SchematicEngineer:
                 length = limit if steps == 1 else min(
                     max(STUB_LEN, limit - STUB_STEP * k), limit)
                 ex, ey = self._stub_end(px, py, str(p.get("side")), length=length)
-                # 电源/地脚也带显式网名：符号（NetFlag）实测不承载网名，
-                # 只放符号时网表网名为空、会生成 $1Nxx 匿名网名（闭环标准下属真实缺陷）。
-                use_net = net
-                w.add_wire(self.s.project_uuid, self.s.schematic_name, self.s.page_name,
-                           [[px, py], [ex, ey]], net=use_net)
-                stubs.append({"ref": ref, "pin": str(p.get("pinNumber")), "net": net,
-                              "line": [[px, py], [ex, ey]]})
                 kind = ("Power" if net in POWER_NETS else
                         "Ground" if net in GROUND_NETS else None)
                 if kind == "Power":
                     stat["power"] += 1
                 elif kind == "Ground":
                     stat["ground"] += 1
+                geo.append({"ref": ref, "logical": logical, "net": net, "kind": kind,
+                            "pin": str(p.get("pinNumber")), "side": sd,
+                            "px": px, "py": py, "ex": ex, "ey": ey})
                 if kind and POWER_FLAGS:
-                    flag_reqs.append({"ref": ref, "logical": logical, "net": net,
-                                      "kind": kind, "side": sd, "idx": len(stubs) - 1,
-                                      "px": px, "py": py, "ex": ex, "ey": ey})
+                    flag_reqs.append({"gi": len(geo) - 1, "ref": ref, "logical": logical,
+                                      "net": net, "kind": kind, "side": sd,
+                                      "ex": ex, "ey": ey})
 
-        # ---- 电源/地符号落位 ----
-        # 符号是「可读性图层」：实测图形压到别的网络导线/端点不报任何 DRC 错误，
+        # ---- 第 2 遍：电源/地符号落位（纯几何，不依赖导线是否已写）----
+        # 实测（run/probe-flag8-1209.py）：符号图形压到别的网络导线/端点不报任何 DRC 错误，
         # 只有两颗符号**锚点重合**才报 fatalError:OVERLAPPIN。但符号占 20~26mil，
         # 而 MCU / Type-C 同侧引脚间距只有 10mil —— 直接放必然糊成一团（v6 实测
-        # 32 对压叠）。因此逐颗试锚点：沿短桩方向每 10mil 外推一格，直到它的
-        # 包围盒既不与已落符号相交、也不越出图框；试不出来就只留网名短桩。
+        # 32 对压叠）。因此逐颗试锚点：包围盒既不与已落符号/器件本体相交、也不出图框。
         taken: list[tuple[float, float, float, float]] = []
         # 器件符号本体也算占用：符号不能压在芯片/连接器图形上
         for it in plan:
             hw, hh = SYMBOL_BBOX.get(it["lcsc"], (0.0, 0.0))
             if hw and hh:
                 taken.append((it["x"] - hw, it["y"] - hh, it["x"] + hw, it["y"] + hh))
+        landed: dict[int, bool] = {}
         for req in flag_reqs:
             rot = FLAG_ROT.get(req["side"], FLAG_ROT["right"])[req["kind"]]
             hit = None
             # 只在**原短桩端点**上放符号：v7 曾尝试沿短桩外推锚点并补长导线，
             # 结果短桩伸进相邻器件单元、与别的网线相碰 → 2 条 GLOBALNETSHORTED
             # + 2 条 FLAGTONET。锚点外推收益（符号不压叠）远小于短路风险，放弃。
-            # 单元余量不足时宁可只留网名短桩（电气等价，符号只是可读性图层）。
             ex, ey = req["ex"], req["ey"]
             if (round(ex), round(ey)) not in anchors:
                 r = flag_rect(req["kind"], rot, ex, ey)
@@ -484,16 +494,37 @@ class SchematicEngineer:
             if hit is None:
                 self.log.setdefault("flag_skipped", []).append(
                     f"{req['ref']}.{req['logical']}/{req['net']} "
-                    f"短桩端点处符号会压叠/出框（{req['side']} 侧），仅保留网名短桩")
+                    f"短桩端点处符号会压叠/出框（{req['side']} 侧），"
+                    f"无符号 → 该脚导线保留网名")
                 stat["flag_skipped"] += 1
                 continue
             ex, ey, r = hit
             anchors.add((round(ex), round(ey)))
             taken.append(r)
+            landed[req["gi"]] = True
             ops.append({"kind": "flag", "tag": f"{req['ref']}.{req['logical']}/{req['net']}",
                         "flagType": req["kind"], "net": req["net"], "x": ex, "y": ey,
                         "rotation": rot})
             stat["flags"] += 1
+
+        # ---- 第 3 遍：写导线 ----
+        # 用户 2026-12-09 要求：「3V3 / +5V / VBUS / GND 现在都有 EDA 原生的电源符号和
+        # 地符号的线路，就不用再加网络名了」。
+        # 实测支撑（run/probe-flag13/14-1209.py，DRC 致命 0 / 错误 0）：
+        #   · 符号**确实承载网名**：导线不带 net、只放 Power 3V3 符号 → 网表该脚网名 3V3
+        #   · 符号网与导线同名网**并成同一网络**（Protel2 分组：3V3 同时含导线派与符号派）
+        # 所以落了符号的电源/地脚，导线**不再写 net**（图上不再重复出现网名文字）；
+        # 没落符号的脚（10mil 间距放不下）导线仍带网名，电气等价。
+        for i, g in enumerate(geo):
+            by_symbol = bool(landed.get(i))
+            use_net = None if by_symbol else g["net"]
+            w.add_wire(self.s.project_uuid, self.s.schematic_name, self.s.page_name,
+                       [[g["px"], g["py"]], [g["ex"], g["ey"]]], net=use_net)
+            if by_symbol:
+                stat["net_by_symbol"] += 1
+            stubs.append({"ref": g["ref"], "pin": g["pin"], "net": g["net"],
+                          "net_on_wire": use_net, "net_by_symbol": by_symbol,
+                          "line": [[g["px"], g["py"]], [g["ex"], g["ey"]]]})
 
         # 未使用引脚一律打 X（用户标准：不用的脚要 X 覆盖）
         for ref, ps in tables.items():
