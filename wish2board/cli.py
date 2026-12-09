@@ -360,6 +360,11 @@ def _cmd_draw(cfg: Config, args: argparse.Namespace) -> int:
         v = json.loads(verdict_file.read_text(encoding="utf-8"))
         print(f"工程：{v.get('project')} / 器件 {v.get('components')} / 短桩 {v.get('stubs')} "
               f"/ NC X {v.get('nc_x')} / DRC 警告 {v.get('sch_drc', {}).get('warnings')}")
+        print(f"功能闭环：{'成立' if v.get('closure_ok') else '不成立'} / "
+              f"网名 {len(v.get('net_endpoints') or {})} 个 / "
+              f"逐脚空网络 {len(v.get('pins_without_net') or [])} 个")
+        for bad in v.get("closure_violations") or []:
+            print(f"  [闭环缺陷] {bad}")
         print("图片：")
         for f in v.get("files") or []:
             print(f"  - {f}")

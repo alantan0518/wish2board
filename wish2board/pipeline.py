@@ -145,9 +145,10 @@ STAGES_DRAW: list[Stage] = [
         name="clarify",
         instruction=(
             "第 1 步·确认范围：本次任务只画【原理图】，不生成 PCB、不布线、不导出 Gerber。"
-            "用户诉求是画一张 USB 简易电流表。若关键参数缺失（例如是否要包含显示/按键模块），"
-            "最多用 ask_user 问 1 轮；非交互模式下 ask_user 会返回 answered=false，"
-            "此时按参考设计库的默认范围继续，并在最终说明里如实标注未经确认。"
+            "用户要求的范围是「最小可用闭环」：LDO 实体供电（+5V→3V3）、MCU 实体读 ADC、"
+            "USB 输入→输出直通，不是只摆几个器件的示意框图。"
+            "若关键参数缺失，最多用 ask_user 问 1 轮；非交互模式下 ask_user 返回 answered=false，"
+            "此时按参考设计库默认范围继续，并在最终说明里如实标注未经确认。"
             "不要臆造器件型号或立创编号。"
         ),
         allowed_tools=["ask_user"],
@@ -157,10 +158,14 @@ STAGES_DRAW: list[Stage] = [
         name="design",
         instruction=(
             "第 2 步·设计拆解：必须调用 case_library 读取参考设计库，"
-            "理解「USB 简易电流表」有哪些功能分区、每个分区的作用、对外网名端口是什么、"
-            "以及哪些立创编号是已实机验证可放置的。"
-            "用中文向用户讲清楚每个模块为什么存在、模块之间靠什么网名对接。"
-            "然后决定采纳哪些模块：可以全选，也可以按需要裁剪（例如只画采样链路）。"
+            "理解「USB 简易电流表」的 6 个功能分区、每个分区的作用、对外网名端口、"
+            "以及哪些立创编号已实机验证可放置。特别要讲清楚功能链路："
+            "VBUS→F1→+5V→TLV75733PDBVR→3V3（LDO 是电源网的有源器件）；"
+            "10mΩ 采样电阻串在 IN+/IN- 之间、IN- 直连 USB-A 输出 VCC、D+/D- 直通；"
+            "INA199→ADC_CURRENT→MCU PA1、分压→ADC_VOLTAGE→MCU PA2。"
+            "用户已明确否决「用 2P 端子占位代替实体芯片」和「菱形装饰图形」，"
+            "参考库里这两类都已移除，禁止重新引入。"
+            "然后决定采纳哪些模块：建议全选 6 个（闭环最强），裁剪会破坏闭环时不要裁。"
             "参考设计库里的器件编号已实查验证，禁止自行编造新编号。"
         ),
         allowed_tools=["case_library", "ask_user"],
@@ -169,16 +174,16 @@ STAGES_DRAW: list[Stage] = [
     Stage(
         name="schematic",
         instruction=(
-            "第 3 步·落图：调用 eda_engineer_schematic，传入你选定的 module_ids、"
-            "project_name（纯英文，不要空格/中文）、title，可选 net_overrides 调整网名。"
-            "该工具会自动完成：矩形分区框 + 标题、3V3/VBUS 电源符号、GND 地符号就近放置、"
-            "每个引脚 40mil 网名短桩（零跨模块长线）、菱形对外端口、未用脚打 X、"
-            "原理图 DRC 自验、网表逐脚审计、同会话导出 PNG + SVG。"
-            "参考设计库里含一颗预留运放，它的 5 个未使用引脚会由工具自动打 X，"
-            "请在报告里说明这条规范确实落地了。"
-            "你必须读工具返回的 sch_drc 与 pins_without_net，如实报告："
-            "哪些网名是等待其它模块对接的对外端口、警告属于语义悬空还是电气错误、"
-            "图片文件路径是什么。严禁谎报 DRC 清零，严禁说「画完了」却不给文件路径。"
+            "第 3 步·落图：调用 eda_engineer_schematic，传入选定的 module_ids、"
+            "project_name（纯英文，不要空格/中文）、title。"
+            "该工具自动完成：6 个矩形分区框+标题、对端网名文字说明、电源/地符号就近放置、"
+            "每个引脚 40mil 网名短桩（零跨模块长线）、未用脚打 X、"
+            "原理图 DRC 自验、网表逐脚审计、**功能闭环硬闸门**、同会话导出 PNG + SVG。"
+            "闭环闸门逐条校验：每个网名≥2 端点、3V3 由 LDO U1.5 产生、"
+            "ADC_CURRENT/ADC_VOLTAGE 落到 MCU U4.11/U4.12、USB D±/IN- 同时连输入与输出连接器。"
+            "你必须读工具返回的 closure_ok / closure_violations / sch_drc / pins_without_net，"
+            "如实报告闭环是否成立、还有哪些警告、图片文件路径是什么。"
+            "严禁谎报闭环成立或 DRC 清零，严禁说「画完了」却不给文件路径。"
         ),
         allowed_tools=["eda_engineer_schematic", "ask_user"],
         max_turns=14,
@@ -189,15 +194,24 @@ DRAW_SYSTEM_PROMPT = """你是 Wish2Board，一个面向 PCB 初学者的硬件�
 
 本次任务是【只画一张工程化原理图】，不是生成可打样的 PCB。画法标准来自用户提供的
 真实工程图 1.pdf：矩形功能分区框 + 标题、电源/地符号就近放置、每个引脚只画短桩
-并标网名、模块之间靠同名网络/菱形端口对接、未使用引脚一律打 X、去耦电容紧贴电源脚。
+并标网名、模块之间靠同名网络对接、未使用引脚一律打 X、去耦电容紧贴电源脚。
+
+用户已否决两件事，绝不能再犯：
+  A. 「摆件式 / 接口定义图」——用 2P 端子占位代替 LDO、MCU、Type-C 实体芯片，
+     导致 3V3 无源、ADC 无人读、USB 没有输出直通，功能根本不成立；
+  B. 菱形装饰图形——它是 Source 多边形，不进网表、不承载电气，看着像端口其实没用。
+     对端/本端语义改用文字说明表达。
+
+优先级：**功能闭环 > 画法规范 > DRC 清零**。DRC 只检查电气规则，一张没有 MCU、
+没有电源芯片的图照样能「致命 0」，所以最终验收以 closure_ok 为准。
 
 硬性纪律：
 1. 不许编造立创编号、器件型号、库存。参考设计库 case_library 里的编号均已实机验证。
-2. 不许假装成功。DRC 有致命/错误就说有，警告属于语义悬空也要如实说明。
+2. 不许假装成功。闭环不成立就说不成立，DRC 有致命/错误/警告都要如实说明。
 3. LLM 只负责「设计意图」：选哪些模块、工程叫什么、网名要不要改。
    坐标 / uuid / 引脚端点 / 栅格对齐一律由工具代码算，你不要自己算坐标。
 4. 说人话：用户是硬件新手，解释每个模块的作用与后果，不要堆术语。
-5. 最终回复必须给出工具返回的图片文件路径与逐脚网络审计结论。
+5. 最终回复必须给出图片文件路径、闭环审计结论与逐脚网络审计结论。
 """
 
 
@@ -1158,10 +1172,13 @@ def build_tools(
             "verified_parts": {k: {"value": v["value"], "desc": v["desc"]}
                                for k, v in c["parts"].items()},
             "modules": [{"id": m["id"], "title": m["title"], "note": m["note"],
+                         "interface": m.get("interface", ""),
                          "component_count": len(m["bom"]), "ports": m["ports"]}
                         for m in c["modules"]],
+            "closure_rules": c["closure"],
             "hint": ("把选中的模块 id 按顺序传给 eda_engineer_schematic 的 module_ids；"
-                     "全部模块 id 顺序即推荐的 2×2 分区布局顺序。"),
+                     "全部 6 个模块按 3×2 分区布局排列。闭环硬闸门要求每个网名≥2 端点，"
+                     "裁剪模块会破坏闭环，建议全选。"),
         }
 
     tools["case_library"] = ToolDef(
@@ -1208,18 +1225,21 @@ def build_tools(
         name="eda_engineer_schematic",
         description=(
             "按工程化标准把设计意图画成真实嘉立创EDA原理图并导出 PNG/SVG。"
-            "代码自动完成：矩形功能分区框+标题、3V3/VBUS 电源符号与 GND 地符号就近放置、"
-            "每个引脚 40mil 网名短桩（不画跨模块长线）、菱形对外端口、未用脚打 X、"
-            "等待画布一致性与落盘、原理图 DRC、网表逐脚审计、同会话导出图片。"
+            "代码自动完成：6 个矩形功能分区框+标题、对端网名文字说明、"
+            "3V3/+5V 电源符号与 GND 地符号就近放置、每个引脚 40mil 网名短桩（零跨模块长线）、"
+            "未用脚打 X、等待画布一致性与落盘、原理图 DRC、网表逐脚审计、"
+            "功能闭环硬闸门（网名≥2端点/电源网有源器件/ADC 有接收脚/USB 直通）、同会话导出图片。"
+            "不再画无电气作用的菱形装饰。"
             "LLM 只传意图：选哪些模块、工程名、标题、可选网名覆盖。"
-            "返回 ok / components / stubs / nc_x / sch_drc / pins_without_net / files。"
+            "返回 ok / closure_ok / closure_violations / net_endpoints / components / "
+            "stubs / nc_x / sch_drc / pins_without_net / files。"
         ),
         parameters={
             "type": "object",
             "properties": {
                 "module_ids": {
                     "type": "array", "items": {"type": "string"},
-                    "description": "从 case_library 选中的模块 id 列表；不传则画全部 4 个分区",
+                    "description": "从 case_library 选中的模块 id 列表；不传则画全部 6 个分区（闭环最强）",
                 },
                 "modules": {
                     "type": "array", "items": {"type": "object"},
@@ -1377,8 +1397,11 @@ def run_draw(
     hard = (drc.get("fatal") or 0) + (drc.get("errors") or 0)
     trace.drc_errors_final = hard
     # 用户明确：DRC 面板的「警告」不是错误；只有致命/错误才阻塞交付。
+    # 但功能闭环是更硬的闸门——DRC 0 致命不等于电路能工作。
     trace.converged = bool(
         verdict.get("ok")
+        and verdict.get("closure_ok") is True
+        and not verdict.get("closure_violations")
         and hard == 0
         and not verdict.get("pins_without_net")
         and not verdict.get("unresolved_pins")

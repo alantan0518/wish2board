@@ -1,0 +1,1084 @@
+{
+  "session": "e8332c6c-129b-438d-9e49-96e7b2741cb4",
+  "project": {
+    "uuid": "c3f74bd0ea844a96aaa0666ff7edf496",
+    "name": "USB_PowerMeter_Min"
+  },
+  "schematic": {
+    "uuid": "bf47ba32690adb2a",
+    "name": "Schematic1",
+    "page": "P1"
+  },
+  "pcb": {
+    "uuid": "fafce200d6042bf6",
+    "board": "Board1"
+  },
+  "placed_components": [
+    {
+      "primitiveId": "ea5c4c528d666a12",
+      "designator": "J1",
+      "lcsc_id": "C165948",
+      "name": "TYPE-C-31-M-12",
+      "value": "TYPE-C-31-M-12",
+      "x": 120,
+      "y": 745,
+      "role": "Type-C 16P 输入母座"
+    },
+    {
+      "primitiveId": "7121d9508ad4ffdf",
+      "designator": "R1",
+      "lcsc_id": "C5123587",
+      "name": "HoAR0603-1/10W-5.1KR-0.1%-TCR25",
+      "value": "5.1kΩ",
+      "x": 215,
+      "y": 745,
+      "role": "CC1 5.1k 下拉"
+    },
+    {
+      "primitiveId": "35cbf0d09cb893ab",
+      "designator": "R2",
+      "lcsc_id": "C5123587",
+      "name": "HoAR0603-1/10W-5.1KR-0.1%-TCR25",
+      "value": "5.1kΩ",
+      "x": 310,
+      "y": 745,
+      "role": "CC2 5.1k 下拉"
+    },
+    {
+      "primitiveId": "4b32defe98c18634",
+      "designator": "F1",
+      "lcsc_id": "C883134",
+      "name": "BSMD1206-200-6V",
+      "value": "BSMD1206-200-6V",
+      "x": 120,
+      "y": 709,
+      "role": "VBUS 保险丝 → +5V"
+    },
+    {
+      "primitiveId": "145864d8f29b40a8",
+      "designator": "D1",
+      "lcsc_id": "C2985633",
+      "name": "SMF5.0CA",
+      "value": "SMF5.0CA",
+      "x": 215,
+      "y": 709,
+      "role": "+5V TVS 保护"
+    },
+    {
+      "primitiveId": "5ba7bb18d7bf7392",
+      "designator": "C1",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 310,
+      "y": 709,
+      "role": "VBUS 输入去耦"
+    },
+    {
+      "primitiveId": "ba27c01dc90aa3bf",
+      "designator": "U1",
+      "lcsc_id": "C485517",
+      "name": "TLV75733PDBVR",
+      "value": "TLV75733PDBVR",
+      "x": 460,
+      "y": 745,
+      "role": "3.3V LDO（电源网有源器件）"
+    },
+    {
+      "primitiveId": "6d96e33904f73faa",
+      "designator": "C2",
+      "lcsc_id": "C466771",
+      "name": "C0603X5R105K250NT",
+      "value": "1uF",
+      "x": 555,
+      "y": 745,
+      "role": "LDO 输入 1uF"
+    },
+    {
+      "primitiveId": "f903200a28424281",
+      "designator": "C3",
+      "lcsc_id": "C466771",
+      "name": "C0603X5R105K250NT",
+      "value": "1uF",
+      "x": 650,
+      "y": 745,
+      "role": "LDO 输出 1uF"
+    },
+    {
+      "primitiveId": "d605c6728903ea16",
+      "designator": "R5",
+      "lcsc_id": "C7436384",
+      "name": "LRBM25GGER010",
+      "value": "10mΩ",
+      "x": 800,
+      "y": 745,
+      "role": "10mΩ 采样电阻（串在 VBUS 路径）"
+    },
+    {
+      "primitiveId": "d91426fddffb19a0",
+      "designator": "U2",
+      "lcsc_id": "C131913",
+      "name": "INA199A2DCKR",
+      "value": "INA199A2DCKR",
+      "x": 895,
+      "y": 745,
+      "role": "INA199A2 电流检测放大器"
+    },
+    {
+      "primitiveId": "ba6d2296b9bc10db",
+      "designator": "C4",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 990,
+      "y": 745,
+      "role": "U2 去耦"
+    },
+    {
+      "primitiveId": "86d440be26b506a1",
+      "designator": "U3",
+      "lcsc_id": "C2904381",
+      "name": "LMV321",
+      "value": "LMV321",
+      "x": 800,
+      "y": 709,
+      "role": "LMV321 1.65V 参考跟随"
+    },
+    {
+      "primitiveId": "975684ccbb6e9c26",
+      "designator": "R3",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 895,
+      "y": 709,
+      "role": "参考分压上臂 10k"
+    },
+    {
+      "primitiveId": "a143c101b0b94873",
+      "designator": "R4",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 990,
+      "y": 709,
+      "role": "参考分压下臂 10k"
+    },
+    {
+      "primitiveId": "cea1052c5e4ea107",
+      "designator": "C5",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 800,
+      "y": 673,
+      "role": "U3 去耦"
+    },
+    {
+      "primitiveId": "724ed8872bf65e96",
+      "designator": "R6",
+      "lcsc_id": "C2912579",
+      "name": "HoAR0603-1/10W-100KR-1%-TCR25",
+      "value": "100kΩ ±1%",
+      "x": 895,
+      "y": 673,
+      "role": "电压分压上臂 100k"
+    },
+    {
+      "primitiveId": "1046853384fc1928",
+      "designator": "R7",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 990,
+      "y": 673,
+      "role": "电压分压下臂 10k"
+    },
+    {
+      "primitiveId": "1ed9ef793c20c7e1",
+      "designator": "C6",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 800,
+      "y": 637,
+      "role": "ADC_VOLTAGE 滤波"
+    },
+    {
+      "primitiveId": "cf1400528c02fc93",
+      "designator": "J2",
+      "lcsc_id": "C456018",
+      "name": "AF 90 WJDG",
+      "value": "AF 90 WJDG",
+      "x": 120,
+      "y": 505,
+      "role": "USB-A 母座输出"
+    },
+    {
+      "primitiveId": "ccdbfdab1b14168b",
+      "designator": "U4",
+      "lcsc_id": "C8734",
+      "name": "STM32F103C8T6",
+      "value": "STM32F103C8T6",
+      "x": 460,
+      "y": 505,
+      "role": "STM32F103C8T6 主控（48 脚，未用脚打 X）"
+    },
+    {
+      "primitiveId": "cf8be0fc8d861770",
+      "designator": "C7",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 555,
+      "y": 505,
+      "role": "VDDA 去耦"
+    },
+    {
+      "primitiveId": "56966f42593b81b4",
+      "designator": "C8",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 650,
+      "y": 505,
+      "role": "VDD_1 去耦"
+    },
+    {
+      "primitiveId": "50765cd6de8a8c10",
+      "designator": "C9",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 460,
+      "y": 469,
+      "role": "VDD_2 去耦"
+    },
+    {
+      "primitiveId": "14748e7993bc668b",
+      "designator": "C10",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 555,
+      "y": 469,
+      "role": "VDD_3 去耦"
+    },
+    {
+      "primitiveId": "bd7629f865d08ac7",
+      "designator": "X1",
+      "lcsc_id": "C42448903",
+      "name": "X22EL89COI-111YLC-8M",
+      "value": "8MHz",
+      "x": 650,
+      "y": 469,
+      "role": "8MHz 主晶振"
+    },
+    {
+      "primitiveId": "17a731f4b4562803",
+      "designator": "C11",
+      "lcsc_id": "C1853149",
+      "name": "CC0603FRNPO8BN120",
+      "value": "12pF",
+      "x": 460,
+      "y": 433,
+      "role": "OSC_IN 负载 12pF"
+    },
+    {
+      "primitiveId": "a3574dfb9a11f56b",
+      "designator": "C12",
+      "lcsc_id": "C1853149",
+      "name": "CC0603FRNPO8BN120",
+      "value": "12pF",
+      "x": 555,
+      "y": 433,
+      "role": "OSC_OUT 负载 12pF"
+    },
+    {
+      "primitiveId": "8f4dc5fe2d86d185",
+      "designator": "R8",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 650,
+      "y": 433,
+      "role": "NRST 10k 上拉"
+    },
+    {
+      "primitiveId": "323df63e1b9c8452",
+      "designator": "C13",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 460,
+      "y": 397,
+      "role": "NRST 消抖 100nF"
+    },
+    {
+      "primitiveId": "5e7c55d53bc4d719",
+      "designator": "R9",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 555,
+      "y": 397,
+      "role": "BOOT0 10k 下拉"
+    },
+    {
+      "primitiveId": "3f75c4859c128827",
+      "designator": "SW1",
+      "lcsc_id": "C393942",
+      "name": "TS24CA",
+      "value": "TS24CA",
+      "x": 650,
+      "y": 397,
+      "role": "NRST 复位按键"
+    },
+    {
+      "primitiveId": "7eaf800094f20b5c",
+      "designator": "H2",
+      "lcsc_id": "C492403",
+      "name": "HDR-M_2.54_1x4P",
+      "value": "1x4 2.54",
+      "x": 460,
+      "y": 361,
+      "role": "SWD 下载接口 1x4"
+    },
+    {
+      "primitiveId": "0644a7fce8d475ad",
+      "designator": "H1",
+      "lcsc_id": "C492403",
+      "name": "HDR-M_2.54_1x4P",
+      "value": "1x4 2.54",
+      "x": 800,
+      "y": 505,
+      "role": "OLED I2C 接口 1x4"
+    },
+    {
+      "primitiveId": "66a3a1db01199847",
+      "designator": "R10",
+      "lcsc_id": "C2904521",
+      "name": "HoLTT0603-1/10W-4.7K-1%",
+      "value": "4.7kΩ ±1%",
+      "x": 895,
+      "y": 505,
+      "role": "I2C1_SCL 4.7k 上拉"
+    },
+    {
+      "primitiveId": "ae67da4d86c49ec1",
+      "designator": "R11",
+      "lcsc_id": "C2904521",
+      "name": "HoLTT0603-1/10W-4.7K-1%",
+      "value": "4.7kΩ ±1%",
+      "x": 990,
+      "y": 505,
+      "role": "I2C1_SDA 4.7k 上拉"
+    },
+    {
+      "primitiveId": "5cd91c5241c79e3d",
+      "designator": "R12",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 800,
+      "y": 469,
+      "role": "MODE 10k 上拉"
+    },
+    {
+      "primitiveId": "0bd6379505bb524b",
+      "designator": "SW2",
+      "lcsc_id": "C393942",
+      "name": "TS24CA",
+      "value": "TS24CA",
+      "x": 895,
+      "y": 469,
+      "role": "MODE 按键"
+    },
+    {
+      "primitiveId": "86c09a5fda9dc7b5",
+      "designator": "C14",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 990,
+      "y": 469,
+      "role": "MODE 消抖 100nF"
+    }
+  ],
+  "wires_drawn": 0,
+  "used_pins": [],
+  "no_connect_pins": [],
+  "last_sch_drc": {
+    "passed": false,
+    "total": 118,
+    "counts": {
+      "warn:FLAGTONET": 1,
+      "warn:OBJECTOUTSIDESHEET": 6,
+      "warn:NETOBJECTONGRID": 110,
+      "warn:ATTRMATCHCODE": 1
+    },
+    "fatal": 0,
+    "errors": [
+      {
+        "type": "warn",
+        "rule": "FLAGTONET",
+        "primitives": [
+          {
+            "primitiveId": "aa14c1098156a7b6",
+            "sheet": "295096856937b4f5",
+            "name": "3V3($1I71)"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "OBJECTOUTSIDESHEET",
+        "primitives": [
+          {
+            "primitiveId": "ad7d8a46f3b454a5",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "OBJECTOUTSIDESHEET",
+        "primitives": [
+          {
+            "primitiveId": "f0f04519605ddeb8",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "OBJECTOUTSIDESHEET",
+        "primitives": [
+          {
+            "primitiveId": "14fc1e4b45f25395",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "OBJECTOUTSIDESHEET",
+        "primitives": [
+          {
+            "primitiveId": "3e5d3caf1dd79fd5",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "OBJECTOUTSIDESHEET",
+        "primitives": [
+          {
+            "primitiveId": "02177df3aa14e572",
+            "sheet": "295096856937b4f5",
+            "name": "USB_D+"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "OBJECTOUTSIDESHEET",
+        "primitives": [
+          {
+            "primitiveId": "6da145bf9a68ef1a",
+            "sheet": "295096856937b4f5",
+            "name": "USB_D+"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "4b32defe98c18634",
+            "sheet": "295096856937b4f5",
+            "name": "F1"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "145864d8f29b40a8",
+            "sheet": "295096856937b4f5",
+            "name": "D1"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "5ba7bb18d7bf7392",
+            "sheet": "295096856937b4f5",
+            "name": "C1"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "86d440be26b506a1",
+            "sheet": "295096856937b4f5",
+            "name": "U3"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "975684ccbb6e9c26",
+            "sheet": "295096856937b4f5",
+            "name": "R3"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "a143c101b0b94873",
+            "sheet": "295096856937b4f5",
+            "name": "R4"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "cea1052c5e4ea107",
+            "sheet": "295096856937b4f5",
+            "name": "C5"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "724ed8872bf65e96",
+            "sheet": "295096856937b4f5",
+            "name": "R6"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "1046853384fc1928",
+            "sheet": "295096856937b4f5",
+            "name": "R7"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "1ed9ef793c20c7e1",
+            "sheet": "295096856937b4f5",
+            "name": "C6"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "50765cd6de8a8c10",
+            "sheet": "295096856937b4f5",
+            "name": "C9"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "14748e7993bc668b",
+            "sheet": "295096856937b4f5",
+            "name": "C10"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "bd7629f865d08ac7",
+            "sheet": "295096856937b4f5",
+            "name": "X1"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "17a731f4b4562803",
+            "sheet": "295096856937b4f5",
+            "name": "C11"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "a3574dfb9a11f56b",
+            "sheet": "295096856937b4f5",
+            "name": "C12"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "8f4dc5fe2d86d185",
+            "sheet": "295096856937b4f5",
+            "name": "R8"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "323df63e1b9c8452",
+            "sheet": "295096856937b4f5",
+            "name": "C13"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "5e7c55d53bc4d719",
+            "sheet": "295096856937b4f5",
+            "name": "R9"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "3f75c4859c128827",
+            "sheet": "295096856937b4f5",
+            "name": "SW1"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "7eaf800094f20b5c",
+            "sheet": "295096856937b4f5",
+            "name": "H2"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "5cd91c5241c79e3d",
+            "sheet": "295096856937b4f5",
+            "name": "R12"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "0bd6379505bb524b",
+            "sheet": "295096856937b4f5",
+            "name": "SW2"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "86c09a5fda9dc7b5",
+            "sheet": "295096856937b4f5",
+            "name": "C14"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "80434870afa2f5c1",
+            "sheet": "295096856937b4f5",
+            "name": "VBUS"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "f162b2705cb24a62",
+            "sheet": "295096856937b4f5",
+            "name": "+5V"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "41ecc01b5d03163f",
+            "sheet": "295096856937b4f5",
+            "name": "+5V"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "3aff4fc72acc9c72",
+            "sheet": "295096856937b4f5",
+            "name": "VBUS"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "aa14c1098156a7b6",
+            "sheet": "295096856937b4f5",
+            "name": "3V3"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "c96a69d358c0f64e",
+            "sheet": "295096856937b4f5",
+            "name": "3V3"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "a984de3d0deb89ef",
+            "sheet": "295096856937b4f5",
+            "name": "+5V"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "8c5f187c1c6657ed",
+            "sheet": "295096856937b4f5",
+            "name": "3V3"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "0bfbd2af28017d55",
+            "sheet": "295096856937b4f5",
+            "name": "3V3"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "b1327a509d178716",
+            "sheet": "295096856937b4f5",
+            "name": "3V3"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "f6b291bbab35a0ee",
+            "sheet": "295096856937b4f5",
+            "name": "3V3"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "ff825c2cb5069a41",
+            "sheet": "295096856937b4f5",
+            "name": "3V3"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "cd68be8611d4c0b3",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "4b2df862d2976065",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "3288808f80b1e53c",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "aecb002c9a610d20",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "5994fde7d79776fd",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "46b3eeb04d8b32d9",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "bac816e1f9083b88",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "5a5d45d7a64c403a",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "2491e10003a1f9ba",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "5d12abfeba851b21",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "20969844e4560546",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "da7830e47400ceb0",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "3205cffbb073f7ff",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "992d54b5b4710a6a",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "642150f048159cff",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "09ede319f3af0df3",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "e6c234483c45a68e",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "NETOBJECTONGRID",
+        "primitives": [
+          {
+            "primitiveId": "eeca56f849ad15df",
+            "sheet": "295096856937b4f5",
+            "name": "GND"
+          }
+        ]
+      }
+    ]
+  }
+}

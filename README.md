@@ -268,14 +268,22 @@ python -m wish2board run "我想要个 555 呼吸灯板，Type-C 5V 供电，LED
 python -m wish2board draw "画一个USB简易电流表" --no-confirm -o C:/w2b-run/my-schematic
 ```
 
-工具 `eda_engineer_schematic` 自动完成：矩形功能分区框 + 标题、3V3/VBUS 电源符号与
-GND 地符号就近放置、每个引脚 40mil 网名短桩（**零跨模块长线**）、菱形对外端口、
-**未使用引脚一律打 X**、原理图 DRC 自验、网表逐脚审计、同会话导出 PNG + SVG。
-坐标 / uuid / 引脚端点 / 栅格对齐全由代码算，LLM 只传设计意图 —— 防幻觉的结构性边界。
+工具 `eda_engineer_schematic` 自动完成：6 个矩形功能分区框 + 标题、对端网名文字说明、
+3V3/+5V 电源符号与 GND 地符号就近放置、每个引脚 40mil 网名短桩（**零跨模块长线**）、
+**未使用引脚一律打 X**、原理图 DRC 自验、网表逐脚审计、**功能闭环硬闸门**、
+同会话导出 PNG + SVG。坐标 / uuid / 引脚端点 / 栅格对齐全由代码算，LLM 只传设计意图。
+
+闭环硬闸门（不信 DRC）：每个网名 ≥2 端点、`3V3` 由 LDO `U1.5` 产生、
+`ADC_CURRENT`/`ADC_VOLTAGE` 落到 MCU `U4.11`/`U4.12`、
+`USB_D±`/`IN-` 同时连 Type-C 输入与 Type-A 输出连接器。
+DRC 0 致命只证明电气规则合规，**不证明电路能工作** —— 交付以 `closure_ok` 为准。
 
 产物：`schematic/*.png|svg`、`trace.json`、`draw-verdict.json`、`engineer-result.json`。
-实测案例见 `docs/evidence/agent-draw-1209/`（4 分区 / 22 器件 / 49 短桩 / 5 个 NC X /
-DRC 致命 0、错误 0、警告 6 —— 警告均为对外网名端口的语义悬空，如实披露不强行凑 0）。
+最新实测见 `docs/evidence/agent-minloop-1209/`（6 分区 / 39 器件 / 128 短桩 /
+31 个 NC X / 22 网名全 ≥2 端点 / 159 脚 0 空网络 / **闭环成立，30 项检查 0 失败** /
+DRC 致命 0、错误 0、警告 60 —— 其中 53 条是库封装引脚非栅格 `NETOBJECTONGRID`，
+属已知硬限制，如实披露不强行凑 0）。
+历史版本（4 分区占位图，已被用户否决）见 `docs/evidence/agent-draw-1209/`。
 
 ---
 

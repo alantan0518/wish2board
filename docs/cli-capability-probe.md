@@ -1692,3 +1692,101 @@ trace：4 次工具调用（ask_user×2 / case_library / eda_engineer_schematic�
 `对比-1pdf真实全图vs-Agent生成.png` / `trace.json` / `draw-verdict.json` /
 `engineer-result.json` / `session-state.json`）；单测 `tests/test_draw_pipeline.py`
 （新增 10 条，全量 **76 passed + 1 skipped**）。
+
+> ⚠️ 本节以上「如实保留的 6 条警告」「仍存在的差距」描述的是**已被用户否决的历史版本**。
+> 「真实 1.pdf 的端口同样悬空」这句结论在 Phase 11 被推翻：真实图是完整单页，
+> `PA1 ◇ ADC_CURRENT` 双标即同图内有对端；旧版悬空是因为没画对端器件。
+
+---
+
+## Phase 11：最小可用闭环（用户选 B，2026-12-09 16:00）
+
+用户质疑「这么简单能实现功能吗」「菱形好像没什么用」，两条均成立。选择
+**B：先补 LDO 供电 + MCU + ADC 闭环**，而不是继续补画法。
+
+### 1.pdf 真实电路精读（300dpi 六宫格放大）
+
+- `USB1` TYPE-C 16PIN 2MD(073)；`R1/R2` 5.1kΩ CC1/CC2 下拉；`F1` BSMD1206-200-6V；
+  `D1` SMF5.0CA；网名 `VBUS → F1 → +5V`
+- `U1` **TLV75733PDBVR**（SOT-23-5）：1 IN / 2 GND / 3 EN / 4 NC / 5 OUT，
+  `+5V → 3V3`，C1/C2 1uF —— **这是 3V3 的唯一源器件**
+- `U3` LMV321 + R4/R5 10k 分压做 1.65V 参考；`U4` **INA199A2DCKR**：
+  1 REF / 2 GND / 3 V+ / 4 IN+ / 5 IN- / 6 OUT；
+  `R6` 10mΩ 采样电阻串在 `IN+ / IN-` 之间，`IN-` 直连 `USB2` AF 90 WJDG 的 VCC，
+  `USB_D+ / USB_D-` 从输入直通输出
+- `U2` **STM32F103C8T6** LQFP48：`PA1 ← ADC_CURRENT`、`PA2 ← ADC_VOLTAGE`、
+  `PA6/PA7 → I2C1_SCL/SDA`、`PA11 → MODE`、`PA13/14 → SWDIO/SWCLK`，
+  晶振 8MHz + 12pF、NRST/BOOT0、SWD 口、4 组 100nF 去耦；未用脚大量打 X
+- 旧 `cases.py` 把 INA199 的 1/2 脚写成 GND、LMV321 脚位也错，本轮按实读引脚表全部修正
+
+### 器件实查（不猜编号）
+
+`run/probe-minloop-parts.py` + `probe-minloop-pins2.py` + 关键词稳定性探查：
+19 颗料全部实查可放置、引脚表实读。稳定关键词必须**唯一命中**，例如
+10mΩ 用 `LRBM25GGER010`（`C7436384`）、12pF 用 `CC0603FRNPO8BN120`（`C1853149`）、
+Type-C 用 `TYPE-C-31-M-12`（`C165948`）、USB-A 用 `AF 90 WJDG`（`C456018`）、
+LDO `TLV75733PDBVR`（`C485517`）、MCU `STM32F103C8T6`（`C8734`）。
+
+### 翻车 #24：短桩无限外推把图元甩出图框
+
+`side_seq` 对同侧多脚无限 +30mil 外推，MCU 同侧 20 个脚把第 20 根短桩拉到 610mil，
+触发 `OBJECTOUTSIDESHEET`。改为 **4 档循环 + 25mil 档距**，最大外推 115mil。
+
+### 翻车 #25：电源/地短桩不带网名生成 `$1Nxx` 匿名网名
+
+旧逻辑 `use_net = None if net in POWER_NETS|GROUND_NETS else net`，靠 NetFlag 承载网名；
+实测个别 flag 没并网，网表出现 `$1N36`(U2.2) / `$1N48`(R3.1) 两个单端点匿名网名，
+`SHOWDANDLING` + 闭环失败。改为**所有短桩都带显式网名**（flag 仍作视觉符号），
+匿名网名清零、`SHOWDANDLING` 从 2 → 0。
+
+### 翻车 #26：`guard()` 只认本会话 search 过的候选
+
+补探脚本直接用 lcsc_id 放置，17 个全部被拒（「拒绝放置未实查的器件」）。
+修法：每个编号先 `lib.search(精确关键词)` 再放置。产品引擎 `_place` 本来就是
+「按 VERIFIED_PARTS 关键词 search → 精确匹配 lcsc」，所以未受影响。
+
+### 功能闭环硬闸门（`SchematicEngineer._closure_audit`）
+
+从最终网表 `pinInfoMap` 反推 `net → [ref.pin]`，逐条校验，**不信 DRC**：
+1. 每个网名 ≥2 端点（杜绝单点网名凑图）
+2. 电源网必须有指定源脚：`3V3 ← U1.5`、`+5V ← F1.2`、`VBUS ← J1.A4B9`
+3. ADC 网名必须落到 MCU 接收脚：`ADC_CURRENT → U4.11`、`ADC_VOLTAGE → U4.12`
+4. USB 直通网必须同时连输入与输出连接器：`USB_D+ / USB_D- / IN-`
+
+`ok = closure_ok and fatal==0 and not hard`；`run_draw` 的 `converged` 也强制
+`closure_ok is True`。**验收优先级：功能闭环 > 画法规范 > DRC 清零。**
+
+### 菱形装饰已移除
+
+确认菱形是 `sch_SourcePrimitivePolygon.add` 四点图形，不进 Source 网表、不承载电气，
+电气全靠短桩上的 `NetLabel`。用户指出「好像没什么用」——确实没有，已删。
+真实图 `PA1 ◇ ADC_CURRENT` 的对端/本端语义改用**分区框内文字说明**如实表达，不画假图形。
+
+### 实机结果（Agent 真跑）
+
+```
+python -m wish2board draw "用最小可用闭环画一个USB简易电流表：..." --no-confirm \
+  -o C:/w2b-run/agent-minloop-1209
+```
+DeepSeek 自主调用 3 次工具（ask_user → case_library → eda_engineer_schematic），
+自己命名工程 `USB_PowerMeter_Min`，全选 6 分区。
+
+- **39 器件 / 128 短桩 / 31 个 NC X / 159 脚 / 0 空网络 / 22 个网名**
+- 网名端点数：`3V3` 25、`+5V` 6、`GND` 43、`ADC_CURRENT` 2、`ADC_VOLTAGE` 4、
+  `IN+` 2、`IN-` 3、`USB_D+` 3、`USB_D-` 3、`CC1/CC2` 2、`SWDIO/SWCLK` 2 …
+- **闭环 30 项检查 0 失败，`closure_ok=true`，`converged=true`**
+- DRC **致命 0 / 错误 0 / 警告 60**：`SHOWDANDLING` 0（闭环后自然清零）、
+  `NETOBJECTONGRID` 53（库封装引脚非栅格，翻车 #15 已确认的硬限制）、
+  `OBJECTOUTSIDESHEET` 6、`FLAGTONET` 1。不为凑 0 强行改图。
+
+### 仍存在的差距（对照 1.pdf）
+
+1. 真实图 9 分区铺满全页，本版 6 分区集中上半、下半留白大
+2. Source 网名标签无字号 / 位置控制，MCU 同侧 20 脚网名仍明显拥挤
+3. 无真实图菱形端口的「对端/本端」双标造型（已用文字说明表达语义）
+4. 电阻未竖直放置、未做晶振/下载接口/按键的独立子分区
+
+证据：`docs/evidence/agent-minloop-1209/`（PNG / SVG / 电路放大 / 1.pdf 全页对比 /
+trace / draw-verdict / engineer-result / session-state / 三份器件探查 json）；
+脚本 `tests/probes/probe-minloop-parts.py`、`probe-minloop-pins2.py`；
+单测全量 **78 passed + 1 skipped**（新增闭环审计、意图层两端点校验等）。

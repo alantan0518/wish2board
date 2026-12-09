@@ -7,11 +7,13 @@ LLM 只传意图（选哪些模块、工程名、网名覆盖），本模块负�
   1. 矩形功能分区框 + 框内标题文字
   2. 3V3 / VBUS 电源符号、GND 地符号就近贴在电源脚旁
   3. 网名短桩：每个引脚只画 40mil 短桩，模块间靠同名网络对接，零跨模块长线
-  4. 菱形网络端口表达对外输入 / 输出接口
+  4. 对外接口用「网名 + 文字说明对端」表达（菱形多边形纯装饰、不承载电气，已移除）
   5. 每个引脚要么有命名网络、要么显式 No-Connect X（绝不「为连而连」）
   6. Source 写入后显式 waitForAllDocsConsistent + waitForPersistReady
   7. 同会话导出 PNG / SVG（避开跨会话导线丢失）
   8. 硬自验：区域回读 + 原理图 DRC + 网表 pinInfoMap 逐脚核对
+  9. 功能闭环硬闸门：每个网名≥2端点 / 电源网有源器件 / ADC 有接收脚 / USB 直通
+     —— DRC 0 致命只证明电气规则合规，不证明功能成立（用户 2026-12-09 验收标准）
 """
 from __future__ import annotations
 
@@ -22,17 +24,18 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from ..cases import GROUND_NETS, POWER_NETS, VERIFIED_PARTS
+from ..cases import (CASE_USB_AMMETER, GROUND_NETS, POWER_NETS,
+                     VERIFIED_PARTS)
 from .session import BoardSession
 from .write import EdaWriter
 
 JS_DIR = Path(__file__).resolve().parent / "js"
 
-# A4 可用区：x∈[90,1090]，y∈[300,780]（y 越大越靠上；标题栏在 y<=205）
-# 2 列 × 2 行分区框，每框 480×220mil；框内器件 3 列 × 2 行
-BOX_X0 = [90, 610]
-BOX_Y0 = [560, 300]          # 索引 0 = 上排
-BOX_W, BOX_H = 480, 220
+# A4 可用区：x∈[70,1070]，y∈[300,780]（y 越大越靠上；标题栏在 y<=205）
+# 3 列 × 2 行 = 6 个分区框，每框 320×220mil；框内器件 3 列 × 5 行（最多 15 颗）
+BOX_X0 = [70, 410, 750]
+BOX_Y0 = [560, 320]          # 索引 0 = 上排
+BOX_W, BOX_H = 320, 220
 STUB_LEN = 40
 GRID = 10
 
@@ -50,7 +53,7 @@ class SchematicEngineer:
         self.out_dir = out_dir
         self.log: dict[str, Any] = {
             "started_at": datetime.now().isoformat(timespec="seconds"),
-            "standard": "1.pdf：分区框 / 电源地符号 / 网名短桩 / 菱形端口 / NC X",
+            "standard": "1.pdf：分区框 / 电源地符号 / 网名短桩 / 对端文字 / NC X / 功能闭环硬闸门",
             "steps": {},
         }
 
@@ -131,7 +134,11 @@ class SchematicEngineer:
             self.log["netlist_audit"] = audit
             self.log["steps"]["fallback"] = {"drc": drc}
 
-        # 5. 同会话导出图片
+        # 5. 功能闭环硬闸门：不信 DRC，逐条校验网表端点
+        closure = self._closure_audit(audit, CASE_USB_AMMETER["closure"])
+        self.log["closure_audit"] = closure
+
+        # 6. 同会话导出图片
         files = self._export_images(project_name)
         self.log["steps"]["images"] = files
 
@@ -139,7 +146,10 @@ class SchematicEngineer:
                 if str(e.get("type")) in ("error", "fatal")]
         fatal = drc.get("fatal") or 0
         verdict = {
-            "ok": True,
+            "ok": bool(closure["ok"] and fatal == 0 and not hard),
+            "closure_ok": closure["ok"],
+            "closure_violations": closure["violations"],
+            "net_endpoints": closure["net_endpoints"],
             "project": project_name,
             "projectUuid": self.s.project_uuid,
             "session": sid,
@@ -152,12 +162,13 @@ class SchematicEngineer:
             "nc_confirmed": audit.get("nc_confirmed", []),
             "power_flags": stats["power"],
             "ground_flags": stats["ground"],
-            "diamond_ports": stats["ports"],
+            "interface_nets": stats["ports"],
             "unresolved_pins": stats["unresolved"],
             "region": verify.get("region"),
             "sch_drc": {"passed": drc.get("passed"), "total": drc.get("total"),
                         "fatal": fatal, "errors": len(hard),
-                        "warnings": (drc.get("total") or 0)},
+                        "warnings": sum(1 for e in (drc.get("errors") or [])
+                                        if str(e.get("type")) == "warn")},
             "net_names": audit["net_names"],
             "pins_without_net": audit["pins_without_net"],
             "total_pins": audit["total_pins"],
@@ -170,14 +181,14 @@ class SchematicEngineer:
     # ---------------- 布局 / 放置 ----------------
     def _layout(self, modules, overrides) -> list[dict[str, Any]]:
         plan: list[dict[str, Any]] = []
-        for i, m in enumerate(modules[:4]):
-            row, col = divmod(i, 2)
+        for i, m in enumerate(modules[:6]):
+            row, col = divmod(i, 3)
             x0, y0 = BOX_X0[col], BOX_Y0[row]
             for j, b in enumerate(m["bom"]):
-                # 框内 2 列 × 3 行：列距 240mil 给网名文字留空间，
-                # 行距 60mil；左列起点 110mil 保证向左引出的菱形端口仍在框内。
-                x = x0 + 110 + (j % 2) * 240
-                y = y0 + 170 - (j // 2) * 60
+                # 框内 3 列 × 5 行（最多 15 颗）：列距 95mil、行距 36mil，
+                # 器件从 y0+41 起，给框底的两行说明文字留出空间。
+                x = x0 + 50 + (j % 3) * 95
+                y = y0 + 185 - (j // 3) * 36
                 plan.append({
                     "module_index": i, "ref": b["ref"], "lcsc": b["lcsc"],
                     "role": b.get("role", ""), "x": x, "y": y,
@@ -259,16 +270,16 @@ class SchematicEngineer:
         return _g(px + length), py
 
     def _draw_stubs(self, plan, placed, tables, w, modules):
-        port_nets: list[str] = []
-        for m in modules:
-            port_nets.extend(m.get("ports") or [])
+        # 对外网名只用于统计与「对端文字说明」，不再画菱形装饰多边形。
+        # 菱形是 sch_SourcePrimitivePolygon，纯图形、不进网表、不承载电气，
+        # 用户 2026-12-09 指出「好像没什么用」——确实没有，已移除。
+        port_nets = sorted({n for m in modules for n in (m.get("ports") or [])})
         stubs: list[dict] = []
         ops: list[dict] = []
         used: set[tuple[str, str]] = set()
         unresolved: list[str] = []
         side_seq: dict[str, int] = {}
-        port_done: set[str] = set()
-        stat = {"power": 0, "ground": 0, "ports": 0, "nc_x": 0,
+        stat = {"power": 0, "ground": 0, "ports": len(port_nets), "nc_x": 0,
                 "unresolved": unresolved, "nc_pins": []}
 
         for item in plan:
@@ -283,12 +294,17 @@ class SchematicEngineer:
                 # 同一器件同侧多个引脚（如 U2 的 REF/GND/V+ 都在 left）：
                 # 短桩按 30mil 梯度外推，自动网名标签才不会叠成一团。
                 sd = str(p.get("side") or "right").lower()
+                # MCU 同侧 20 脚若无限外推，短桩会被拉到 600mil+，
+                # 网名/电源符号甩出图框（OBJECTOUTSIDESHEET）。4 档循环 +
+                # 25mil 档距，让相邻引脚网名错开 x，最大外推仅 115mil。
                 key = f"{ref}/{sd}"
-                k = side_seq.get(key, 0)
+                k = side_seq.get(key, 0) % 4
                 side_seq[key] = k + 1
                 ex, ey = self._stub_end(px, py, str(p.get("side")),
-                                        length=STUB_LEN + 30 * k)
-                use_net = None if net in POWER_NETS | GROUND_NETS else net
+                                        length=STUB_LEN + 25 * k)
+                # 电源/地脚也带显式网名：只放 NetFlag 时偶发不并网，
+                # 会生成 $1Nxx 匿名网名（闭环标准下属于真实电气缺陷）。
+                use_net = net
                 w.add_wire(self.s.project_uuid, self.s.schematic_name, self.s.page_name,
                            [[px, py], [ex, ey]], net=use_net)
                 stubs.append({"ref": ref, "pin": str(p.get("pinNumber")), "net": net,
@@ -303,17 +319,6 @@ class SchematicEngineer:
                                 "flagType": "Ground", "net": "GND", "x": ex, "y": ey,
                                 "rotation": 0})
                     stat["ground"] += 1
-                elif net in port_nets and net not in port_done:
-                    # 菱形外移 60mil，避免压住自动网名文字
-                    dxv, dyv = ex - px, ey - py
-                    sx = 1 if dxv > 0 else (-1 if dxv < 0 else 0)
-                    sy = 1 if dyv > 0 else (-1 if dyv < 0 else 0)
-                    cx, cy = ex + 60 * sx, ey + 60 * sy
-                    ops.append({"kind": "poly", "tag": f"port/{net}",
-                                "points": [[cx, cy + 12], [cx + 12, cy],
-                                           [cx, cy - 12], [cx - 12, cy]]})
-                    port_done.add(net)
-                    stat["ports"] += 1
 
         # 未使用引脚一律打 X（用户标准：不用的脚要 X 覆盖）
         for ref, ps in tables.items():
@@ -329,17 +334,21 @@ class SchematicEngineer:
 
     def _decorate_ops(self, modules, plan) -> list[dict]:
         ops: list[dict] = []
-        for i, m in enumerate(modules[:4]):
-            row, col = divmod(i, 2)
+        for i, m in enumerate(modules[:6]):
+            row, col = divmod(i, 3)
             x0, y0 = BOX_X0[col], BOX_Y0[row]
             ops.append({"kind": "rect", "tag": f"分区框/{m['id']}",
                         "x": x0, "y": y0, "width": BOX_W, "height": BOX_H})
             ops.append({"kind": "text", "tag": f"标题/{m['id']}",
-                        "x": x0 + 20, "y": y0 + 195, "text": m["title"]})
+                        "x": x0 + 16, "y": y0 + 195, "text": m["title"]})
             ops.append({"kind": "text", "tag": f"说明/{m['id']}",
-                        "x": x0 + 20, "y": y0 + 22, "text": m.get("note", "")[:90]})
+                        "x": x0 + 16, "y": y0 + 24, "text": m.get("note", "")[:78]})
+            # 真实图 `PA1 ◇ ADC_CURRENT` 的「对端 / 本端」语义，用文字如实表达，
+            # 不画假菱形（菱形不进 Source 网表，纯装饰）。
+            ops.append({"kind": "text", "tag": f"接口/{m['id']}",
+                        "x": x0 + 16, "y": y0 + 10, "text": m.get("interface", "")[:78]})
         ops.append({"kind": "text", "tag": "图纸标题",
-                    "x": 90, "y": 795, "text": self.log.get("title", "USB 简易电流表")})
+                    "x": 70, "y": 795, "text": self.log.get("title", "USB 简易电流表")})
         return ops
 
     # ---------------- 执行 / 自验 / 导出 ----------------
@@ -378,6 +387,67 @@ class SchematicEngineer:
         return {"components": len(pin_nets), "total_pins": sum(len(m) for m in pin_nets.values()),
                 "pins_without_net": empty, "nc_confirmed": nc_confirmed,
                 "net_names": names, "by_component": pin_nets}
+
+    @staticmethod
+    def _closure_audit(audit: dict, rules: dict) -> dict:
+        """功能闭环硬闸门：从最终网表反推每个网名的真实端点，逐条校验。
+
+        DRC 只检查电气规则（短路/悬空/属性），一张没有 MCU、没有电源芯片、
+        只有网名标签的图照样能「致命 0」。这里校验的是**功能是否成立**：
+          1. 每个网名至少 N 个端点（默认 2），杜绝「单点网名」凑图
+          2. 电源网必须由指定源脚产生（如 3V3 ← LDO U1.5）
+          3. ADC 网名必须落到 MCU 的接收脚（如 ADC_CURRENT → U4.11）
+          4. USB D+/D-/IN- 必须同时出现在输入连接器与输出连接器上
+        """
+        by_ref: dict[str, dict[str, str]] = audit.get("by_component") or {}
+        net_eps: dict[str, list[str]] = {}
+        for ref, pins in by_ref.items():
+            for pin_no, net in pins.items():
+                name = str(net).strip()
+                if name:
+                    net_eps.setdefault(name, []).append(f"{ref}.{pin_no}")
+
+        min_ep = int(rules.get("min_endpoints", 2))
+        checks: list[dict] = []
+        violations: list[str] = []
+        for net, eps in sorted(net_eps.items()):
+            ok = len(eps) >= min_ep
+            checks.append({"kind": "endpoints", "net": net,
+                           "endpoints": len(eps), "ok": ok, "pins": eps[:8]})
+            if not ok:
+                violations.append(
+                    f"网名 {net} 只有 {len(eps)} 个端点（需 ≥{min_ep}）：{eps}")
+
+        for net, pin in (rules.get("power_sources") or {}).items():
+            eps = net_eps.get(net, [])
+            ok = pin in eps
+            checks.append({"kind": "power_source", "net": net,
+                           "source_pin": pin, "ok": ok})
+            if not ok:
+                violations.append(f"电源网 {net} 缺少有源源脚 {pin}（实际端点 {eps[:8]}）")
+
+        for net, pin in (rules.get("adc_sinks") or {}).items():
+            eps = net_eps.get(net, [])
+            ok = pin in eps
+            checks.append({"kind": "adc_sink", "net": net,
+                           "sink_pin": pin, "ok": ok})
+            if not ok:
+                violations.append(f"ADC 网 {net} 没有 MCU 接收脚 {pin}（实际端点 {eps[:8]}）")
+
+        for net, refs in (rules.get("usb_through") or {}).items():
+            eps = net_eps.get(net, [])
+            hit = [r for r in refs if any(e.startswith(r + ".") for e in eps)]
+            ok = len(hit) == len(refs)
+            checks.append({"kind": "usb_through", "net": net,
+                           "required_refs": refs, "connected_refs": hit, "ok": ok})
+            if not ok:
+                violations.append(
+                    f"USB 直通网 {net} 未同时连接 {refs}（实际 {hit}，端点 {eps[:8]}）")
+
+        return {"ok": not violations, "min_endpoints": min_ep,
+                "net_count": len(net_eps), "checks": checks,
+                "violations": violations,
+                "net_endpoints": {n: len(e) for n, e in sorted(net_eps.items())}}
 
     def _fallback(self, empty, plan, placed, tables, w) -> None:
         by_ref = {it["ref"]: it for it in plan}

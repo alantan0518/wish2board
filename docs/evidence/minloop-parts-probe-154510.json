@@ -1,0 +1,874 @@
+{
+  "project": "W2B-MinLoopProbe-154510",
+  "search": {
+    "TLV75733PDBVR": [
+      {
+        "lcsc": "C485517",
+        "name": "TLV75733PDBVR",
+        "package": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL"
+      },
+      {
+        "lcsc": "C54539933",
+        "name": "TLV75733PDBVR-MS",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR"
+      },
+      {
+        "lcsc": "C189779",
+        "name": "PTLV75733PDBVR",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL"
+      },
+      {
+        "lcsc": "C55114420",
+        "name": "TPTLV75733PDBVR",
+        "package": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR"
+      }
+    ],
+    "STM32F103C8T6": [
+      {
+        "lcsc": "C8734",
+        "name": "STM32F103C8T6",
+        "package": "LQFP-48_L7.0-W7.0-P0.50-LS9.0-BL"
+      },
+      {
+        "lcsc": "C2911485",
+        "name": "STM32F103C8T6-YJLTY",
+        "package": "QFP-48_L7.0-W7.0-P0.50-LS9.0-BL"
+      }
+    ],
+    "TYPE-C 16PIN 2MD": [],
+    "Type-C 16P 母座": [],
+    "USB-C 16P": [],
+    "TYPE-C-31-M-12": [
+      {
+        "lcsc": "C165948",
+        "name": "TYPE-C-31-M-12",
+        "package": "USB-C_SMD-TYPE-C-31-M-12_1"
+      },
+      {
+        "lcsc": "C5337088",
+        "name": "TYPE-C-31-M-12A",
+        "package": "USB-C-SMD_TYPE-C-31-M-12A"
+      },
+      {
+        "lcsc": "C2927038",
+        "name": "USB-TYPE-C-018",
+        "package": "USB-C_SMD-TYPE-C-31-M-12"
+      },
+      {
+        "lcsc": "C2909607",
+        "name": "TYPEC-304A-ACP16W",
+        "package": "USB-C_SMD-TYPE-C-31-M-12"
+      }
+    ],
+    "AF 90 WJDG": [
+      {
+        "lcsc": "C456018",
+        "name": "AF 90 WJDG",
+        "package": "USB-A-TH_AF-WJDG"
+      },
+      {
+        "lcsc": "C5160317",
+        "name": "HX AF 90D WJDG",
+        "package": "USB-A-TH_HANXIA_HXAF90DWJDG"
+      },
+      {
+        "lcsc": "C53133490",
+        "name": "XY-AF90-WJDG",
+        "package": "USB-A-TH_XY-AF90-WJDG"
+      },
+      {
+        "lcsc": "C53207795",
+        "name": "USB-WJDG-AF90",
+        "package": "USB-A-TH_XY-AF90-WJDG"
+      },
+      {
+        "lcsc": "C6389922",
+        "name": "AF 90 WJDG ZB",
+        "package": "USB-A-TH_HX-AF-90-WJDG-ZB"
+      }
+    ],
+    "8MHz 晶振 3225": [],
+    "8MHz 无源晶振": [
+      {
+        "lcsc": "C42448903",
+        "name": "X22EL89COI-111YLC-8M",
+        "package": "CRYSTAL-SMD_L3.2-W2.5_3225-8MHZ"
+      },
+      {
+        "lcsc": "C367183",
+        "name": "XXDCELNANF-8MHZ",
+        "package": "CRYSTAL-SMD_4P-L3.2-W2.5-BL"
+      },
+      {
+        "lcsc": "C2762190",
+        "name": "NX5032GA-8MHZ-EXS00A-CG03974",
+        "package": "CRYSTAL-SMD_L5.0-W3.2-1"
+      }
+    ],
+    "12pF 0603": [
+      {
+        "lcsc": "C20358710",
+        "name": "FTM-106-03-H-DV",
+        "package": "HDR-SMD_12P-FTM-106-XX-X-DV"
+      },
+      {
+        "lcsc": "C1853149",
+        "name": "CC0603FRNPO8BN120",
+        "package": "C0603"
+      }
+    ],
+    "1uF 0603": [
+      {
+        "lcsc": "C49304893",
+        "name": "1uF50V5x11GF",
+        "package": "CAP-TH_BD5.0-P2.00-D0.5-FD_1UF50V5X11GF"
+      }
+    ],
+    "100nF 0603": [
+      {
+        "lcsc": "C56174830",
+        "name": "2F01MC104X3M0D0",
+        "package": "C0603"
+      },
+      {
+        "lcsc": "C23481007",
+        "name": "C0603X104M5RACTU",
+        "package": "C0603"
+      }
+    ],
+    "5.1k 0603": [
+      {
+        "lcsc": "C5123587",
+        "name": "HoAR0603-1/10W-5.1KR-0.1%-TCR25",
+        "package": "R0603"
+      },
+      {
+        "lcsc": "C5123614",
+        "name": "HoARG0603-1/10W-5.1KR-0.1%-TCR25",
+        "package": "R0603"
+      },
+      {
+        "lcsc": "C269696",
+        "name": "RMC06035.1K5%N",
+        "package": "R0603"
+      },
+      {
+        "lcsc": "C269716",
+        "name": "RMC06035.1K1%N",
+        "package": "R0603"
+      },
+      {
+        "lcsc": "C269748",
+        "name": "RMC08055.1K1%N",
+        "package": "R0805"
+      }
+    ],
+    "100k 0603 1%": [
+      {
+        "lcsc": "C2912579",
+        "name": "HoAR0603-1/10W-100KR-1%-TCR25",
+        "package": "R0603"
+      },
+      {
+        "lcsc": "C2904532",
+        "name": "HoLTT0603-1/10W-100K-1%",
+        "package": "R0603"
+      },
+      {
+        "lcsc": "C2912578",
+        "name": "HoAR0603-1/10W-100KR-0.1%-TCR25",
+        "package": "R0603"
+      }
+    ],
+    "4.7k 0603": [
+      {
+        "lcsc": "C2904521",
+        "name": "HoLTT0603-1/10W-4.7K-1%",
+        "package": "R0603"
+      },
+      {
+        "lcsc": "C385631",
+        "name": "RN1/2W4.7KΩFT/BA1",
+        "package": "RES-TH_BD3.3-L9.0-P13.00-D0.6"
+      },
+      {
+        "lcsc": "C385387",
+        "name": "RN1WS4.7KΩFT/BA1",
+        "package": "RES-TH_BD3.3-L9.0-P13.00-D0.6"
+      },
+      {
+        "lcsc": "C269760",
+        "name": "RMC12064.7K5%N",
+        "package": "R1206"
+      }
+    ],
+    "10k 0603 1%": [
+      {
+        "lcsc": "C5123581",
+        "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+        "package": "R0603"
+      }
+    ],
+    "TS24CA": [
+      {
+        "lcsc": "C393942",
+        "name": "TS24CA",
+        "package": "SW-SMD_2P-TS24CA"
+      },
+      {
+        "lcsc": "C52190664",
+        "name": "TS-24CA-F",
+        "package": "SW-SMD_TS-24CA-E"
+      },
+      {
+        "lcsc": "C52190657",
+        "name": "TS-24CA-E",
+        "package": "SW-SMD_TS-24CA-E"
+      },
+      {
+        "lcsc": "C5143620",
+        "name": "HX TS24CA 160gf",
+        "package": "SW-SMD_TS24CA"
+      },
+      {
+        "lcsc": "C42420265",
+        "name": "TS-24CA-S26",
+        "package": "SW-SMD_L4.7-W3.5-P3.35-EH"
+      },
+      {
+        "lcsc": "C25168829",
+        "name": "HX TS24CA-H3.2 160gf",
+        "package": "SW-SMD_HX-TS24CA-H3.2-160GF"
+      }
+    ],
+    "HDR-M-2.54_1x4": [
+      {
+        "lcsc": "C492403",
+        "name": "HDR-M_2.54_1x4P",
+        "package": "HDR-TH_4P-P2.54-V-M"
+      }
+    ],
+    "BSMD1206-200-6V": [
+      {
+        "lcsc": "C883134",
+        "name": "BSMD1206-200-6V",
+        "package": "F1206"
+      }
+    ],
+    "1206 自恢复保险丝": [
+      {
+        "lcsc": "C2680516",
+        "name": "JK-SMD1210-110-12",
+        "package": "F1210"
+      },
+      {
+        "lcsc": "C3762534",
+        "name": "MF-LSMF600/12X-2",
+        "package": "FUSE-SMD_L7.4-W5.1"
+      },
+      {
+        "lcsc": "C5707770",
+        "name": "FSMD400-16-2920R",
+        "package": "F2920"
+      },
+      {
+        "lcsc": "C775553",
+        "name": "BK250-400-SZ-D",
+        "package": "FUSE-TH_L11.2-W4.6-P5.10-D0.8-S3.00"
+      },
+      {
+        "lcsc": "C2960594",
+        "name": "K250R060",
+        "package": "FUSE-TH_L7.0-W4.5-P5.10-D0.6"
+      },
+      {
+        "lcsc": "C2153912",
+        "name": "MINIASMDC010F-2",
+        "package": "F1812"
+      }
+    ],
+    "SMF5.0CA": [
+      {
+        "lcsc": "C2985633",
+        "name": "SMF5.0CA",
+        "package": "SOD-123FL_L2.8-W1.8-LS3.7-BI"
+      },
+      {
+        "lcsc": "C2905636",
+        "name": "SMF5.0CA_C2905636",
+        "package": "SOD-123FL_L2.8-W1.8-LS3.7-BI"
+      },
+      {
+        "lcsc": "C2980402",
+        "name": "SMF5.0CA_C2980402",
+        "package": "SOD-123FL_L2.8-W1.8-LS3.7-BI"
+      },
+      {
+        "lcsc": "C2683628",
+        "name": "SMF5.0CA_C2683628",
+        "package": "SOD-123FL_L2.8-W1.8-LS3.7-BI"
+      },
+      {
+        "lcsc": "C726939",
+        "name": "SMF5.0CA_C726939",
+        "package": "SOD-123FL_L2.8-W1.8-LS3.7-BI"
+      },
+      {
+        "lcsc": "C283867",
+        "name": "SMF5.0CA_C283867",
+        "package": "SOD-123_L2.8-W1.8-LS3.7-BI"
+      }
+    ],
+    "LMV321": [
+      {
+        "lcsc": "C2904381",
+        "name": "LMV321",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR"
+      },
+      {
+        "lcsc": "C97671",
+        "name": "LMV321A-TR_C97671",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR"
+      },
+      {
+        "lcsc": "C52941513",
+        "name": "LMV321LILT-TUDI",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR"
+      },
+      {
+        "lcsc": "C52941511",
+        "name": "LMV321M7X/NOPB-TUDI",
+        "package": "SC-70-5_L2.1-W1.3-P0.65-LS2.2-BR"
+      },
+      {
+        "lcsc": "C55586813",
+        "name": "LMV321IDBVR_C55586813",
+        "package": "SOT-23-5_L3.0-W1.5-P0.95-LS2.8-BL"
+      },
+      {
+        "lcsc": "C52941525",
+        "name": "LMV321AIDCKR-TUDI",
+        "package": "SC-70-5_L2.1-W1.3-P0.65-LS2.1-BR"
+      }
+    ]
+  },
+  "placements": [
+    {
+      "kw": "TLV75733PDBVR",
+      "lcsc": "C485517",
+      "ref": "U1",
+      "ok": true,
+      "pin_count": 5,
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "IN",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "GND",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "EN",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "NC",
+          "side": "right"
+        },
+        {
+          "pinNumber": "5",
+          "pinName": "OUT",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "kw": "STM32F103C8T6",
+      "lcsc": "C8734",
+      "ref": "U2",
+      "ok": true,
+      "pin_count": 48,
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "VBAT",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "PC13-TAMPER-RTC",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "PC14-OSC32_IN",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "PC15-OSC32_OUT",
+          "side": "left"
+        },
+        {
+          "pinNumber": "5",
+          "pinName": "PD0-OSC_IN",
+          "side": "left"
+        },
+        {
+          "pinNumber": "6",
+          "pinName": "PD1-OSC_OUT",
+          "side": "left"
+        },
+        {
+          "pinNumber": "7",
+          "pinName": "NRST",
+          "side": "left"
+        },
+        {
+          "pinNumber": "8",
+          "pinName": "VSSA",
+          "side": "left"
+        },
+        {
+          "pinNumber": "9",
+          "pinName": "VDDA",
+          "side": "left"
+        },
+        {
+          "pinNumber": "10",
+          "pinName": "PA0-WKUP",
+          "side": "left"
+        },
+        {
+          "pinNumber": "11",
+          "pinName": "PA1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "12",
+          "pinName": "PA2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "13",
+          "pinName": "PA3",
+          "side": "left"
+        },
+        {
+          "pinNumber": "14",
+          "pinName": "PA4",
+          "side": "left"
+        },
+        {
+          "pinNumber": "15",
+          "pinName": "PA5",
+          "side": "left"
+        },
+        {
+          "pinNumber": "16",
+          "pinName": "PA6",
+          "side": "left"
+        },
+        {
+          "pinNumber": "17",
+          "pinName": "PA7",
+          "side": "left"
+        },
+        {
+          "pinNumber": "18",
+          "pinName": "PB0",
+          "side": "left"
+        },
+        {
+          "pinNumber": "19",
+          "pinName": "PB1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "20",
+          "pinName": "PB2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "21",
+          "pinName": "PB10",
+          "side": "left"
+        },
+        {
+          "pinNumber": "22",
+          "pinName": "PB11",
+          "side": "left"
+        },
+        {
+          "pinNumber": "23",
+          "pinName": "VSS_1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "24",
+          "pinName": "VDD_1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "25",
+          "pinName": "PB12",
+          "side": "right"
+        },
+        {
+          "pinNumber": "26",
+          "pinName": "PB13",
+          "side": "right"
+        },
+        {
+          "pinNumber": "27",
+          "pinName": "PB14",
+          "side": "right"
+        },
+        {
+          "pinNumber": "28",
+          "pinName": "PB15",
+          "side": "right"
+        },
+        {
+          "pinNumber": "29",
+          "pinName": "PA8",
+          "side": "right"
+        },
+        {
+          "pinNumber": "30",
+          "pinName": "PA9",
+          "side": "right"
+        },
+        {
+          "pinNumber": "31",
+          "pinName": "PA10",
+          "side": "right"
+        },
+        {
+          "pinNumber": "32",
+          "pinName": "PA11",
+          "side": "right"
+        },
+        {
+          "pinNumber": "33",
+          "pinName": "PA12",
+          "side": "right"
+        },
+        {
+          "pinNumber": "34",
+          "pinName": "PA13",
+          "side": "right"
+        },
+        {
+          "pinNumber": "35",
+          "pinName": "VSS_2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "36",
+          "pinName": "VDD_2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "37",
+          "pinName": "PA14",
+          "side": "right"
+        },
+        {
+          "pinNumber": "38",
+          "pinName": "PA15",
+          "side": "right"
+        },
+        {
+          "pinNumber": "39",
+          "pinName": "PB3",
+          "side": "right"
+        },
+        {
+          "pinNumber": "40",
+          "pinName": "PB4",
+          "side": "right"
+        },
+        {
+          "pinNumber": "41",
+          "pinName": "PB5",
+          "side": "right"
+        },
+        {
+          "pinNumber": "42",
+          "pinName": "PB6",
+          "side": "right"
+        },
+        {
+          "pinNumber": "43",
+          "pinName": "PB7",
+          "side": "right"
+        },
+        {
+          "pinNumber": "44",
+          "pinName": "BOOT0",
+          "side": "right"
+        },
+        {
+          "pinNumber": "45",
+          "pinName": "PB8",
+          "side": "right"
+        },
+        {
+          "pinNumber": "46",
+          "pinName": "PB9",
+          "side": "right"
+        },
+        {
+          "pinNumber": "47",
+          "pinName": "VSS_3",
+          "side": "right"
+        },
+        {
+          "pinNumber": "48",
+          "pinName": "VDD_3",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "kw": "TYPE-C-31-M-12",
+      "lcsc": "C165948",
+      "ref": "USBC1",
+      "ok": true,
+      "pin_count": 16,
+      "pins": [
+        {
+          "pinNumber": "A1B12",
+          "pinName": "GND",
+          "side": "left"
+        },
+        {
+          "pinNumber": "A4B9",
+          "pinName": "VBUS",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B8",
+          "pinName": "SBU2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "A5",
+          "pinName": "CC1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B7",
+          "pinName": "DN2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "A6",
+          "pinName": "DP1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "A7",
+          "pinName": "DN1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B6",
+          "pinName": "DP2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "A8",
+          "pinName": "SBU1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B5",
+          "pinName": "CC2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B4A9",
+          "pinName": "VBUS",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B1A12",
+          "pinName": "GND",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "EH",
+          "side": "right"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "EH",
+          "side": "right"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "EH",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "EH",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "kw": "AF 90 WJDG",
+      "lcsc": "C456018",
+      "ref": "USB1",
+      "ok": true,
+      "pin_count": 5,
+      "pins": [
+        {
+          "pinNumber": "5",
+          "pinName": "SHLD",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "GND",
+          "side": "right"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "D+",
+          "side": "right"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "D-",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "VCC",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "kw": "8MHz 无源晶振",
+      "lcsc": "C42448903",
+      "ref": "X1",
+      "ok": true,
+      "pin_count": 2,
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "kw": "TS24CA",
+      "lcsc": "C393942",
+      "ref": "SW1",
+      "ok": true,
+      "pin_count": 4,
+      "pins": [
+        {
+          "pinNumber": "4",
+          "pinName": "4",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "3",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "kw": "HDR-M-2.54_1x4",
+      "lcsc": "C492403",
+      "ref": "H1",
+      "ok": true,
+      "pin_count": 4,
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "3",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "4",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "kw": "LMV321",
+      "lcsc": "C2904381",
+      "ref": "U3",
+      "ok": true,
+      "pin_count": 5,
+      "pins": [
+        {
+          "pinNumber": "2",
+          "pinName": "GND",
+          "side": "bottom"
+        },
+        {
+          "pinNumber": "5",
+          "pinName": "VCC+",
+          "side": "top"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "OUT",
+          "side": "right"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "IN-",
+          "side": "left"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "IN+",
+          "side": "left"
+        }
+      ]
+    }
+  ]
+}

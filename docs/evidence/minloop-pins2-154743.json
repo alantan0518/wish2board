@@ -1,0 +1,697 @@
+{
+  "parts": {
+    "C485517": {
+      "ref": "U1",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "IN",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "GND",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "EN",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "NC",
+          "side": "right"
+        },
+        {
+          "pinNumber": "5",
+          "pinName": "OUT",
+          "side": "right"
+        }
+      ]
+    },
+    "C131913": {
+      "ref": "U2",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "REF",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "GND",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "V+",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "IN+",
+          "side": "right"
+        },
+        {
+          "pinNumber": "5",
+          "pinName": "IN-",
+          "side": "right"
+        },
+        {
+          "pinNumber": "6",
+          "pinName": "OUT",
+          "side": "right"
+        }
+      ]
+    },
+    "C7436384": {
+      "error": "拒绝放置未实查的器件 'C7436384'。器件编号可能为 AI 编造。请先调用 search() 获取真实候选，再从 candidates 中选择。当前白名单共 27 颗。"
+    },
+    "C883134": {
+      "ref": "F1",
+      "pins": [
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        }
+      ]
+    },
+    "C2985633": {
+      "ref": "U3",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        }
+      ]
+    },
+    "C466771": {
+      "ref": "C1",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        }
+      ]
+    },
+    "C5123587": {
+      "ref": "R1",
+      "pins": [
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        }
+      ]
+    },
+    "C2912579": {
+      "ref": "R2",
+      "pins": [
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        }
+      ]
+    },
+    "C2904521": {
+      "ref": "R3",
+      "pins": [
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        }
+      ]
+    },
+    "C1853149": {
+      "error": "拒绝放置未实查的器件 'C1853149'。器件编号可能为 AI 编造。请先调用 search() 获取真实候选，再从 candidates 中选择。当前白名单共 60 颗。"
+    },
+    "C56174830": {
+      "ref": "C2",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        }
+      ]
+    },
+    "C5123581": {
+      "ref": "R4",
+      "pins": [
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        }
+      ]
+    },
+    "C165948": {
+      "ref": "USBC1",
+      "pins": [
+        {
+          "pinNumber": "A1B12",
+          "pinName": "GND",
+          "side": "left"
+        },
+        {
+          "pinNumber": "A4B9",
+          "pinName": "VBUS",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B8",
+          "pinName": "SBU2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "A5",
+          "pinName": "CC1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B7",
+          "pinName": "DN2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "A6",
+          "pinName": "DP1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "A7",
+          "pinName": "DN1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B6",
+          "pinName": "DP2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "A8",
+          "pinName": "SBU1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B5",
+          "pinName": "CC2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B4A9",
+          "pinName": "VBUS",
+          "side": "left"
+        },
+        {
+          "pinNumber": "B1A12",
+          "pinName": "GND",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "EH",
+          "side": "right"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "EH",
+          "side": "right"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "EH",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "EH",
+          "side": "right"
+        }
+      ]
+    },
+    "C456018": {
+      "ref": "USB1",
+      "pins": [
+        {
+          "pinNumber": "5",
+          "pinName": "SHLD",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "GND",
+          "side": "right"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "D+",
+          "side": "right"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "D-",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "VCC",
+          "side": "right"
+        }
+      ]
+    },
+    "C8734": {
+      "ref": "U4",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "VBAT",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "PC13-TAMPER-RTC",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "PC14-OSC32_IN",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "PC15-OSC32_OUT",
+          "side": "left"
+        },
+        {
+          "pinNumber": "5",
+          "pinName": "PD0-OSC_IN",
+          "side": "left"
+        },
+        {
+          "pinNumber": "6",
+          "pinName": "PD1-OSC_OUT",
+          "side": "left"
+        },
+        {
+          "pinNumber": "7",
+          "pinName": "NRST",
+          "side": "left"
+        },
+        {
+          "pinNumber": "8",
+          "pinName": "VSSA",
+          "side": "left"
+        },
+        {
+          "pinNumber": "9",
+          "pinName": "VDDA",
+          "side": "left"
+        },
+        {
+          "pinNumber": "10",
+          "pinName": "PA0-WKUP",
+          "side": "left"
+        },
+        {
+          "pinNumber": "11",
+          "pinName": "PA1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "12",
+          "pinName": "PA2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "13",
+          "pinName": "PA3",
+          "side": "left"
+        },
+        {
+          "pinNumber": "14",
+          "pinName": "PA4",
+          "side": "left"
+        },
+        {
+          "pinNumber": "15",
+          "pinName": "PA5",
+          "side": "left"
+        },
+        {
+          "pinNumber": "16",
+          "pinName": "PA6",
+          "side": "left"
+        },
+        {
+          "pinNumber": "17",
+          "pinName": "PA7",
+          "side": "left"
+        },
+        {
+          "pinNumber": "18",
+          "pinName": "PB0",
+          "side": "left"
+        },
+        {
+          "pinNumber": "19",
+          "pinName": "PB1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "20",
+          "pinName": "PB2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "21",
+          "pinName": "PB10",
+          "side": "left"
+        },
+        {
+          "pinNumber": "22",
+          "pinName": "PB11",
+          "side": "left"
+        },
+        {
+          "pinNumber": "23",
+          "pinName": "VSS_1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "24",
+          "pinName": "VDD_1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "25",
+          "pinName": "PB12",
+          "side": "right"
+        },
+        {
+          "pinNumber": "26",
+          "pinName": "PB13",
+          "side": "right"
+        },
+        {
+          "pinNumber": "27",
+          "pinName": "PB14",
+          "side": "right"
+        },
+        {
+          "pinNumber": "28",
+          "pinName": "PB15",
+          "side": "right"
+        },
+        {
+          "pinNumber": "29",
+          "pinName": "PA8",
+          "side": "right"
+        },
+        {
+          "pinNumber": "30",
+          "pinName": "PA9",
+          "side": "right"
+        },
+        {
+          "pinNumber": "31",
+          "pinName": "PA10",
+          "side": "right"
+        },
+        {
+          "pinNumber": "32",
+          "pinName": "PA11",
+          "side": "right"
+        },
+        {
+          "pinNumber": "33",
+          "pinName": "PA12",
+          "side": "right"
+        },
+        {
+          "pinNumber": "34",
+          "pinName": "PA13",
+          "side": "right"
+        },
+        {
+          "pinNumber": "35",
+          "pinName": "VSS_2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "36",
+          "pinName": "VDD_2",
+          "side": "right"
+        },
+        {
+          "pinNumber": "37",
+          "pinName": "PA14",
+          "side": "right"
+        },
+        {
+          "pinNumber": "38",
+          "pinName": "PA15",
+          "side": "right"
+        },
+        {
+          "pinNumber": "39",
+          "pinName": "PB3",
+          "side": "right"
+        },
+        {
+          "pinNumber": "40",
+          "pinName": "PB4",
+          "side": "right"
+        },
+        {
+          "pinNumber": "41",
+          "pinName": "PB5",
+          "side": "right"
+        },
+        {
+          "pinNumber": "42",
+          "pinName": "PB6",
+          "side": "right"
+        },
+        {
+          "pinNumber": "43",
+          "pinName": "PB7",
+          "side": "right"
+        },
+        {
+          "pinNumber": "44",
+          "pinName": "BOOT0",
+          "side": "right"
+        },
+        {
+          "pinNumber": "45",
+          "pinName": "PB8",
+          "side": "right"
+        },
+        {
+          "pinNumber": "46",
+          "pinName": "PB9",
+          "side": "right"
+        },
+        {
+          "pinNumber": "47",
+          "pinName": "VSS_3",
+          "side": "right"
+        },
+        {
+          "pinNumber": "48",
+          "pinName": "VDD_3",
+          "side": "right"
+        }
+      ]
+    },
+    "C42448903": {
+      "ref": "X1",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        }
+      ]
+    },
+    "C393942": {
+      "ref": "SW1",
+      "pins": [
+        {
+          "pinNumber": "4",
+          "pinName": "4",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "3",
+          "side": "right"
+        },
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "right"
+        }
+      ]
+    },
+    "C492403": {
+      "ref": "H1",
+      "pins": [
+        {
+          "pinNumber": "1",
+          "pinName": "1",
+          "side": "left"
+        },
+        {
+          "pinNumber": "2",
+          "pinName": "2",
+          "side": "left"
+        },
+        {
+          "pinNumber": "3",
+          "pinName": "3",
+          "side": "left"
+        },
+        {
+          "pinNumber": "4",
+          "pinName": "4",
+          "side": "left"
+        }
+      ]
+    }
+  },
+  "cap_search": {
+    "1uF 0603 X5R": [
+      {
+        "lcsc": "C466771",
+        "name": "C0603X5R105K250NT",
+        "package": "C0603"
+      },
+      {
+        "lcsc": "C54431681",
+        "name": "TCC0603X5R105J500CT",
+        "package": "C0603"
+      },
+      {
+        "lcsc": "C3015156",
+        "name": "CSA0603X5R105K160JT",
+        "package": "C0603"
+      },
+      {
+        "lcsc": "C49326357",
+        "name": "0603X5R105K160NT",
+        "package": "C0603"
+      },
+      {
+        "lcsc": "C267439",
+        "name": "C0603X5R105MCTS",
+        "package": "C0201"
+      }
+    ],
+    "1uF 0603 陶瓷": [
+      {
+        "lcsc": "C50491",
+        "name": "6x32 30A 250V 陶瓷双直",
+        "package": "FUSE-TH_BD6.4-L31.8-P35.80-D0.8"
+      },
+      {
+        "lcsc": "C59256",
+        "name": "高压陶瓷电容 222/3kv",
+        "package": "CAP-TH_L8.5-W3.0-P7.50-D1.0"
+      }
+    ],
+    "105 0603": [
+      {
+        "lcsc": "C473043",
+        "name": "0105WHF3402TDE_C473043",
+        "package": "R01005"
+      },
+      {
+        "lcsc": "C3283515",
+        "name": "FAR-F6KA-1G7400-D4DE-Z",
+        "package": "FILTER-SMD_5P-L1.4-W1.1_DEA142450BT-3024A1"
+      },
+      {
+        "lcsc": "C4023646",
+        "name": "TLRS105025ER004FTDG",
+        "package": "RES-SMD_L10.5-W5.0-TLRS105025ER004FTDG"
+      },
+      {
+        "lcsc": "C4137870",
+        "name": "FC4L110R030DER",
+        "package": "RES-SMD_4P-L11.0-W5.0_OHMITE_-FC4L110XXX"
+      }
+    ],
+    "1uF 10V 0603": [
+      {
+        "lcsc": "C49190228",
+        "name": "QNR 0.1UF 310V C3 P=10*25MM",
+        "package": "CAP-TH_L13.0-W6.0-P10.00-D0.6"
+      }
+    ],
+    "1uF 0603": [
+      {
+        "lcsc": "C49304893",
+        "name": "1uF50V5x11GF",
+        "package": "CAP-TH_BD5.0-P2.00-D0.5-FD_1UF50V5X11GF"
+      }
+    ]
+  }
+}
