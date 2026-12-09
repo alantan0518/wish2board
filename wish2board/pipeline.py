@@ -27,7 +27,7 @@ from .cases import CASE_USB_AMMETER, expand_modules, get_case
 from .config import Config, rules_search_paths
 from .provider import Provider
 from .rules import RULES, parse_netlist
-from .rules.report import load_catalog, render, write_report
+from .rules.report import design_catalog_total, load_catalog, render, write_report
 from .tools import ComponentLibrary, EDAClient
 from .tools.engineer import SchematicEngineer
 from .tools.session import BoardSession
@@ -578,7 +578,9 @@ def build_tools(
         from .rules import scan
         violations = scan(netlist)
         catalog = load_catalog(rules_search_paths(cfg))
-        content = render(netlist, violations, catalog_total=len(catalog) or len(RULES),
+        content = render(netlist, violations,
+                         catalog_total=design_catalog_total(rules_search_paths(cfg))
+                                       or len(catalog) or len(RULES),
                          project_name=project or session.project_name or "project")
         path = write_report(content, out_dir / "report",
                             stem=f"netlist-review-{project or session.project_name or 'project'}")

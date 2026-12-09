@@ -5,13 +5,14 @@
 还是教学器（正好对应评审维度里的"应用价值"）。
 
 诚实性原则（官方规则："不得虚构功能、使用效果或技术成果"）：
-    报告必须写明【已实现规则数 / 目录规则总数】，不得暗示 60 条全部可执行。
+    报告必须写明【已实现规则数 / 目录规则总数】，不得暗示 62 条全部可执行。
 """
 
 from __future__ import annotations
 
 import datetime as _dt
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,30 @@ from .engine import RULES, Violation, summary
 from .netlist import Netlist
 
 SEVERITY_LABEL = {"E": "⛔ 阻断", "W": "⚠️ 警告", "I": "ℹ️ 提示"}
+
+
+def design_catalog_total(paths: list[Path]) -> int:
+    """从规则库 md 逐行数出设计目录总条数。
+
+    yaml 只是节选（14 条 schema 示例），不能拿 len(catalog) 当"目录共 N 条" ——
+    否则报告会写「规则目录设计共 14 条」，与真实 62 条目录矛盾。
+    这里按 YAML 的同级目录找 `规则库v1.md`，数表格里的规则 ID。
+    """
+    for path in paths:
+        md = Path(path).parent / "规则库v1.md"
+        if not md.is_file():
+            continue
+        try:
+            text = md.read_text(encoding="utf-8")
+        except OSError:
+            continue
+        ids = re.findall(
+            r"^\|\s*((?:PWR|DIG|USB|DFM|TST|GND|SEL|NET|ARC|PCB|ASM)-\d+)\s*\|",
+            text, re.M,
+        )
+        if ids:
+            return len(set(ids))
+    return 0
 
 
 def load_catalog(paths: list[Path]) -> dict[str, dict[str, Any]]:

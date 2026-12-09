@@ -2,7 +2,7 @@
 
 为什么必须是确定性代码而不是让 LLM 检查：
     - 可复现：同样输入必同样输出（对应官方"不得用预设假结果代替实际运行"）
-    - 快：60 条规则毫秒级跑完，不烧 token
+    - 快：设计目录 62 条规则毫秒级跑完，不烧 token
     - 可测试：能写单元测试，评审能验证
     - 可信：用 LLM 检查 LLM 的产出 = 用不可靠验证不可靠
 
@@ -643,3 +643,25 @@ def summary(violations: list[Violation]) -> dict[str, Any]:
         "rule_ids": [v.rule_id for v in violations],
         "registered_rules": len(RULES),
     }
+
+
+# ---------- 网表侧 + PCB 侧汇总（J 类规则数据源不同，见 pcb.py 模块说明）----------
+
+def registered_total() -> int:
+    """已实装的可执行校验器总数：14 条网表侧 @rule + 2 条 PCB 侧 @pcb_rule。"""
+    from . import pcb  # 延迟导入，避免 pcb -> engine 循环
+    return len(RULES) + len(pcb.PCB_RULES)
+
+
+def scan_all(netlist: Netlist, pcb_snapshot=None,
+             only: list[str] | None = None) -> list[Violation]:
+    """一次跑完两侧规则。
+
+    pcb_snapshot=None 时【只跑网表侧 14 条】，PCB 侧规则不执行、也不虚报；
+    只有显式传入 PcbSnapshot 才执行 PCB-001 / ASM-001。
+    """
+    out = scan(netlist, only=only)
+    if pcb_snapshot is not None:
+        from . import pcb
+        out.extend(pcb.scan_pcb(pcb_snapshot, only=only))
+    return sorted(out, key=lambda v: {"E": 0, "W": 1, "I": 2}.get(v.severity, 3))

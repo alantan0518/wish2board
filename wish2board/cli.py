@@ -26,7 +26,7 @@ from .config import Config, rules_search_paths
 from .converge import ConvergenceController, State
 from .provider import LLMError, build_providers, select_provider
 from .rules import RULES, load_netlist, scan, summary
-from .rules.report import dump_json, load_catalog, render, write_report
+from .rules.report import design_catalog_total, dump_json, load_catalog, render, write_report
 from .tools import ComponentLibrary, EDAClient
 
 BANNER = r"""
@@ -226,7 +226,8 @@ def _cmd_check(cfg: Config, args: argparse.Namespace) -> int:
     content = render(
         netlist,
         result.final_violations,
-        catalog_total=len(catalog) or len(RULES),
+        catalog_total=design_catalog_total(rules_search_paths(cfg))
+                       or len(catalog) or len(RULES),
         converge=result.as_dict(),
         project_name=args.project,
     )

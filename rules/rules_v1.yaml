@@ -1,6 +1,6 @@
-# Wish2Board 规则库 v1 - 机器可执行版（节选 8 条 [A] 级规则的 schema 示例）
+# Wish2Board 规则库 v1 - 机器可执行版（节选 14 条 [A] 级规则的 schema 示例）
 #
-# 完整 54 条规则见同目录 规则库v1.md
+# 完整 62 条规则见同目录 规则库v1.md
 # 本文件定义 Agent 校验器实际读取的数据结构。v1 MVP 只需实现 detect=auto 的规则。
 #
 # 字段说明：
@@ -165,3 +165,40 @@ rules:
     params:
       require_user_confirm: true
       stage: "pre_schematic"
+
+  # ---------- J PCB 设计规则与布局红线（2026 初级证书考试 0 分否决项）----------
+  # 与其它类不同，J 类读 PCB 数据快照（设计规则/走线/器件包围盒/板框），
+  # 校验器实现见 wish2board/rules/pcb.py 的 scan_pcb()，不混入网表侧 scan()。
+
+  - id: PCB-001
+    category: pcb_design_rules
+    severity: E
+    detect: auto
+    title: "设计规则与载流线宽合规"
+    message_cn: "这块板子的电源走线太细了：{detail}。1A 电流走 8mil 的线会发热、压降变大，板子能亮但不稳，用久了还可能烧线。考试里这一项不达标直接扣分，DRC 却不会提醒你。"
+    check: "读 PCB 数据快照：clearance>=6mil；min/default_width>=8mil；存在 PWR 规则且默认>=20mil、最小>=8mil；存在 PWR_Class 且包含全部电源网络；via_outer>=24mil、via_inner>=12mil；每条电源网实际走线宽度>=20mil（局部缩颈>=8mil）；走线层仅 1/2"
+    fix: "回写设计规则：新建 PWR 导线规则与 PWR_Class 网络类并加入全部电源网；对细于 20mil 的电源走线加粗；按 1A/25℃/5℃ 温升给出建议值；改完重跑 DRC"
+    params:
+      clearance_min_mil: 6
+      signal_width_min_mil: 8
+      power_width_preferred_mil: 20
+      power_width_neck_min_mil: 8
+      via_outer_min_mil: 24
+      via_inner_min_mil: 12
+      max_layers: 2
+      power_rule_name: "PWR"
+      power_class_name: "PWR_Class"
+
+  - id: ASM-001
+    category: pcb_layout
+    severity: E
+    detect: auto
+    title: "器件布局 0 分红线"
+    message_cn: "有器件放错位置了：{detail}。器件放到底层、互相压在一起或者超出板框，板子回来根本装不上外壳、也焊不到——考试明确规定这种情况整题按 0 分计算。"
+    check: "读 PCB 数据快照：所有器件 layer=='top'；AABB 包围盒两两不相交；包围盒完全包含于板框；required_positions 指定的位号坐标/旋转按容差核对且 locked==true；板框尺寸/圆角/原点与要求一致并锁定"
+    fix: "把器件移回顶层；按包围盒避让重排重叠器件；越出板框的拉回；指定坐标件按考试坐标落位并锁定；改完重建铺铜再重跑 DRC"
+    params:
+      allowed_layer: "top"
+      position_tolerance_mm: 0.1
+      require_locked: true
+      require_outline_locked: true
