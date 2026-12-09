@@ -1,0 +1,463 @@
+{
+  "project": "W2B-CS-Probe-105855",
+  "search": {
+    "LMV321": [
+      {
+        "lcsc": "C2904381",
+        "name": "LMV321",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C7464770",
+        "name": "LMV321IL",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C1879730",
+        "name": "LMV321Q3M5/NOPB",
+        "package": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C4369121",
+        "name": "LMV321M5X/HALF",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C51484087",
+        "name": "LMV321MF/TR",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C2841433",
+        "name": "TPLMV321RILT",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C41376496",
+        "name": "LMV321IDBVR-L",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C56343656",
+        "name": "LMV321S-TD",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      }
+    ],
+    "INA199": [
+      {
+        "lcsc": "C1879909",
+        "name": "INA199C3RSWR",
+        "package": "UQFN-10_L1.8-W1.4-P0.40-TL",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C132098",
+        "name": "INA199A3DCKR",
+        "package": "SOT-363_L2.0-W1.3-P0.65-LS2.1-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C202243",
+        "name": "INA199B1QDCKRQ1",
+        "package": "SOT-363_L2.0-W1.3-P0.65-LS2.1-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C2653846",
+        "name": "INA199A1RSWT",
+        "package": "UQFN-10_L1.8-W1.4-P0.40-TL",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C2155703",
+        "name": "INA199B3RSWR",
+        "package": "UQFN-10_L1.8-W1.4-P0.40-BL",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C1879907",
+        "name": "INA199C2RSWR",
+        "package": "QFN-10_L1.8-W1.4-P0.40-TR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C398920",
+        "name": "INA199B1DCKR",
+        "package": "SC-70-6_L2.0-W1.3-P0.65-LS2.1-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C2155798",
+        "name": "INA199A3DCKT",
+        "package": "SC-70-6_L2.1-W1.3-P0.65-LS2.1-BR",
+        "lib": "0819f05c4eef"
+      }
+    ],
+    "LMV321IDBVR": [
+      {
+        "lcsc": "C3040613",
+        "name": "LMV321IDBVR",
+        "package": "SOT-23-5_L3.0-W1.5-P0.95-LS2.8-BL",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C2977082",
+        "name": "LMV321IDBVRG",
+        "package": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C42459046",
+        "name": "LMV321IDBVR-CN",
+        "package": "TSOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C7434177",
+        "name": "LMV321IDBVR-MS",
+        "package": "SOT-23-5_L3.0-W1.6-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C7972",
+        "name": "LMV321IDBVR_C7972",
+        "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C55586813",
+        "name": "LMV321IDBVR_C55586813",
+        "package": "SOT-23-5_L3.0-W1.5-P0.95-LS2.8-BL",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C2057767",
+        "name": "LMV321IDBVRE4",
+        "package": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C3014306",
+        "name": "LMV321IDBVR_C3014306",
+        "package": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR",
+        "lib": "0819f05c4eef"
+      }
+    ],
+    "INA199A2DCKR": [
+      {
+        "lcsc": "C131913",
+        "name": "INA199A2DCKR",
+        "package": "SOT-363_L2.0-W1.3-P0.65-LS2.1-TL",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C55109578",
+        "name": "INA199A2DCKR(XBLW)",
+        "package": "SC-70-6_L2.2-W1.3-P0.65-LS2.2-BL",
+        "lib": "0819f05c4eef"
+      }
+    ],
+    "10k 0603 1%": [
+      {
+        "lcsc": "C5123581",
+        "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+        "package": "R0603",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C2904526",
+        "name": "HoLTT0603-1/10W-10K-1%",
+        "package": "R0603",
+        "lib": "0819f05c4eef"
+      }
+    ],
+    "100nF 0603": [
+      {
+        "lcsc": "C56174830",
+        "name": "2F01MC104X3M0D0",
+        "package": "C0603",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C2918557",
+        "name": "ST18B104K500CT",
+        "package": "C0603",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C167412",
+        "name": "0603YC104JAT2A",
+        "package": "C0603",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C85997",
+        "name": "GRM188F11E104ZA01D",
+        "package": "C0603",
+        "lib": "0819f05c4eef"
+      }
+    ],
+    "10mR 采样电阻": [
+      {
+        "lcsc": "C5127901",
+        "name": "HoLR-2W-10mR-1%-JZ-10-H8",
+        "package": "RES-TH_HOLR-2W-10MR-JZ-10",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C1526257",
+        "name": "ATWINC1510-MR210UB1954",
+        "package": "COMM-SMD_ATWINC1510-MR210UB",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C48688402",
+        "name": "5001-BTB0510-10MR-00",
+        "package": "CONN-SMD_10P-P0.50_5001-BTB0510-10MR-00",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C7602573",
+        "name": "TM-010-M-RBL",
+        "package": "SW-SMD_TM-010-M-RBL",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C53327354",
+        "name": "5001-BTB0515-10MR-01-B",
+        "package": "CONN-SMD_5001-BTB0515-10MR-01-B",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C53327493",
+        "name": "5001-BDC0850-10MR-00-B",
+        "package": "CONN-SMD_5001-BDC0550-10MR-00-B",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C53277758",
+        "name": "5001-BTB0840-10MR-00-B",
+        "package": "CONN-SMD_5001-BTB0840-10MR-00-B",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C53327469",
+        "name": "5001-BDC0550-10MR-00-B",
+        "package": "CONN-SMD_10P-P0.50_5001-BDC0550-10MR-00-B",
+        "lib": "0819f05c4eef"
+      }
+    ],
+    "10mΩ 2512": [
+      {
+        "lcsc": "C7436384",
+        "name": "LRBM25GGER010",
+        "package": "R2512",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C252664",
+        "name": "MA251220JR010FZ",
+        "package": "R2512",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C2082842",
+        "name": "PA2512FKM070R01E",
+        "package": "RES-SMD_L6.4-W3.2-R2512",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C2847458",
+        "name": "FMF25FPKR010-LH",
+        "package": "RES-SMD_L6.4-W3.2-R2512",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C49656453",
+        "name": "GR2512J0R01T4G00",
+        "package": "R2512",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C147243",
+        "name": "CR2512F10M0E04Z",
+        "package": "R2512",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C175503",
+        "name": "CR2512J10M0E04Z",
+        "package": "R2512",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C137015",
+        "name": "RC2512JK-0710ML",
+        "package": "R2512",
+        "lib": "0819f05c4eef"
+      }
+    ],
+    "2.54mm 2P 排针": [
+      {
+        "lcsc": "C5200236",
+        "name": "FPH25461-D30B1004191408B",
+        "package": "HDR-TH_30P-P2.54-H-M-R2-C15-S2.54",
+        "lib": "0819f05c4eef"
+      }
+    ],
+    "HDR-M-2.54_1x2": [
+      {
+        "lcsc": "C124375",
+        "name": "HDR-M_2.54_1x2P",
+        "package": "HDR-TH_2P-P2.54-V-M-1",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C50981",
+        "name": "HDR-M_2.54_1x20P",
+        "package": "HDR-TH_20P-P2.54-V-M-1",
+        "lib": "0819f05c4eef"
+      }
+    ],
+    "10k 电阻": [],
+    "0.1uF 0603": [
+      {
+        "lcsc": "C138344",
+        "name": "CT41-0603-2F4-50V-0.1uF-M(N)",
+        "package": "C0603",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C125205",
+        "name": "CT41G-0603-2X1-50V-0.1uF-K(N)",
+        "package": "C0603",
+        "lib": "0819f05c4eef"
+      },
+      {
+        "lcsc": "C41361553",
+        "name": "CT4-0805-2X1-63V-0.1uF-K-Y",
+        "package": "CAP-TH_L4.5-W3.5-P5.08-D0.5",
+        "lib": "0819f05c4eef"
+      }
+    ]
+  },
+  "place": [
+    {
+      "kw": "LMV321",
+      "lcsc": "C2904381",
+      "ok": true,
+      "ref": "U1"
+    },
+    {
+      "kw": "INA199",
+      "lcsc": "C1879909",
+      "ok": true,
+      "ref": "U2"
+    },
+    {
+      "kw": "LMV321IDBVR",
+      "lcsc": "C3040613",
+      "ok": true,
+      "ref": "U3"
+    },
+    {
+      "kw": "INA199A2DCKR",
+      "lcsc": "C131913",
+      "ok": true,
+      "ref": "U4"
+    },
+    {
+      "kw": "10k 0603 1%",
+      "lcsc": "C5123581",
+      "ok": true,
+      "ref": "R1"
+    },
+    {
+      "kw": "100nF 0603",
+      "lcsc": "C56174830",
+      "ok": true,
+      "ref": "C1"
+    },
+    {
+      "kw": "10mR 采样电阻",
+      "lcsc": "C5127901",
+      "ok": true,
+      "ref": "R2"
+    },
+    {
+      "kw": "10mΩ 2512",
+      "lcsc": "C7436384",
+      "ok": true,
+      "ref": "R3"
+    },
+    {
+      "kw": "2.54mm 2P 排针",
+      "lcsc": "C5200236",
+      "ok": true,
+      "ref": "H1"
+    },
+    {
+      "kw": "HDR-M-2.54_1x2",
+      "lcsc": "C124375",
+      "ok": true,
+      "ref": "H2"
+    },
+    {
+      "kw": "0.1uF 0603",
+      "lcsc": "C138344",
+      "ok": true,
+      "ref": "C2"
+    }
+  ],
+  "api": {
+    "ns": {
+      "sch_PrimitiveComponent": [
+        "netFlagComponentUuid_Power",
+        "netFlagComponentUuid_Ground",
+        "netFlagComponentUuid_AnalogGround",
+        "netFlagComponentUuid_ProtectGround",
+        "netPortComponentUuid_IN",
+        "netPortComponentUuid_OUT",
+        "netPortComponentUuid_BI",
+        "shortCircuitFlagComponentUuid",
+        "setNetFlagComponentUuid_Power",
+        "setNetFlagComponentUuid_Ground",
+        "setNetFlagComponentUuid_AnalogGround",
+        "setNetFlagComponentUuid_ProtectGround",
+        "setNetPortComponentUuid_IN",
+        "setNetPortComponentUuid_OUT",
+        "setNetPortComponentUuid_BI",
+        "createNetFlag",
+        "createNetPort",
+        "createShortCircuitFlag"
+      ],
+      "sch_SourcePrimitiveComponent": [
+        "addNetFlag",
+        "removeNetFlag"
+      ],
+      "sch_PrimitiveAttribute": [
+        "createNetLabel"
+      ],
+      "sch_SourcePrimitiveAttribute": [
+        "addNetLabel",
+        "updateNetLabel",
+        "removeNetLabel"
+      ],
+      "sch_Document": [
+        "importChanges"
+      ],
+      "sch_SourcePrimitiveWire": [
+        "removePinWires"
+      ]
+    },
+    "errors": []
+  }
+}

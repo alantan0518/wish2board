@@ -1,0 +1,43 @@
+{
+  "total": 4,
+  "attr_match_code_count": 1,
+  "drc_summary": {
+    "passed": false,
+    "total": 2,
+    "counts": {
+      "warn:ATTRMATCHCODE": 1,
+      "warn:CHECKFLOATPIN": 1
+    }
+  },
+  "clean": [
+    {
+      "id": "ed12e1b0979e0b83",
+      "lcsc": "C2842697",
+      "name": "PH2.0 卧贴连接器 2P",
+      "ref": "U1"
+    },
+    {
+      "id": "66d6f4d47e48f497",
+      "lcsc": "C2895155",
+      "name": "3.81_2P接线端子",
+      "ref": "U2"
+    }
+  ],
+  "bad": [
+    {
+      "id": "66d9e5029c3003da",
+      "lcsc": "C50981",
+      "name": "HDR-M_2.54_1x20P",
+      "ref": "H1"
+    },
+    {
+      "id": "2a9a6c2c99704eb5",
+      "lcsc": "C124375",
+      "name": "HDR-M_2.54_1x2P",
+      "ref": "H2"
+    }
+  ],
+  "other_rules": [
+    "CHECKFLOATPIN"
+  ]
+}

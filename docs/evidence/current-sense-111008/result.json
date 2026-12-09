@@ -1,0 +1,19 @@
+{
+  "project": "W2B-CurrentSense-1209-111008",
+  "started_at": "2026-12-09T11:10:08",
+  "design": "电流采样模块（对照用户 2026-12-09 截图）",
+  "steps": {
+    "new_project": {
+      "ok": true,
+      "projectUuid": "290f01dfaf064c41a0985be7af104a09",
+      "created": true,
+      "schematic": "Schematic1",
+      "page": "P1",
+      "pcb": "PCB1",
+      "board": "Board1"
+    }
+  },
+  "error": "AssertionError: R6 检索词 10mΩ 2512 未返回预定编号 C7436384",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\run\\run-current-sense-1209.py\", line 115, in <module>\n    assert cand, f\"{ref} 检索词 {kw} 未返回预定编号 {lcsc}\"\n           ^^^^\nAssertionError: R6 检索词 10mΩ 2512 未返回预定编号 C7436384\n",
+  "finished_at": "2026-12-09T11:10:46"
+}

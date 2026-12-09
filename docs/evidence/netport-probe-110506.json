@@ -1,0 +1,54 @@
+{
+  "response": {
+    "ok": true,
+    "value": {
+      "errors": [],
+      "steps": {
+        "baseline": {
+          "drc": [],
+          "region": {
+            "total": 0,
+            "stats": {},
+            "sample": "[]"
+          },
+          "netlist": {
+            "netKeys": [],
+            "netCount": 0,
+            "components": 0
+          }
+        },
+        "netPort": {
+          "id": "15ebfbe90b56f721",
+          "net": "ADC_CURRENT",
+          "type": "netport",
+          "pins": "[{\"async\":true,\"primitiveType\":\"ComponentPin\",\"x\":900,\"y\":300,\"pinNumber\":\"1\",\"pinName\":\"OUT\",\"rotation\":180,\"pinLength\":10,\"pinColor\":null,\"pinShape\":\"None\",\"pinType\":\"OUT\",\"primitiveId\":\"15ebfbe90b56f721-e11\",\"otherProperty\":{},\"noConnected\":false}]"
+        },
+        "netPortIn": {
+          "id": "29a8a97ec08045b8"
+        },
+        "powerFlag": "{\"ok\":true,\"value\":{\"primitiveId\":\"ef227d355b5880ba\"}}",
+        "groundFlag": "{\"ok\":true,\"value\":{\"primitiveId\":\"650fb4af1e08603a\"}}",
+        "netLabel": "{\"ok\":true,\"value\":{\"primitiveId\":\"7c097482077f8d43\",\"net\":\"VREF_1V65\"}}",
+        "after": {
+          "drc": [],
+          "region": {
+            "total": 3,
+            "stats": {
+              "NetLabel": 1,
+              "NetFlag": 2
+            },
+            "sample": "[{\"primitiveId\":\"7c097482077f8d43\",\"type\":\"NetLabel\",\"net\":\"VREF_1V65\",\"text\":\"VREF_1V65\",\"x\":900,\"y\":660,\"rotation\":0},{\"primitiveId\":\"650fb4af1e08603a\",\"type\":\"NetFlag\",\"net\":\"GND\",\"x\":900,\"y\":540,\"rotation\":0,\"mirror\":false},{\"primitiveId\":\"ef227d355b5880ba\",\"type\":\"NetFlag\",\"net\":\"3V3\",\"x\":900,\"y\":180,\"rotation\":0,\"mirror\":false}]"
+          },
+          "netlist": {
+            "netKeys": [],
+            "netCount": 0,
+            "components": 0
+          }
+        }
+      },
+      "portPrimitiveId": "15ebfbe90b56f721"
+    },
+    "logs": [],
+    "durationMs": 4151
+  }
+}

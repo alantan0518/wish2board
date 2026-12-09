@@ -1,0 +1,945 @@
+{
+  "project": "W2B-CurrentSense-1209-111152",
+  "started_at": "2026-12-09T11:11:52",
+  "design": "电流采样模块（对照用户 2026-12-09 截图）",
+  "steps": {
+    "new_project": {
+      "ok": true,
+      "projectUuid": "56faf7be5a0a47e2b89531e37a057b5d",
+      "created": true,
+      "schematic": "Schematic1",
+      "page": "P1",
+      "pcb": "PCB1",
+      "board": "Board1"
+    },
+    "finalize": {
+      "no_connect": {
+        "ok": true,
+        "total_unused": 0,
+        "marked": 0,
+        "detail": []
+      },
+      "verify": {
+        "errors": [],
+        "wireCount": 20,
+        "wireNets": [
+          "3V3",
+          "3V3",
+          "3V3",
+          "3V3",
+          "3V3",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "VREF_1V65",
+          "VREF_1V65",
+          "VREF_BUF",
+          "IN_PLUS",
+          "IN_PLUS",
+          "IN_MINUS",
+          "IN_MINUS",
+          "ADC_CURRENT"
+        ],
+        "region": {
+          "total": 50,
+          "stats": {
+            "NetLabel": 20,
+            "Wire": 20,
+            "Component": 10
+          },
+          "wireCount": 20
+        },
+        "drc": {
+          "passed": false,
+          "total": 1,
+          "counts": {
+            "warn:ATTRMATCHCODE": 1
+          },
+          "fatal": 0,
+          "errors": [
+            {
+              "type": "warn",
+              "rule": "ATTRMATCHCODE",
+              "primitives": [
+                {
+                  "primitiveId": "f01654d30edbd7df",
+                  "sheet": "92868d8e33522463",
+                  "name": "J1($1I2)"
+                },
+                {
+                  "primitiveId": "7fe3a6e5f0ce946d",
+                  "sheet": "92868d8e33522463",
+                  "name": "C7($1I6)"
+                },
+                {
+                  "primitiveId": "2821441b668819fa",
+                  "sheet": "92868d8e33522463",
+                  "name": "C8($1I7)"
+                },
+                {
+                  "primitiveId": "f2cdeda3fae98326",
+                  "sheet": "92868d8e33522463",
+                  "name": "J2($1I10)"
+                },
+                {
+                  "primitiveId": "7d65043db8924c3d",
+                  "sheet": "92868d8e33522463",
+                  "name": "J3($1I11)"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "sch_drc": {
+        "passed": false,
+        "total": 1,
+        "counts": {
+          "warn:ATTRMATCHCODE": 1
+        },
+        "fatal": 0,
+        "errors": [
+          {
+            "type": "warn",
+            "rule": "ATTRMATCHCODE",
+            "primitives": [
+              {
+                "primitiveId": "f01654d30edbd7df",
+                "sheet": "92868d8e33522463",
+                "name": "J1($1I2)"
+              },
+              {
+                "primitiveId": "7fe3a6e5f0ce946d",
+                "sheet": "92868d8e33522463",
+                "name": "C7($1I6)"
+              },
+              {
+                "primitiveId": "2821441b668819fa",
+                "sheet": "92868d8e33522463",
+                "name": "C8($1I7)"
+              },
+              {
+                "primitiveId": "f2cdeda3fae98326",
+                "sheet": "92868d8e33522463",
+                "name": "J2($1I10)"
+              },
+              {
+                "primitiveId": "7d65043db8924c3d",
+                "sheet": "92868d8e33522463",
+                "name": "J3($1I11)"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "bom": [
+    {
+      "ref": "J1",
+      "lcsc": "C124375",
+      "role": "电源输入接口 3V3/GND",
+      "x": 140,
+      "y": 420
+    },
+    {
+      "ref": "R4",
+      "lcsc": "C5123581",
+      "role": "分压上臂 3V3->VREF",
+      "x": 260,
+      "y": 140
+    },
+    {
+      "ref": "R5",
+      "lcsc": "C5123581",
+      "role": "分压下臂 VREF->GND",
+      "x": 260,
+      "y": 260
+    },
+    {
+      "ref": "U3",
+      "lcsc": "C2904381",
+      "role": "运放：1.65V 参考电压跟随器",
+      "x": 430,
+      "y": 200
+    },
+    {
+      "ref": "C7",
+      "lcsc": "C56174830",
+      "role": "U3 V+ 去耦",
+      "x": 580,
+      "y": 130
+    },
+    {
+      "ref": "C8",
+      "lcsc": "C56174830",
+      "role": "U4 V+ 去耦",
+      "x": 620,
+      "y": 320
+    },
+    {
+      "ref": "U4",
+      "lcsc": "C131913",
+      "role": "电流检测放大器",
+      "x": 740,
+      "y": 210
+    },
+    {
+      "ref": "R6",
+      "lcsc": "C7436384",
+      "role": "10mR 采样电阻",
+      "x": 860,
+      "y": 280
+    },
+    {
+      "ref": "J2",
+      "lcsc": "C124375",
+      "role": "采样输入接口 IN+/IN-",
+      "x": 860,
+      "y": 120
+    },
+    {
+      "ref": "J3",
+      "lcsc": "C124375",
+      "role": "ADC 输出接口 ADC_CURRENT/GND",
+      "x": 860,
+      "y": 430
+    }
+  ],
+  "pin_tables": {
+    "J1": [
+      [
+        "1",
+        "1",
+        120,
+        425
+      ],
+      [
+        "2",
+        "2",
+        120,
+        415
+      ]
+    ],
+    "R4": [
+      [
+        "2",
+        "2",
+        280,
+        140
+      ],
+      [
+        "1",
+        "1",
+        240,
+        140
+      ]
+    ],
+    "R5": [
+      [
+        "2",
+        "2",
+        280,
+        260
+      ],
+      [
+        "1",
+        "1",
+        240,
+        260
+      ]
+    ],
+    "U3": [
+      [
+        "2",
+        "GND",
+        430,
+        160
+      ],
+      [
+        "5",
+        "VCC+",
+        430,
+        240
+      ],
+      [
+        "4",
+        "OUT",
+        470,
+        200
+      ],
+      [
+        "3",
+        "IN-",
+        390,
+        210
+      ],
+      [
+        "1",
+        "IN+",
+        390,
+        190
+      ]
+    ],
+    "C7": [
+      [
+        "1",
+        "1",
+        560,
+        130
+      ],
+      [
+        "2",
+        "2",
+        600,
+        130
+      ]
+    ],
+    "C8": [
+      [
+        "1",
+        "1",
+        600,
+        320
+      ],
+      [
+        "2",
+        "2",
+        640,
+        320
+      ]
+    ],
+    "U4": [
+      [
+        "1",
+        "REF",
+        700,
+        220
+      ],
+      [
+        "2",
+        "GND",
+        700,
+        210
+      ],
+      [
+        "3",
+        "V+",
+        700,
+        200
+      ],
+      [
+        "4",
+        "IN+",
+        780,
+        200
+      ],
+      [
+        "5",
+        "IN-",
+        780,
+        210
+      ],
+      [
+        "6",
+        "OUT",
+        780,
+        220
+      ]
+    ],
+    "R6": [
+      [
+        "2",
+        "2",
+        880,
+        280
+      ],
+      [
+        "1",
+        "1",
+        840,
+        280
+      ]
+    ],
+    "J2": [
+      [
+        "1",
+        "1",
+        840,
+        125
+      ],
+      [
+        "2",
+        "2",
+        840,
+        115
+      ]
+    ],
+    "J3": [
+      [
+        "1",
+        "1",
+        840,
+        435
+      ],
+      [
+        "2",
+        "2",
+        840,
+        425
+      ]
+    ]
+  },
+  "wires": [
+    {
+      "net": "3V3",
+      "from": "J1.1",
+      "to": "R4.1",
+      "line": [
+        [
+          120,
+          425
+        ],
+        [
+          180,
+          425
+        ],
+        [
+          180,
+          140
+        ],
+        [
+          240,
+          140
+        ]
+      ],
+      "wireId": "3fd3b7a98c2c2032"
+    },
+    {
+      "net": "3V3",
+      "from": "R4.1",
+      "to": "U3.5",
+      "line": [
+        [
+          240,
+          140
+        ],
+        [
+          340,
+          140
+        ],
+        [
+          340,
+          240
+        ],
+        [
+          430,
+          240
+        ]
+      ],
+      "wireId": "6693a0996585dd61"
+    },
+    {
+      "net": "3V3",
+      "from": "U3.5",
+      "to": "C7.1",
+      "line": [
+        [
+          430,
+          240
+        ],
+        [
+          500,
+          240
+        ],
+        [
+          500,
+          130
+        ],
+        [
+          560,
+          130
+        ]
+      ],
+      "wireId": "30e73a163a346976"
+    },
+    {
+      "net": "3V3",
+      "from": "C7.1",
+      "to": "U4.3",
+      "line": [
+        [
+          560,
+          130
+        ],
+        [
+          630,
+          130
+        ],
+        [
+          630,
+          200
+        ],
+        [
+          700,
+          200
+        ]
+      ],
+      "wireId": "54c85cfe1037aa50"
+    },
+    {
+      "net": "3V3",
+      "from": "U4.3",
+      "to": "C8.1",
+      "line": [
+        [
+          700,
+          200
+        ],
+        [
+          650,
+          200
+        ],
+        [
+          650,
+          320
+        ],
+        [
+          600,
+          320
+        ]
+      ],
+      "wireId": "0026205ba0e82b90"
+    },
+    {
+      "net": "GND",
+      "from": "J1.2",
+      "to": "R5.2",
+      "line": [
+        [
+          120,
+          415
+        ],
+        [
+          200,
+          415
+        ],
+        [
+          200,
+          260
+        ],
+        [
+          280,
+          260
+        ]
+      ],
+      "wireId": "bf408b167c68d6dc"
+    },
+    {
+      "net": "GND",
+      "from": "R5.2",
+      "to": "C7.2",
+      "line": [
+        [
+          280,
+          260
+        ],
+        [
+          440,
+          260
+        ],
+        [
+          440,
+          130
+        ],
+        [
+          600,
+          130
+        ]
+      ],
+      "wireId": "af4eda68da8e715e"
+    },
+    {
+      "net": "GND",
+      "from": "C7.2",
+      "to": "U3.2",
+      "line": [
+        [
+          600,
+          130
+        ],
+        [
+          520,
+          130
+        ],
+        [
+          520,
+          160
+        ],
+        [
+          430,
+          160
+        ]
+      ],
+      "wireId": "dd40c38c5284b8a0"
+    },
+    {
+      "net": "GND",
+      "from": "U3.2",
+      "to": "C8.2",
+      "line": [
+        [
+          430,
+          160
+        ],
+        [
+          540,
+          160
+        ],
+        [
+          540,
+          320
+        ],
+        [
+          640,
+          320
+        ]
+      ],
+      "wireId": "26ed70b50c92a38e"
+    },
+    {
+      "net": "GND",
+      "from": "C8.2",
+      "to": "U4.2",
+      "line": [
+        [
+          640,
+          320
+        ],
+        [
+          670,
+          320
+        ],
+        [
+          670,
+          210
+        ],
+        [
+          700,
+          210
+        ]
+      ],
+      "wireId": "773df77ba7b91c02"
+    },
+    {
+      "net": "GND",
+      "from": "U4.2",
+      "to": "U4.1",
+      "line": [
+        [
+          700,
+          210
+        ],
+        [
+          700,
+          210
+        ],
+        [
+          700,
+          220
+        ],
+        [
+          700,
+          220
+        ]
+      ],
+      "wireId": "436431b882d0940b"
+    },
+    {
+      "net": "GND",
+      "from": "U4.1",
+      "to": "J3.2",
+      "line": [
+        [
+          700,
+          220
+        ],
+        [
+          770,
+          220
+        ],
+        [
+          770,
+          425
+        ],
+        [
+          840,
+          425
+        ]
+      ],
+      "wireId": "a34011deb780fcd4"
+    },
+    {
+      "net": "VREF_1V65",
+      "from": "R4.2",
+      "to": "R5.1",
+      "line": [
+        [
+          280,
+          140
+        ],
+        [
+          260,
+          140
+        ],
+        [
+          260,
+          260
+        ],
+        [
+          240,
+          260
+        ]
+      ],
+      "wireId": "f85ed08066a14030"
+    },
+    {
+      "net": "VREF_1V65",
+      "from": "R5.1",
+      "to": "U3.1",
+      "line": [
+        [
+          240,
+          260
+        ],
+        [
+          320,
+          260
+        ],
+        [
+          320,
+          190
+        ],
+        [
+          390,
+          190
+        ]
+      ],
+      "wireId": "b99ee9b7f0a83dfc"
+    },
+    {
+      "net": "VREF_BUF",
+      "from": "U3.4",
+      "to": "U3.3",
+      "line": [
+        [
+          470,
+          200
+        ],
+        [
+          430,
+          200
+        ],
+        [
+          430,
+          210
+        ],
+        [
+          390,
+          210
+        ]
+      ],
+      "wireId": "819ce8a5f070e846"
+    },
+    {
+      "net": "IN_PLUS",
+      "from": "J2.1",
+      "to": "U4.4",
+      "line": [
+        [
+          840,
+          125
+        ],
+        [
+          810,
+          125
+        ],
+        [
+          810,
+          200
+        ],
+        [
+          780,
+          200
+        ]
+      ],
+      "wireId": "f23356845afcb081"
+    },
+    {
+      "net": "IN_PLUS",
+      "from": "U4.4",
+      "to": "R6.1",
+      "line": [
+        [
+          780,
+          200
+        ],
+        [
+          810,
+          200
+        ],
+        [
+          810,
+          280
+        ],
+        [
+          840,
+          280
+        ]
+      ],
+      "wireId": "05b404c577385a19"
+    },
+    {
+      "net": "IN_MINUS",
+      "from": "J2.2",
+      "to": "U4.5",
+      "line": [
+        [
+          840,
+          115
+        ],
+        [
+          810,
+          115
+        ],
+        [
+          810,
+          210
+        ],
+        [
+          780,
+          210
+        ]
+      ],
+      "wireId": "22c23e2e169062ce"
+    },
+    {
+      "net": "IN_MINUS",
+      "from": "U4.5",
+      "to": "R6.2",
+      "line": [
+        [
+          780,
+          210
+        ],
+        [
+          830,
+          210
+        ],
+        [
+          830,
+          280
+        ],
+        [
+          880,
+          280
+        ]
+      ],
+      "wireId": "e12324a85fa00545"
+    },
+    {
+      "net": "ADC_CURRENT",
+      "from": "U4.6",
+      "to": "J3.1",
+      "line": [
+        [
+          780,
+          220
+        ],
+        [
+          810,
+          220
+        ],
+        [
+          810,
+          435
+        ],
+        [
+          840,
+          435
+        ]
+      ],
+      "wireId": "e6dfd7e69b2866de"
+    }
+  ],
+  "netlist_audit": {
+    "components": 10,
+    "total_pins": 27,
+    "pins_without_net": [],
+    "net_names": [
+      "3V3",
+      "ADC_CURRENT",
+      "GND",
+      "IN_MINUS",
+      "IN_PLUS",
+      "VREF_1V65",
+      "VREF_BUF"
+    ],
+    "by_component": {
+      "J1": {
+        "1": "3V3",
+        "2": "GND"
+      },
+      "R4": {
+        "1": "3V3",
+        "2": "VREF_1V65"
+      },
+      "R5": {
+        "1": "VREF_1V65",
+        "2": "GND"
+      },
+      "U3": {
+        "1": "VREF_1V65",
+        "2": "GND",
+        "3": "VREF_BUF",
+        "4": "VREF_BUF",
+        "5": "3V3"
+      },
+      "C7": {
+        "1": "3V3",
+        "2": "GND"
+      },
+      "C8": {
+        "1": "3V3",
+        "2": "GND"
+      },
+      "U4": {
+        "1": "GND",
+        "2": "GND",
+        "3": "3V3",
+        "4": "IN_PLUS",
+        "5": "IN_MINUS",
+        "6": "ADC_CURRENT"
+      },
+      "R6": {
+        "1": "IN_PLUS",
+        "2": "IN_MINUS"
+      },
+      "J2": {
+        "1": "IN_PLUS",
+        "2": "IN_MINUS"
+      },
+      "J3": {
+        "1": "ADC_CURRENT",
+        "2": "GND"
+      }
+    }
+  },
+  "error": "AssertionError: 原理图 DRC 未清零：{'passed': False, 'total': 1, 'counts': {'warn:ATTRMATCHCODE': 1}, 'fatal': 0, 'errors': [{'type': 'warn', 'rule': 'ATTRMATCHCODE', 'primitives': [{'primitiveId': 'f01654d30edbd7df', 'sheet': '92868d8e33522463', 'name': 'J1($1I2)'}, {'primitiveId': '7fe3a6e5f0ce946d', 'sheet': '92868d8e33522463', 'name': 'C7($1I6)'}, {'primitiveId': '2821441b668819fa', 'sheet': '92868d8e33522463', 'name': 'C8($1I7)'}, {'primitiveId': 'f2cdeda3fae98326', 'sheet': '92868d8e33522463', 'name': 'J2($1I10)'}, {'primitiveId': '7d65043db8924c3d', 'sheet': '92868d8e33522463', 'name': 'J3($1I11)'}]}]}",
+  "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\run\\run-current-sense-1209.py\", line 211, in <module>\n    assert sch_drc.get(\"passed\") is True and (sch_drc.get(\"total\") or 0) == 0, \\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 原理图 DRC 未清零：{'passed': False, 'total': 1, 'counts': {'warn:ATTRMATCHCODE': 1}, 'fatal': 0, 'errors': [{'type': 'warn', 'rule': 'ATTRMATCHCODE', 'primitives': [{'primitiveId': 'f01654d30edbd7df', 'sheet': '92868d8e33522463', 'name': 'J1($1I2)'}, {'primitiveId': '7fe3a6e5f0ce946d', 'sheet': '92868d8e33522463', 'name': 'C7($1I6)'}, {'primitiveId': '2821441b668819fa', 'sheet': '92868d8e33522463', 'name': 'C8($1I7)'}, {'primitiveId': 'f2cdeda3fae98326', 'sheet': '92868d8e33522463', 'name': 'J2($1I10)'}, {'primitiveId': '7d65043db8924c3d', 'sheet': '92868d8e33522463', 'name': 'J3($1I11)'}]}]}\n",
+  "finished_at": "2026-12-09T11:13:58"
+}

@@ -1,0 +1,49 @@
+{
+  "strategies": {
+    "name_formula_value": {
+      "updates": [
+        "f01654d3:{\"ok\":true,\"value\":{\"primitiveId\":\"f01654d30edbd7df\",\"designator\":\"J1\"}}",
+        "7fe3a6e5:{\"ok\":true,\"value\":{\"primitiveId\":\"7fe3a6e5f0ce946d\",\"designator\":\"C7\"}}",
+        "2821441b:{\"ok\":true,\"value\":{\"primitiveId\":\"2821441b668819fa\",\"designator\":\"C8\"}}",
+        "f2cdeda3:{\"ok\":true,\"value\":{\"primitiveId\":\"f2cdeda3fae98326\",\"designator\":\"J2\"}}",
+        "7d65043d:{\"ok\":true,\"value\":{\"primitiveId\":\"7d65043db8924c3d\",\"designator\":\"J3\"}}"
+      ],
+      "drc": "[{\"type\":\"warn\",\"rule\":\"ATTRMATCHCODE\",\"primitives\":[{\"primitiveId\":\"f01654d30edbd7df\",\"sheet\":\"92868d8e33522463\",\"name\":\"J1($1I2)\"},{\"primitiveId\":\"f2cdeda3fae98326\",\"sheet\":\"92868d8e33522463\",\"name\":\"J2($1I10)\"},{\"primitiveId\":\"7d65043db8924c3d\",\"sheet\":\"92868d8e33522463\",\"name\":\"J3($1I11)\"}]}]"
+    },
+    "drop_name": {
+      "updates": [
+        "f01654d3:{\"ok\":true,\"value\":{\"primitiveId\":\"f01654d30edbd7df\",\"designator\":\"J1\"}}",
+        "7fe3a6e5:{\"ok\":true,\"value\":{\"primitiveId\":\"7fe3a6e5f0ce946d\",\"designator\":\"C7\"}}",
+        "2821441b:{\"ok\":true,\"value\":{\"primitiveId\":\"2821441b668819fa\",\"designator\":\"C8\"}}",
+        "f2cdeda3:{\"ok\":true,\"value\":{\"primitiveId\":\"f2cdeda3fae98326\",\"designator\":\"J2\"}}",
+        "7d65043d:{\"ok\":true,\"value\":{\"primitiveId\":\"7d65043db8924c3d\",\"designator\":\"J3\"}}"
+      ],
+      "drc": "[{\"type\":\"warn\",\"rule\":\"ATTRMATCHCODE\",\"primitives\":[{\"primitiveId\":\"f01654d30edbd7df\",\"sheet\":\"92868d8e33522463\",\"name\":\"J1($1I2)\"},{\"primitiveId\":\"f2cdeda3fae98326\",\"sheet\":\"92868d8e33522463\",\"name\":\"J2($1I10)\"},{\"primitiveId\":\"7d65043db8924c3d\",\"sheet\":\"92868d8e33522463\",\"name\":\"J3($1I11)\"}]}]"
+    },
+    "name_formula_supplier": {
+      "updates": [
+        "f01654d3:{\"ok\":true,\"value\":{\"primitiveId\":\"f01654d30edbd7df\",\"designator\":\"J1\"}}",
+        "7fe3a6e5:{\"ok\":true,\"value\":{\"primitiveId\":\"7fe3a6e5f0ce946d\",\"designator\":\"C7\"}}",
+        "2821441b:{\"ok\":true,\"value\":{\"primitiveId\":\"2821441b668819fa\",\"designator\":\"C8\"}}",
+        "f2cdeda3:{\"ok\":true,\"value\":{\"primitiveId\":\"f2cdeda3fae98326\",\"designator\":\"J2\"}}",
+        "7d65043d:{\"ok\":true,\"value\":{\"primitiveId\":\"7d65043db8924c3d\",\"designator\":\"J3\"}}"
+      ],
+      "drc": "[{\"type\":\"warn\",\"rule\":\"ATTRMATCHCODE\",\"primitives\":[{\"primitiveId\":\"f01654d30edbd7df\",\"sheet\":\"92868d8e33522463\",\"name\":\"J1($1I2)\"},{\"primitiveId\":\"7fe3a6e5f0ce946d\",\"sheet\":\"92868d8e33522463\",\"name\":\"C7($1I6)\"},{\"primitiveId\":\"2821441b668819fa\",\"sheet\":\"92868d8e33522463\",\"name\":\"C8($1I7)\"},{\"primitiveId\":\"f2cdeda3fae98326\",\"sheet\":\"92868d8e33522463\",\"name\":\"J2($1I10)\"},{\"primitiveId\":\"7d65043db8924c3d\",\"sheet\":\"92868d8e33522463\",\"name\":\"J3($1I11)\"}]}]"
+    },
+    "name_plain": {
+      "updates": [
+        "f01654d3:{\"ok\":true,\"value\":{\"primitiveId\":\"f01654d30edbd7df\",\"designator\":\"J1\"}}",
+        "7fe3a6e5:{\"ok\":true,\"value\":{\"primitiveId\":\"7fe3a6e5f0ce946d\",\"designator\":\"C7\"}}",
+        "2821441b:{\"ok\":true,\"value\":{\"primitiveId\":\"2821441b668819fa\",\"designator\":\"C8\"}}",
+        "f2cdeda3:{\"ok\":true,\"value\":{\"primitiveId\":\"f2cdeda3fae98326\",\"designator\":\"J2\"}}",
+        "7d65043d:{\"ok\":true,\"value\":{\"primitiveId\":\"7d65043db8924c3d\",\"designator\":\"J3\"}}"
+      ],
+      "drc": "[{\"type\":\"warn\",\"rule\":\"ATTRMATCHCODE\",\"primitives\":[{\"primitiveId\":\"f01654d30edbd7df\",\"sheet\":\"92868d8e33522463\",\"name\":\"J1($1I2)\"},{\"primitiveId\":\"7fe3a6e5f0ce946d\",\"sheet\":\"92868d8e33522463\",\"name\":\"C7($1I6)\"},{\"primitiveId\":\"2821441b668819fa\",\"sheet\":\"92868d8e33522463\",\"name\":\"C8($1I7)\"},{\"primitiveId\":\"f2cdeda3fae98326\",\"sheet\":\"92868d8e33522463\",\"name\":\"J2($1I10)\"},{\"primitiveId\":\"7d65043db8924c3d\",\"sheet\":\"92868d8e33522463\",\"name\":\"J3($1I11)\"}]}]"
+    }
+  },
+  "errors": [],
+  "baseline": {
+    "drc": "[{\"type\":\"warn\",\"rule\":\"ATTRMATCHCODE\",\"primitives\":[{\"primitiveId\":\"f01654d30edbd7df\",\"sheet\":\"92868d8e33522463\",\"name\":\"J1($1I2)\"},{\"primitiveId\":\"7fe3a6e5f0ce946d\",\"sheet\":\"92868d8e33522463\",\"name\":\"C7($1I6)\"},{\"primitiveId\":\"2821441b668819fa\",\"sheet\":\"92868d8e33522463\",\"name\":\"C8($1I7)\"},{\"primitiveId\":\"f2cdeda3fae98326\",\"sheet\":\"92868d8e33522463\",\"name\":\"J2($1I10)\"},{\"primitiveId\":\"7d65043db8924c3d\",\"sheet\":\"92868d8e33522463\",\"name\":\"J3($1I11)\"}]}]",
+    "props": "{\"f01654d30edbd7df\":{\"Convert to PCB\":\"yes\",\"Add into BOM\":\"yes\",\"Designator\":\"J1\",\"Supplier Part\":\"C124375\",\"Supplier Footprint\":\"插件\",\"Name\":\"\",\"Symbol\":\"c56c2740e41b6b0f\",\"Footprint\":\"311f64e7124153cf\",\"3D Model\":\"79b2e9f2d70a4d68a1b7098f27c6d4c5\",\"3D Model Title\":\"HDR-M-2.54_1x2\",\"3D Model Transform\":\"200,100,0,0,0,0,0,0,-118.11\",\"Description\":\"\",\"Device\":\"a9ac13a3c5d0180b\",\"Unique ID\":\"gge1\",\"Reuse Block\":\"\",\"Group ID\":\"\",\"Channel ID\":\"\"},\"7fe3a6e5f0ce946d\":{\"LCSC Part Name\":\"0603 X7R 100nF ±20% 100V\",\"Supplier Part\":\"C56174830\",\"Manufacturer\":\"GYZ(昀冢科技)\",\"Manufacturer Part\":\"2F01MC104X3M0D0\",\"Supplier Footprint\":\"0603\",\"JLCPCB Part Class\":\"Extended Part\",\"Datasheet\":\"https://item.szlcsc.com/datasheet/2F01MC104X3M0D0/60408268.html\",\"Supplier\":\"LCSC\",\"Add into BOM\":\"yes\",\"Convert to PCB"
+  }
+}
