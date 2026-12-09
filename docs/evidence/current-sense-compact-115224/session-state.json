@@ -1,0 +1,227 @@
+{
+  "session": "9e076157-aa14-4c7a-9b8d-f6e9ed37c5fd",
+  "project": {
+    "uuid": "66ab530c1dd44ba8a139ed4484668e38",
+    "name": "W2B-CurrentSense-Compact-115224"
+  },
+  "schematic": {
+    "uuid": "c2b6717bfe3a7cc1",
+    "name": "Schematic1",
+    "page": "P1"
+  },
+  "pcb": {
+    "uuid": "ab2a3d52a1705db0",
+    "board": "Board1"
+  },
+  "placed_components": [
+    {
+      "primitiveId": "bc0c138e4d3e96e5",
+      "designator": "J1",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "x": 140,
+      "y": 600,
+      "role": "电源输入 3V3/GND"
+    },
+    {
+      "primitiveId": "c3f696417cfa667c",
+      "designator": "R4",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "x": 300,
+      "y": 700,
+      "role": "分压上臂"
+    },
+    {
+      "primitiveId": "9e5929bf4238140e",
+      "designator": "R5",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "x": 300,
+      "y": 500,
+      "role": "分压下臂"
+    },
+    {
+      "primitiveId": "a883b266dd4ea662",
+      "designator": "U3",
+      "lcsc_id": "C2904381",
+      "name": "LMV321",
+      "x": 460,
+      "y": 600,
+      "role": "1.65V 参考跟随器"
+    },
+    {
+      "primitiveId": "b1d0a0ee31c4e095",
+      "designator": "C7",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "x": 460,
+      "y": 760,
+      "role": "U3 去耦"
+    },
+    {
+      "primitiveId": "2bda736c2662d64c",
+      "designator": "C8",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "x": 740,
+      "y": 760,
+      "role": "U4 去耦"
+    },
+    {
+      "primitiveId": "d7a8aad241cea8c9",
+      "designator": "U4",
+      "lcsc_id": "C131913",
+      "name": "INA199A2DCKR",
+      "x": 740,
+      "y": 600,
+      "role": "电流检测放大器"
+    },
+    {
+      "primitiveId": "1cbc0e623780b512",
+      "designator": "R6",
+      "lcsc_id": "C7436384",
+      "name": "LRBM25GGER010",
+      "x": 960,
+      "y": 600,
+      "role": "10mR 采样电阻"
+    },
+    {
+      "primitiveId": "b3bb94325a7bcaff",
+      "designator": "J2",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "x": 960,
+      "y": 760,
+      "role": "采样输入 IN+/IN-"
+    },
+    {
+      "primitiveId": "3cf217d7713f4542",
+      "designator": "J3",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "x": 960,
+      "y": 420,
+      "role": "ADC 输出 ADC_CURRENT/GND"
+    }
+  ],
+  "wires_drawn": 20,
+  "used_pins": [
+    [
+      "C7",
+      "1"
+    ],
+    [
+      "C7",
+      "2"
+    ],
+    [
+      "C8",
+      "1"
+    ],
+    [
+      "C8",
+      "2"
+    ],
+    [
+      "J1",
+      "1"
+    ],
+    [
+      "J1",
+      "2"
+    ],
+    [
+      "J2",
+      "1"
+    ],
+    [
+      "J2",
+      "2"
+    ],
+    [
+      "J3",
+      "1"
+    ],
+    [
+      "J3",
+      "2"
+    ],
+    [
+      "R4",
+      "1"
+    ],
+    [
+      "R4",
+      "2"
+    ],
+    [
+      "R5",
+      "1"
+    ],
+    [
+      "R5",
+      "2"
+    ],
+    [
+      "R6",
+      "1"
+    ],
+    [
+      "R6",
+      "2"
+    ],
+    [
+      "U3",
+      "1"
+    ],
+    [
+      "U3",
+      "2"
+    ],
+    [
+      "U3",
+      "3"
+    ],
+    [
+      "U3",
+      "4"
+    ],
+    [
+      "U3",
+      "5"
+    ],
+    [
+      "U4",
+      "1"
+    ],
+    [
+      "U4",
+      "2"
+    ],
+    [
+      "U4",
+      "3"
+    ],
+    [
+      "U4",
+      "4"
+    ],
+    [
+      "U4",
+      "5"
+    ],
+    [
+      "U4",
+      "6"
+    ]
+  ],
+  "no_connect_pins": [],
+  "last_sch_drc": {
+    "passed": true,
+    "total": 0,
+    "counts": {},
+    "fatal": 0,
+    "errors": []
+  }
+}

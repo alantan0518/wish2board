@@ -1495,3 +1495,51 @@ U4 INA199A2 电流检测放大；C7/C8 去耦、R6 10mR 采样；J1/J2/J3 三个
 `cs-probe-105855.json`、`netport-probe-110506.json`、`conn-probe-*.json`、
 `attr-fix-probe.json`；脚本 `tests/probes/run-current-sense-1209.py`、
 `fix-sch-attrs.js`、`probe-conn-clean.py`、`probe-attr-*.js`。
+
+---
+
+## Phase 8｜原理图导出图片 + 翻车 #17「跨会话导线丢失」（2026-12-09 11:37–11:56）
+
+### 导出接口（v4.1.126 实测可用）
+
+`eda.sch_ManufactureData.getExportDocumentFile(fileName, fileType, typeSpecificParams, object)`：
+
+- `fileType`：`'PNG' | 'SVG' | 'PDF'`（`ESCH_ExportDocumentFileType`）
+- `typeSpecificParams`：`{ theme: 'Black on White'|'White on Black'|'Default',
+  lineWidth: 'Always 1px'|..., size: 'Original Size'|ISCH_ExportDocumentSize,
+  exportWithinFrameOnly(仅 PDF 生效) }`
+- `object`：`'Current Schematic Page' | 'All Schematic' | 'Current Schematic'`
+- 返回 `File`；沙箱无 `require('fs')`，用 `arrayBuffer() → 分段 btoa → stdout` 回传，
+  本地 base64 解码落盘（沿用 `export_manufacture.js` 的验证过的通道）
+- `sys_FileSystem.saveFile()` 会弹保存对话框，官方标注 `notRecommendedFor: cli`；
+  `saveFileToFileSystem()` 需外部交互权限，实测 `saved=false` —— 两条路都不走
+- 该 API 文档标注 `DEPRECATED since EDA v4.1`，但在 v4.1.126 桌面客户端 PNG/SVG 均正常
+- 实测输出：A4 横向 → PNG 2362×1672、SVG `viewBox="-10.5 -835.5 1191 846"`
+
+### 翻车 #17：第一次导出的图只有摆件、没有导线
+
+直接在 GUI 窗口会话导出，图片里 10 颗器件可见，但 20 根导线 / 20 个 NetLabel 全部缺失。
+诊断脚本 `diagnose-sch-render.js` 在该窗口会话回读：`wireGetAll=0`、
+`getElementsInRegion` 只有 `Component:10`。
+
+**根因**：上一轮代跑在 headless CLI 会话里调用 `sch_SourcePrimitiveWire.add` 写导线，
+用户 GUI 窗口是另一个文档实例；Source 写入没有同步/持久化到窗口加载的工程版本。
+这与之前记录的「旧工程 24 根线在 GUI 会话不可见，归因未完全定位」是同一个坑，本轮定位。
+
+**修复**：把 20 根导线在**目标窗口会话内**重放（`export-current-sense-fixed.py`），
+`wireCount 0 → 20`、`NetLabel 20`、`DRC total=0`，再**同会话立即导出**图片。
+新增铁律：**Source API 写入与 导出 / DRC / 回读 必须在同一会话、同一文档实例里完成**。
+
+### 版面优化
+
+原代跑坐标有器件落在右下标题栏区域。另建 `W2B-CurrentSense-Compact-115224`：
+
+- 器件全部收进 A4 图框上半区（EDA y∈[420,760]，显示 y = 835 − EDA_y），不压标题栏
+- 同名网络内按引脚坐标「最近邻」排序连线，减少长折线与交叉
+- 10 器件 / 20 导线 / 20 NetLabel / 0 个 X / DRC `passed=true,total=0`
+- 产出全幅 PNG、SVG，以及裁掉空白的「电路放大」PNG
+
+证据：`docs/evidence/current-sense-112438/{*.png,*.svg,export-image-result.json}`、
+`docs/evidence/current-sense-compact-115224/`；脚本 `tests/probes/export-sch-image.js`、
+`export-sch-image.py`、`export-current-sense-fixed.py`、
+`export-current-sense-compact.py`、`diagnose-sch-render.js`。

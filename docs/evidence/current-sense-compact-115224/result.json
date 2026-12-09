@@ -1,0 +1,136 @@
+{
+  "project": "W2B-CurrentSense-Compact-115224",
+  "started_at": "2026-12-09T11:52:24",
+  "layout": "A4 上半区紧凑布局 + 网络内最近邻连线",
+  "steps": {},
+  "verdict": {
+    "project": "W2B-CurrentSense-Compact-115224",
+    "projectUuid": "66ab530c1dd44ba8a139ed4484668e38",
+    "session": "9e076157-aa14-4c7a-9b8d-f6e9ed37c5fd",
+    "components": 10,
+    "wires": 20,
+    "x_marks": 0,
+    "region": {
+      "total": 50,
+      "stats": {
+        "NetLabel": 20,
+        "Wire": 20,
+        "Component": 10
+      },
+      "wireCount": 20
+    },
+    "sch_drc": {
+      "passed": true,
+      "total": 0,
+      "counts": {},
+      "fatal": 0,
+      "errors": []
+    },
+    "files": [
+      "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\current-sense-compact-115224\\W2B-CurrentSense-Compact-115224.png",
+      "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\current-sense-compact-115224\\W2B-CurrentSense-Compact-115224.svg"
+    ],
+    "wires_detail": [
+      {
+        "net": "3V3",
+        "from": "J1.1",
+        "to": "R4.1"
+      },
+      {
+        "net": "3V3",
+        "from": "R4.1",
+        "to": "C7.1"
+      },
+      {
+        "net": "3V3",
+        "from": "C7.1",
+        "to": "U3.V+"
+      },
+      {
+        "net": "3V3",
+        "from": "U3.V+",
+        "to": "U4.V+"
+      },
+      {
+        "net": "3V3",
+        "from": "U4.V+",
+        "to": "C8.1"
+      },
+      {
+        "net": "GND",
+        "from": "J1.2",
+        "to": "R5.2"
+      },
+      {
+        "net": "GND",
+        "from": "R5.2",
+        "to": "U3.V-"
+      },
+      {
+        "net": "GND",
+        "from": "U3.V-",
+        "to": "C7.2"
+      },
+      {
+        "net": "GND",
+        "from": "C7.2",
+        "to": "U4.REF"
+      },
+      {
+        "net": "GND",
+        "from": "U4.REF",
+        "to": "U4.GND"
+      },
+      {
+        "net": "GND",
+        "from": "U4.GND",
+        "to": "C8.2"
+      },
+      {
+        "net": "GND",
+        "from": "C8.2",
+        "to": "J3.2"
+      },
+      {
+        "net": "VREF_1V65",
+        "from": "R4.2",
+        "to": "U3.+IN"
+      },
+      {
+        "net": "VREF_1V65",
+        "from": "U3.+IN",
+        "to": "R5.1"
+      },
+      {
+        "net": "VREF_BUF",
+        "from": "U3.OUT",
+        "to": "U3.-IN"
+      },
+      {
+        "net": "IN_PLUS",
+        "from": "J2.1",
+        "to": "R6.1"
+      },
+      {
+        "net": "IN_PLUS",
+        "from": "R6.1",
+        "to": "U4.IN+"
+      },
+      {
+        "net": "IN_MINUS",
+        "from": "J2.2",
+        "to": "R6.2"
+      },
+      {
+        "net": "IN_MINUS",
+        "from": "R6.2",
+        "to": "U4.IN-"
+      },
+      {
+        "net": "ADC_CURRENT",
+        "from": "U4.OUT",
+        "to": "J3.1"
+      }
+    ]
+  }
+}
