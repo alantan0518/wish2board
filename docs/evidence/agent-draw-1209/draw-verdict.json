@@ -1,0 +1,72 @@
+{
+  "ok": true,
+  "project": "USB-CurrentMeter",
+  "projectUuid": "8ef37a7cee9c42a8aad10343ee367a24",
+  "session": "7eb8aebf-c38c-472e-b727-12341b95fcf3",
+  "components": 22,
+  "stubs": 49,
+  "decorate_ops": 79,
+  "decorate_failed": 0,
+  "nc_x": 5,
+  "nc_pins": [
+    "U3.2",
+    "U3.5",
+    "U3.4",
+    "U3.3",
+    "U3.1"
+  ],
+  "nc_confirmed": [
+    "U3.1",
+    "U3.2",
+    "U3.3",
+    "U3.4",
+    "U3.5"
+  ],
+  "power_flags": 11,
+  "ground_flags": 17,
+  "diamond_ports": 11,
+  "unresolved_pins": [],
+  "region": {
+    "total": 144,
+    "stats": {
+      "Text": 9,
+      "Rectangle": 4,
+      "NetFlag": 28,
+      "Polygon": 11,
+      "Wire": 49,
+      "NetLabel": 21,
+      "Component": 22
+    },
+    "wireCount": 49
+  },
+  "sch_drc": {
+    "passed": false,
+    "total": 6,
+    "fatal": 0,
+    "errors": 0,
+    "warnings": 6
+  },
+  "net_names": [
+    "3V3",
+    "ADC_CURRENT",
+    "ADC_VOLTAGE",
+    "CC1",
+    "CC2",
+    "GND",
+    "IN_MINUS",
+    "IN_PLUS",
+    "KEY",
+    "OLED_SCL",
+    "OLED_SDA",
+    "VBUS",
+    "VBUS_SENSE",
+    "VREF_1V65",
+    "VREF_BUF"
+  ],
+  "pins_without_net": [],
+  "total_pins": 54,
+  "files": [
+    "C:\\w2b-run\\agent-draw-final-1209\\schematic\\USB-CurrentMeter.png",
+    "C:\\w2b-run\\agent-draw-final-1209\\schematic\\USB-CurrentMeter.svg"
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "session": "7eb8aebf-c38c-472e-b727-12341b95fcf3",
+  "project": {
+    "uuid": "8ef37a7cee9c42a8aad10343ee367a24",
+    "name": "USB-CurrentMeter"
+  },
+  "schematic": {
+    "uuid": "456dbb0906959af8",
+    "name": "Schematic1",
+    "page": "P1"
+  },
+  "pcb": {
+    "uuid": "94e2239de08d84a9",
+    "board": "Board1"
+  },
+  "placed_components": [
+    {
+      "primitiveId": "c1892870eeb3d95e",
+      "designator": "J1",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "value": "KF301-2P",
+      "x": 200,
+      "y": 730,
+      "role": "USB VBUS 输入接口"
+    },
+    {
+      "primitiveId": "d1e2085224d60258",
+      "designator": "R1",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 440,
+      "y": 730,
+      "role": "CC1 下拉"
+    },
+    {
+      "primitiveId": "3251f8fe766bf558",
+      "designator": "R2",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 200,
+      "y": 670,
+      "role": "CC2 下拉"
+    },
+    {
+      "primitiveId": "b8ac349d589ec56f",
+      "designator": "C1",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 440,
+      "y": 670,
+      "role": "VBUS 输入去耦"
+    },
+    {
+      "primitiveId": "b38e17aeb8c5bbcd",
+      "designator": "C2",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 200,
+      "y": 610,
+      "role": "3V3 输出去耦"
+    },
+    {
+      "primitiveId": "e12cc3df5288c08b",
+      "designator": "J2",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "value": "KF301-2P",
+      "x": 440,
+      "y": 610,
+      "role": "LDO 电源子页接口"
+    },
+    {
+      "primitiveId": "52ccfd6a1ced32aa",
+      "designator": "R3",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 720,
+      "y": 730,
+      "role": "分压上臂"
+    },
+    {
+      "primitiveId": "d7210294dcdc6969",
+      "designator": "R4",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 960,
+      "y": 730,
+      "role": "分压下臂"
+    },
+    {
+      "primitiveId": "9b1d3617efb81f5b",
+      "designator": "U1",
+      "lcsc_id": "C2904381",
+      "name": "LMV321",
+      "value": "LMV321",
+      "x": 720,
+      "y": 670,
+      "role": "参考电压跟随器"
+    },
+    {
+      "primitiveId": "d56ce08154128fa8",
+      "designator": "C3",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 960,
+      "y": 670,
+      "role": "U1 去耦"
+    },
+    {
+      "primitiveId": "76c5e9dacd77f0a0",
+      "designator": "R5",
+      "lcsc_id": "C7436384",
+      "name": "LRBM25GGER010",
+      "value": "10mΩ",
+      "x": 200,
+      "y": 470,
+      "role": "10mΩ 采样电阻"
+    },
+    {
+      "primitiveId": "c515d57e5788e3a9",
+      "designator": "U2",
+      "lcsc_id": "C131913",
+      "name": "INA199A2DCKR",
+      "value": "INA199A2DCKR",
+      "x": 440,
+      "y": 470,
+      "role": "电流检测放大器"
+    },
+    {
+      "primitiveId": "13c43eb145fe9b85",
+      "designator": "C4",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 200,
+      "y": 410,
+      "role": "U2 去耦"
+    },
+    {
+      "primitiveId": "3161549107873a00",
+      "designator": "R6",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 440,
+      "y": 410,
+      "role": "电压分压上臂"
+    },
+    {
+      "primitiveId": "359587d4b4346f3b",
+      "designator": "R7",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 200,
+      "y": 350,
+      "role": "电压分压下臂"
+    },
+    {
+      "primitiveId": "4a0ada545a499454",
+      "designator": "C5",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 440,
+      "y": 350,
+      "role": "ADC 滤波"
+    },
+    {
+      "primitiveId": "a6a55f7978739858",
+      "designator": "J3",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "value": "KF301-2P",
+      "x": 720,
+      "y": 470,
+      "role": "MCU 电源接口"
+    },
+    {
+      "primitiveId": "c6a028dd3765762f",
+      "designator": "J4",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "value": "KF301-2P",
+      "x": 960,
+      "y": 470,
+      "role": "ADC 采样接口"
+    },
+    {
+      "primitiveId": "fd4293e1bf6f8e29",
+      "designator": "J5",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "value": "KF301-2P",
+      "x": 720,
+      "y": 410,
+      "role": "OLED I2C 接口"
+    },
+    {
+      "primitiveId": "233436f33a67d36f",
+      "designator": "R8",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 960,
+      "y": 410,
+      "role": "按键上拉"
+    },
+    {
+      "primitiveId": "5402c0fb0efb2823",
+      "designator": "C6",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 720,
+      "y": 350,
+      "role": "MCU 去耦"
+    },
+    {
+      "primitiveId": "af79dac7f33563d0",
+      "designator": "U3",
+      "lcsc_id": "C2904381",
+      "name": "LMV321",
+      "value": "LMV321",
+      "x": 960,
+      "y": 350,
+      "role": "预留运放（未用脚全部 NC X）"
+    }
+  ],
+  "wires_drawn": 0,
+  "used_pins": [],
+  "no_connect_pins": [],
+  "last_sch_drc": {
+    "passed": false,
+    "total": 6,
+    "counts": {
+      "warn:SHOWDANDLING": 6
+    },
+    "fatal": 0,
+    "errors": [
+      {
+        "type": "warn",
+        "rule": "SHOWDANDLING",
+        "primitives": [
+          {
+            "primitiveId": "0e87970333b376b2",
+            "sheet": "a48f957fdcfa5ebf",
+            "name": "$1N3"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "SHOWDANDLING",
+        "primitives": [
+          {
+            "primitiveId": "e8c95ef7692216d1",
+            "sheet": "a48f957fdcfa5ebf",
+            "name": "$1N5"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "SHOWDANDLING",
+        "primitives": [
+          {
+            "primitiveId": "319874bdc0fbb1fc",
+            "sheet": "a48f957fdcfa5ebf",
+            "name": "$1N46"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "SHOWDANDLING",
+        "primitives": [
+          {
+            "primitiveId": "8579d858203d1c63",
+            "sheet": "a48f957fdcfa5ebf",
+            "name": "$1N45"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "SHOWDANDLING",
+        "primitives": [
+          {
+            "primitiveId": "aaf9f210ad8f68e8",
+            "sheet": "a48f957fdcfa5ebf",
+            "name": "$1N44"
+          }
+        ]
+      },
+      {
+        "type": "warn",
+        "rule": "SHOWDANDLING",
+        "primitives": [
+          {
+            "primitiveId": "56de416cc642fb52",
+            "sheet": "a48f957fdcfa5ebf",
+            "name": "$1N34"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -63,6 +63,12 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("-o", "--out", default=None, help="工程输出目录（须纯英文短路径）")
     p_run.add_argument("--no-confirm", action="store_true", help="跳过确认点（全自动，不推荐）")
 
+    p_draw = sub.add_parser("draw", help="一句话画工程化原理图（真 Agent，只到原理图，不生成 PCB）")
+    p_draw.add_argument("wish", help="一句话诉求，例如：画一个 USB 简易电流表")
+    p_draw.add_argument("--provider", help="指定模型厂商（默认取配置里的 default_provider）")
+    p_draw.add_argument("-o", "--out", default=None, help="工程输出目录（须纯英文短路径）")
+    p_draw.add_argument("--no-confirm", action="store_true", help="跳过交互提问（全自动）")
+
     sub.add_parser("version", help="版本信息")
 
     args = parser.parse_args(argv)
@@ -78,6 +84,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_check(cfg, args)
     if args.command == "run":
         return _cmd_run(cfg, args)
+    if args.command == "draw":
+        return _cmd_draw(cfg, args)
     parser.print_help()
     return 1
 
@@ -307,6 +315,54 @@ def _cmd_run(cfg: Config, args: argparse.Namespace) -> int:
     state_path = out_dir / "session-state.json"
     if state_path.is_file():
         print(f"工程快照：{state_path}")
+    return 0
+
+
+def _cmd_draw(cfg: Config, args: argparse.Namespace) -> int:
+    """一句话 → 工程化原理图：走同一个真 AgentLoop，阶段链换成 STAGES_DRAW。"""
+    print(BANNER)
+    print(f"一句话诉求：{args.wish}\n")
+
+    eda = EDAClient(cfg)
+    detect = eda.detect()
+    if not detect.found:
+        print("❌ 未找到嘉立创EDA专业版 CLI，无法画图。", file=sys.stderr)
+        return 2
+
+    out_dir = Path(args.out) if args.out else cfg.workspace_dir / "draw"
+    try:
+        eda.check_path_safety(out_dir)
+    except Exception as exc:  # noqa: BLE001
+        print(f"❌ {exc}", file=sys.stderr)
+        return 2
+
+    try:
+        provider = select_provider(cfg, args.provider)
+    except LLMError as exc:
+        print(f"❌ {exc}", file=sys.stderr)
+        return 2
+
+    print(f"EDA 客户端：{detect.edition} {detect.version}")
+    print(f"模型厂商  ：{provider.label()}")
+    print(f"输出目录  ：{out_dir.resolve()}\n")
+
+    from .pipeline import run_draw  # 延迟导入，与 run 一致
+    ask = None if args.no_confirm else _cli_ask
+    trace = run_draw(cfg, eda, provider, args.wish, out_dir, on_ask=ask)
+    trace_path = out_dir / "trace.json"
+    trace.dump(trace_path)
+
+    verdict_file = out_dir / "draw-verdict.json"
+    print(f"\n运行轨迹：{trace_path}")
+    print(f"工具调用：{len(trace.tool_calls)} 次 / 阶段：{len(trace.stages)} 个 "
+          f"/ 收敛：{trace.converged} / 致命错误：{trace.drc_errors_final}")
+    if verdict_file.is_file():
+        v = json.loads(verdict_file.read_text(encoding="utf-8"))
+        print(f"工程：{v.get('project')} / 器件 {v.get('components')} / 短桩 {v.get('stubs')} "
+              f"/ NC X {v.get('nc_x')} / DRC 警告 {v.get('sch_drc', {}).get('warnings')}")
+        print("图片：")
+        for f in v.get("files") or []:
+            print(f"  - {f}")
     return 0
 
 

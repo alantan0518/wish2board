@@ -23,11 +23,13 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .agent import AgentLoop, ConfirmInterrupt, Stage, ToolDef, Trace
+from .cases import CASE_USB_AMMETER, expand_modules, get_case
 from .config import Config, rules_search_paths
 from .provider import Provider
 from .rules import RULES, parse_netlist
 from .rules.report import load_catalog, render, write_report
 from .tools import ComponentLibrary, EDAClient
+from .tools.engineer import SchematicEngineer
 from .tools.session import BoardSession
 
 # ---------- 阶段定义（决策②：两个确认点）----------
@@ -135,6 +137,69 @@ STAGES: list[Stage] = [
                        "verify_outputs", "write_acceptance", "ask_user"],
     ),
 ]
+
+# ---------- 只画原理图的阶段链（draw 命令用，同样是真 AgentLoop） ----------
+
+STAGES_DRAW: list[Stage] = [
+    Stage(
+        name="clarify",
+        instruction=(
+            "第 1 步·确认范围：本次任务只画【原理图】，不生成 PCB、不布线、不导出 Gerber。"
+            "用户诉求是画一张 USB 简易电流表。若关键参数缺失（例如是否要包含显示/按键模块），"
+            "最多用 ask_user 问 1 轮；非交互模式下 ask_user 会返回 answered=false，"
+            "此时按参考设计库的默认范围继续，并在最终说明里如实标注未经确认。"
+            "不要臆造器件型号或立创编号。"
+        ),
+        allowed_tools=["ask_user"],
+        max_turns=12,
+    ),
+    Stage(
+        name="design",
+        instruction=(
+            "第 2 步·设计拆解：必须调用 case_library 读取参考设计库，"
+            "理解「USB 简易电流表」有哪些功能分区、每个分区的作用、对外网名端口是什么、"
+            "以及哪些立创编号是已实机验证可放置的。"
+            "用中文向用户讲清楚每个模块为什么存在、模块之间靠什么网名对接。"
+            "然后决定采纳哪些模块：可以全选，也可以按需要裁剪（例如只画采样链路）。"
+            "参考设计库里的器件编号已实查验证，禁止自行编造新编号。"
+        ),
+        allowed_tools=["case_library", "ask_user"],
+        max_turns=14,
+    ),
+    Stage(
+        name="schematic",
+        instruction=(
+            "第 3 步·落图：调用 eda_engineer_schematic，传入你选定的 module_ids、"
+            "project_name（纯英文，不要空格/中文）、title，可选 net_overrides 调整网名。"
+            "该工具会自动完成：矩形分区框 + 标题、3V3/VBUS 电源符号、GND 地符号就近放置、"
+            "每个引脚 40mil 网名短桩（零跨模块长线）、菱形对外端口、未用脚打 X、"
+            "原理图 DRC 自验、网表逐脚审计、同会话导出 PNG + SVG。"
+            "参考设计库里含一颗预留运放，它的 5 个未使用引脚会由工具自动打 X，"
+            "请在报告里说明这条规范确实落地了。"
+            "你必须读工具返回的 sch_drc 与 pins_without_net，如实报告："
+            "哪些网名是等待其它模块对接的对外端口、警告属于语义悬空还是电气错误、"
+            "图片文件路径是什么。严禁谎报 DRC 清零，严禁说「画完了」却不给文件路径。"
+        ),
+        allowed_tools=["eda_engineer_schematic", "ask_user"],
+        max_turns=14,
+    ),
+]
+
+DRAW_SYSTEM_PROMPT = """你是 Wish2Board，一个面向 PCB 初学者的硬件开发 Agent。
+
+本次任务是【只画一张工程化原理图】，不是生成可打样的 PCB。画法标准来自用户提供的
+真实工程图 1.pdf：矩形功能分区框 + 标题、电源/地符号就近放置、每个引脚只画短桩
+并标网名、模块之间靠同名网络/菱形端口对接、未使用引脚一律打 X、去耦电容紧贴电源脚。
+
+硬性纪律：
+1. 不许编造立创编号、器件型号、库存。参考设计库 case_library 里的编号均已实机验证。
+2. 不许假装成功。DRC 有致命/错误就说有，警告属于语义悬空也要如实说明。
+3. LLM 只负责「设计意图」：选哪些模块、工程叫什么、网名要不要改。
+   坐标 / uuid / 引脚端点 / 栅格对齐一律由工具代码算，你不要自己算坐标。
+4. 说人话：用户是硬件新手，解释每个模块的作用与后果，不要堆术语。
+5. 最终回复必须给出工具返回的图片文件路径与逐脚网络审计结论。
+"""
+
 
 SYSTEM_PROMPT = """你是 Wish2Board，一个面向 PCB 初学者的硬件开发 Agent。
 
@@ -1075,8 +1140,108 @@ def build_tools(
         handler=_escalate_to_user,
     )
 
+    # ================= 工程化原理图（draw 命令的 Agent 能力） =================
+    # 设计意图来自参考设计库；几何 / 会话 / 落盘 / DRC 全由 SchematicEngineer 代码负责。
+    engineer_state: dict[str, Any] = {}
+
+    def _case_library(case_id: str = "usb_ammeter") -> dict[str, Any]:
+        case = get_case(case_id)
+        if not case.get("ok"):
+            return case
+        c = case["case"]
+        return {
+            "ok": True,
+            "case_id": c["case_id"],
+            "title": c["title"],
+            "reference": c["reference"],
+            "note": c["note"],
+            "verified_parts": {k: {"value": v["value"], "desc": v["desc"]}
+                               for k, v in c["parts"].items()},
+            "modules": [{"id": m["id"], "title": m["title"], "note": m["note"],
+                         "component_count": len(m["bom"]), "ports": m["ports"]}
+                        for m in c["modules"]],
+            "hint": ("把选中的模块 id 按顺序传给 eda_engineer_schematic 的 module_ids；"
+                     "全部模块 id 顺序即推荐的 2×2 分区布局顺序。"),
+        }
+
+    tools["case_library"] = ToolDef(
+        name="case_library",
+        description=(
+            "读取参考设计知识库。返回「USB 简易电流表」的功能分区清单、每个分区的器件数、"
+            "对外网名端口，以及已实机验证可放置的立创编号。设计原理图前必须先调用，"
+            "器件编号一律以这里为准，禁止自行编造。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "case_id": {"type": "string", "description": "案例 id，默认 usb_ammeter"},
+            },
+        },
+        handler=_case_library,
+    )
+
+    def _eda_engineer_schematic(
+        module_ids: list[str] | None = None,
+        modules: list[dict[str, Any]] | None = None,
+        project_name: str = "",
+        title: str = "USB 简易电流表",
+        net_overrides: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
+        if modules:
+            mods = modules
+        else:
+            ids = module_ids or [m["id"] for m in CASE_USB_AMMETER["modules"]]
+            mods = expand_modules(ids)
+        if not project_name:
+            project_name = f"W2B-USBAmmeter-{time.strftime('%m%d-%H%M%S')}"
+        # EDA 官方 FAQ：工程名/路径含中文或空格会写入失败
+        safe = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in project_name)
+        if not any(ch.isalnum() for ch in safe):
+            safe = f"W2B-USBAmmeter-{time.strftime('%m%d-%H%M%S')}"
+        eng = SchematicEngineer(cfg, eda, lib, session, out_dir)
+        verdict = eng.build(mods, safe, title, net_overrides)
+        engineer_state.clear()
+        engineer_state.update(verdict)
+        return verdict
+
+    tools["eda_engineer_schematic"] = ToolDef(
+        name="eda_engineer_schematic",
+        description=(
+            "按工程化标准把设计意图画成真实嘉立创EDA原理图并导出 PNG/SVG。"
+            "代码自动完成：矩形功能分区框+标题、3V3/VBUS 电源符号与 GND 地符号就近放置、"
+            "每个引脚 40mil 网名短桩（不画跨模块长线）、菱形对外端口、未用脚打 X、"
+            "等待画布一致性与落盘、原理图 DRC、网表逐脚审计、同会话导出图片。"
+            "LLM 只传意图：选哪些模块、工程名、标题、可选网名覆盖。"
+            "返回 ok / components / stubs / nc_x / sch_drc / pins_without_net / files。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "module_ids": {
+                    "type": "array", "items": {"type": "string"},
+                    "description": "从 case_library 选中的模块 id 列表；不传则画全部 4 个分区",
+                },
+                "modules": {
+                    "type": "array", "items": {"type": "object"},
+                    "description": "高级：完全自定义模块意图（需含 id/title/note/bom/pin_nets/ports），"
+                                   "传了则忽略 module_ids",
+                },
+                "project_name": {
+                    "type": "string",
+                    "description": "EDA 工程名，必须纯英文/数字/连字符，不含空格与中文",
+                },
+                "title": {"type": "string", "description": "图纸标题文字（可中文）"},
+                "net_overrides": {
+                    "type": "object",
+                    "description": "可选：网名重命名映射 {原网名: 新网名}",
+                },
+            },
+        },
+        handler=_eda_engineer_schematic,
+    )
+
     gates = {"last_drc": last_drc, "last_route": last_route, "last_scan": last_scan,
-             "verify_outputs": _verify_outputs}
+             "verify_outputs": _verify_outputs, "last_engineer": engineer_state}
     return tools, gates
 
 
@@ -1163,5 +1328,62 @@ def run_wish(
     audit = lib.audit()
     (out_dir / "bom-audit.json").write_text(
         json.dumps(audit, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return trace
+
+
+def run_draw(
+    cfg: Config,
+    eda: EDAClient,
+    provider: Provider,
+    wish: str,
+    out_dir: Path,
+    on_confirm: Callable[[ConfirmInterrupt], bool] | None = None,
+    on_ask: Callable[[str, list[str]], str] | None = None,
+    verbose: bool = True,
+) -> Trace:
+    """只画原理图的 Agent 链路：同样的真 AgentLoop + LLM 自主决策，阶段链换成 STAGES_DRAW。
+
+    与 run_wish 的区别：不做 PCB / 布线 / Gerber，交付物是工程化原理图 PNG+SVG。
+    收敛状态按 eda_engineer_schematic 的代码实测硬闸门覆写（不信 LLM 自述）。
+    """
+    out_dir.mkdir(parents=True, exist_ok=True)
+    eda.check_path_safety(out_dir)
+
+    session = BoardSession(eda, out_dir)
+    lib = ComponentLibrary(eda, whitelist_path=cfg.component_whitelist,
+                           session_id=None)
+    tools, gates = build_tools(cfg, eda, lib, session, out_dir, on_ask=on_ask)
+
+    loop = AgentLoop(
+        cfg=cfg,
+        tools=tools,
+        stages=STAGES_DRAW,
+        system_prompt=DRAW_SYSTEM_PROMPT,
+        provider_name=provider.spec.name,
+        on_confirm=on_confirm,
+        verbose=verbose,
+    )
+    try:
+        trace = loop.run(wish)
+    finally:
+        try:
+            session.dump_state()
+        except Exception:  # noqa: BLE001
+            pass
+
+    verdict = gates.get("last_engineer") or {}
+    drc = verdict.get("sch_drc") or {}
+    hard = (drc.get("fatal") or 0) + (drc.get("errors") or 0)
+    trace.drc_errors_final = hard
+    # 用户明确：DRC 面板的「警告」不是错误；只有致命/错误才阻塞交付。
+    trace.converged = bool(
+        verdict.get("ok")
+        and hard == 0
+        and not verdict.get("pins_without_net")
+        and not verdict.get("unresolved_pins")
+    )
+    (out_dir / "draw-verdict.json").write_text(
+        json.dumps(verdict, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
     )
     return trace

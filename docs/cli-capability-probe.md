@@ -1627,3 +1627,68 @@ U4 INA199A2 电流检测放大；C7/C8 去耦、R6 10mR 采样；J1/J2/J3 三个
 全幅 PNG / SVG / 电路放大 PNG / `对比-真实vs工程化重做.png`）；
 脚本 `tests/probes/run-eng-schematic-1209.py`、`eng-sch-decorate.js`、
 `diagnose-eng-drc.js`（导出复用 `export-sch-image.js`）。
+
+---
+
+## Phase 10 · Agent 自主画工程化原理图（2026-12-09 15:04，`draw` 命令）
+
+用户「用 Wish2Board Agent 给我画一个 USB 简易电流表」——前几轮均为助手写死脚本代跑，
+本轮**首次让 AgentLoop 自己跑**（DeepSeek 自主决策）。为让它画得出真实标准，先做产品化改造：
+
+- 新增 `wish2board/cases.py` 参考设计知识库（4 分区 / 22 器件 / 逐脚网名 / 对外端口），
+  全部采用已实机验证可放置的立创编号；只存【意图】，不含坐标 / uuid。
+- 新增 `wish2board/tools/engineer.py` 的 `SchematicEngineer`：LLM 只传
+  `module_ids` / 工程名 / `title` / `net_overrides`，代码完成全部几何与自验。
+- `eng-sch-decorate.js`、`export-sch-image.js` 入包到 `wish2board/tools/js/`。
+- `pipeline.py` 注册 `case_library` / `eda_engineer_schematic` 两个工具，
+  新增 `STAGES_DRAW` 与 `run_draw()`；`cli.py` 新增 `draw` 子命令。
+  **`run` 的 8 阶段 PCB 全链路完全不动**（赛事主链路保持完整）。
+
+### 真跑结果（交付版）
+
+```
+python -m wish2board draw "画一个USB简易电流表" --no-confirm -o C:/w2b-run/agent-draw-final-1209
+```
+
+trace：4 次工具调用（ask_user×2 / case_library / eda_engineer_schematic）、3 阶段、
+`converged=true`、`drc_errors_final=0`。LLM 自主选择全部 4 个分区、自主命名 `USB-CurrentMeter`，
+并如实报告「DRC 没有清零，有 6 条警告」。
+
+工程 `USB-CurrentMeter`：22 器件 / 49 网名短桩 / 11 Power + 17 Ground 符号 /
+11 菱形端口 / 5 个 NC X / 54 脚逐脚审计 0 空网络 / 15 个网名。
+区域回读 `{Text:9, Rectangle:4, NetFlag:28, Polygon:11, Wire:49, NetLabel:21, Component:22}`。
+
+### 翻车 #21：短桩非主轴坐标不得栅格化
+
+`_stub_end` 把 px 与 py 都 `round(v/10)*10` → 引脚原坐标非 10 倍数时导线变斜线，
+触发 `WIRE_GEOMETRY_INVALID`。修法：**只栅格化引出方向上的坐标**，横向坐标保持引脚原值。
+
+### 翻车 #22：NC 脚被误判为「无网络缺陷」
+
+预留运放 U3 五脚打 X 后网表自然无网名，第一版审计把它们算进 `pins_without_net`，
+导致 `converged=false`。修法：审计接受 `nc_pins`，把 X 脚单列 `nc_confirmed`，
+只有真正「该连未连」的脚才算缺陷。
+
+### 翻车 #23：`open_project` 偶发 90s REQUEST_TIMEOUT
+
+客户端工程数较多时，`ensure_project` 的第二次 `open_project(documentUuid)` 偶发超时。
+`engineer.build` 加 3 次重试，每次换干净工程名，避免复用超时留下的半成品工程。
+
+### 如实保留的 6 条警告
+
+全部为 `SHOWDANDLING`：`CC1` / `CC2` / `VBUS_SENSE` / `KEY` / `OLED_SDA` / `OLED_SCL`
+等对外网名只在本图出现一次、等待其它模块用同名网名对接；真实 `1.pdf` 的端口同样悬空。
+**致命 0 / 错误 0**，故不为了凑 0 强行改图。
+
+### 仍存在的差距（对照 1.pdf）
+
+1. 真实图 9 个分区铺满全页，本版 4 分区占上半页、下半留白大
+2. 主控 / Type-C / LDO 实体芯片未画，用「2P 接口端子 + 网名端口」表达模块边界（子页展开）
+3. Source 网名标签无字号 / 位置控制，芯片同侧多脚网名仍有轻微重叠；
+   菱形只能外移 60mil 与网名错开，个别飘出框外显得悬浮
+4. 菱形无真实图 `PA1 ◇ ADC_CURRENT` 的对端 / 本端双标；电阻未竖直放置
+
+证据：`docs/evidence/agent-draw-1209/`（全幅 PNG / SVG / 电路放大 PNG /
+`对比-1pdf真实全图vs-Agent生成.png` / `trace.json` / `draw-verdict.json` /
+`engineer-result.json` / `session-state.json`）；单测 `tests/test_draw_pipeline.py`
+（新增 10 条，全量 **76 passed + 1 skipped**）。

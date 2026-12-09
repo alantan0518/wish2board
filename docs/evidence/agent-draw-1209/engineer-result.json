@@ -1,0 +1,2379 @@
+{
+  "started_at": "2026-12-09T15:26:26",
+  "standard": "1.pdf：分区框 / 电源地符号 / 网名短桩 / 菱形端口 / NC X",
+  "steps": {
+    "project": {
+      "session": "7eb8aebf-c38c-472e-b727-12341b95fcf3",
+      "ok": true,
+      "projectUuid": "8ef37a7cee9c42a8aad10343ee367a24",
+      "created": true,
+      "schematic": "Schematic1",
+      "page": "P1",
+      "pcb": "PCB1",
+      "board": "Board1"
+    },
+    "decorate": {
+      "ok": true,
+      "results": [
+        {
+          "i": 0,
+          "kind": "flag",
+          "tag": "J1.1/VBUS",
+          "ok": true,
+          "value": "{\"primitiveId\":\"ca63490c346d49f9\"}"
+        },
+        {
+          "i": 1,
+          "kind": "flag",
+          "tag": "J1.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8f5676eb16d81dd5\"}"
+        },
+        {
+          "i": 2,
+          "kind": "poly",
+          "tag": "port/CC1",
+          "ok": true,
+          "value": "{\"primitiveId\":\"4403908f66f6cac6\"}"
+        },
+        {
+          "i": 3,
+          "kind": "flag",
+          "tag": "R1.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"e7b6e564f5393185\"}"
+        },
+        {
+          "i": 4,
+          "kind": "poly",
+          "tag": "port/CC2",
+          "ok": true,
+          "value": "{\"primitiveId\":\"b201000829e8c5f8\"}"
+        },
+        {
+          "i": 5,
+          "kind": "flag",
+          "tag": "R2.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"f1015b0a901a5336\"}"
+        },
+        {
+          "i": 6,
+          "kind": "flag",
+          "tag": "C1.1/VBUS",
+          "ok": true,
+          "value": "{\"primitiveId\":\"78f0add73faa489e\"}"
+        },
+        {
+          "i": 7,
+          "kind": "flag",
+          "tag": "C1.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"cf40ad6543f42ebb\"}"
+        },
+        {
+          "i": 8,
+          "kind": "flag",
+          "tag": "C2.1/3V3",
+          "ok": true,
+          "value": "{\"primitiveId\":\"a637ef55157da60f\"}"
+        },
+        {
+          "i": 9,
+          "kind": "flag",
+          "tag": "C2.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8513126adbd36c04\"}"
+        },
+        {
+          "i": 10,
+          "kind": "flag",
+          "tag": "J2.1/VBUS",
+          "ok": true,
+          "value": "{\"primitiveId\":\"b32cba35fea94c38\"}"
+        },
+        {
+          "i": 11,
+          "kind": "flag",
+          "tag": "J2.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"5c72647138bf2239\"}"
+        },
+        {
+          "i": 12,
+          "kind": "flag",
+          "tag": "R3.1/3V3",
+          "ok": true,
+          "value": "{\"primitiveId\":\"426747638760cf21\"}"
+        },
+        {
+          "i": 13,
+          "kind": "flag",
+          "tag": "R4.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"dd0bc418e700973d\"}"
+        },
+        {
+          "i": 14,
+          "kind": "poly",
+          "tag": "port/VREF_BUF",
+          "ok": true,
+          "value": "{\"primitiveId\":\"070a3b6cd0f2d6f2\"}"
+        },
+        {
+          "i": 15,
+          "kind": "flag",
+          "tag": "U1.5/3V3",
+          "ok": true,
+          "value": "{\"primitiveId\":\"fc7074b74398bd8f\"}"
+        },
+        {
+          "i": 16,
+          "kind": "flag",
+          "tag": "U1.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"9c39a25419c42eb9\"}"
+        },
+        {
+          "i": 17,
+          "kind": "flag",
+          "tag": "C3.1/3V3",
+          "ok": true,
+          "value": "{\"primitiveId\":\"083a8dc3e542e159\"}"
+        },
+        {
+          "i": 18,
+          "kind": "flag",
+          "tag": "C3.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"199d945d1f58aec2\"}"
+        },
+        {
+          "i": 19,
+          "kind": "poly",
+          "tag": "port/IN_PLUS",
+          "ok": true,
+          "value": "{\"primitiveId\":\"3db027c9f4006e46\"}"
+        },
+        {
+          "i": 20,
+          "kind": "poly",
+          "tag": "port/IN_MINUS",
+          "ok": true,
+          "value": "{\"primitiveId\":\"737c38e07f176ea4\"}"
+        },
+        {
+          "i": 21,
+          "kind": "flag",
+          "tag": "U2.1/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"169372442c61092e\"}"
+        },
+        {
+          "i": 22,
+          "kind": "flag",
+          "tag": "U2.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"d51f8aa4daf5b32b\"}"
+        },
+        {
+          "i": 23,
+          "kind": "flag",
+          "tag": "U2.3/3V3",
+          "ok": true,
+          "value": "{\"primitiveId\":\"dc78cf52769625e1\"}"
+        },
+        {
+          "i": 24,
+          "kind": "poly",
+          "tag": "port/ADC_CURRENT",
+          "ok": true,
+          "value": "{\"primitiveId\":\"106dc28516d01488\"}"
+        },
+        {
+          "i": 25,
+          "kind": "flag",
+          "tag": "C4.1/3V3",
+          "ok": true,
+          "value": "{\"primitiveId\":\"f849a668efc56b78\"}"
+        },
+        {
+          "i": 26,
+          "kind": "flag",
+          "tag": "C4.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"9e02d445c592c407\"}"
+        },
+        {
+          "i": 27,
+          "kind": "poly",
+          "tag": "port/VBUS_SENSE",
+          "ok": true,
+          "value": "{\"primitiveId\":\"cae5bb26c20d20cb\"}"
+        },
+        {
+          "i": 28,
+          "kind": "poly",
+          "tag": "port/ADC_VOLTAGE",
+          "ok": true,
+          "value": "{\"primitiveId\":\"f43289358ee850a8\"}"
+        },
+        {
+          "i": 29,
+          "kind": "flag",
+          "tag": "R7.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"40413e181594ad38\"}"
+        },
+        {
+          "i": 30,
+          "kind": "flag",
+          "tag": "C5.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"686dcc9a60bc10ac\"}"
+        },
+        {
+          "i": 31,
+          "kind": "flag",
+          "tag": "J3.1/3V3",
+          "ok": true,
+          "value": "{\"primitiveId\":\"d288ad7824c88b37\"}"
+        },
+        {
+          "i": 32,
+          "kind": "flag",
+          "tag": "J3.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"c51eabf0df859403\"}"
+        },
+        {
+          "i": 33,
+          "kind": "poly",
+          "tag": "port/OLED_SDA",
+          "ok": true,
+          "value": "{\"primitiveId\":\"e7b7c1ede3351f3e\"}"
+        },
+        {
+          "i": 34,
+          "kind": "poly",
+          "tag": "port/OLED_SCL",
+          "ok": true,
+          "value": "{\"primitiveId\":\"88c3279f9285160a\"}"
+        },
+        {
+          "i": 35,
+          "kind": "poly",
+          "tag": "port/KEY",
+          "ok": true,
+          "value": "{\"primitiveId\":\"c025f002ced71d12\"}"
+        },
+        {
+          "i": 36,
+          "kind": "flag",
+          "tag": "R8.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"fc3c92cbad0ee6a1\"}"
+        },
+        {
+          "i": 37,
+          "kind": "flag",
+          "tag": "C6.1/3V3",
+          "ok": true,
+          "value": "{\"primitiveId\":\"15f6a5ebb1319341\"}"
+        },
+        {
+          "i": 38,
+          "kind": "flag",
+          "tag": "C6.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"47f9273e84a391a6\"}"
+        },
+        {
+          "i": 39,
+          "kind": "nc",
+          "tag": "NC/U3.2",
+          "ok": true,
+          "value": "{\"primitiveId\":\"af79dac7f33563d0\",\"pinId\":\"af79dac7f33563d0-e3\",\"noConnect\":true}"
+        },
+        {
+          "i": 40,
+          "kind": "nc",
+          "tag": "NC/U3.5",
+          "ok": true,
+          "value": "{\"primitiveId\":\"af79dac7f33563d0\",\"pinId\":\"af79dac7f33563d0-e7\",\"noConnect\":true}"
+        },
+        {
+          "i": 41,
+          "kind": "nc",
+          "tag": "NC/U3.4",
+          "ok": true,
+          "value": "{\"primitiveId\":\"af79dac7f33563d0\",\"pinId\":\"af79dac7f33563d0-e11\",\"noConnect\":true}"
+        },
+        {
+          "i": 42,
+          "kind": "nc",
+          "tag": "NC/U3.3",
+          "ok": true,
+          "value": "{\"primitiveId\":\"af79dac7f33563d0\",\"pinId\":\"af79dac7f33563d0-e15\",\"noConnect\":true}"
+        },
+        {
+          "i": 43,
+          "kind": "nc",
+          "tag": "NC/U3.1",
+          "ok": true,
+          "value": "{\"primitiveId\":\"af79dac7f33563d0\",\"pinId\":\"af79dac7f33563d0-e19\",\"noConnect\":true}"
+        },
+        {
+          "i": 44,
+          "kind": "rect",
+          "tag": "分区框/power",
+          "ok": true,
+          "value": "{\"primitiveId\":\"0184e2521e51a8b9\"}"
+        },
+        {
+          "i": 45,
+          "kind": "text",
+          "tag": "标题/power",
+          "ok": true,
+          "value": "{\"primitiveId\":\"b2eca2d56879c303\"}"
+        },
+        {
+          "i": 46,
+          "kind": "text",
+          "tag": "说明/power",
+          "ok": true,
+          "value": "{\"primitiveId\":\"3dd081d62c510edf\"}"
+        },
+        {
+          "i": 47,
+          "kind": "rect",
+          "tag": "分区框/vref",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8537865eafc5c144\"}"
+        },
+        {
+          "i": 48,
+          "kind": "text",
+          "tag": "标题/vref",
+          "ok": true,
+          "value": "{\"primitiveId\":\"20b695a9a7cb4f6e\"}"
+        },
+        {
+          "i": 49,
+          "kind": "text",
+          "tag": "说明/vref",
+          "ok": true,
+          "value": "{\"primitiveId\":\"ed96e804c5a741c9\"}"
+        },
+        {
+          "i": 50,
+          "kind": "rect",
+          "tag": "分区框/sense",
+          "ok": true,
+          "value": "{\"primitiveId\":\"571f84b8488ee79a\"}"
+        },
+        {
+          "i": 51,
+          "kind": "text",
+          "tag": "标题/sense",
+          "ok": true,
+          "value": "{\"primitiveId\":\"033ce090531a6d96\"}"
+        },
+        {
+          "i": 52,
+          "kind": "text",
+          "tag": "说明/sense",
+          "ok": true,
+          "value": "{\"primitiveId\":\"c4fb1d0a9406acea\"}"
+        },
+        {
+          "i": 53,
+          "kind": "rect",
+          "tag": "分区框/mcu",
+          "ok": true,
+          "value": "{\"primitiveId\":\"7f1b5dd1da1c7a8e\"}"
+        },
+        {
+          "i": 54,
+          "kind": "text",
+          "tag": "标题/mcu",
+          "ok": true,
+          "value": "{\"primitiveId\":\"addad031f79f2d9a\"}"
+        },
+        {
+          "i": 55,
+          "kind": "text",
+          "tag": "说明/mcu",
+          "ok": true,
+          "value": "{\"primitiveId\":\"3cd7681db2b3238e\"}"
+        },
+        {
+          "i": 56,
+          "kind": "text",
+          "tag": "图纸标题",
+          "ok": true,
+          "value": "{\"primitiveId\":\"719f18e3e27bd17f\"}"
+        },
+        {
+          "i": 57,
+          "kind": "setname",
+          "tag": "name/J1",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"c1892870eeb3d95e\",\"designator\":\"J1\"}"
+        },
+        {
+          "i": 58,
+          "kind": "setname",
+          "tag": "name/R1",
+          "before": {
+            "name": "={Value}",
+            "value": "10kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"d1e2085224d60258\",\"designator\":\"R1\"}"
+        },
+        {
+          "i": 59,
+          "kind": "setname",
+          "tag": "name/R2",
+          "before": {
+            "name": "={Value}",
+            "value": "10kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"3251f8fe766bf558\",\"designator\":\"R2\"}"
+        },
+        {
+          "i": 60,
+          "kind": "setname",
+          "tag": "name/C1",
+          "before": {
+            "name": "2F01MC104X3M0D0",
+            "value": "100nF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"b8ac349d589ec56f\",\"designator\":\"C1\"}"
+        },
+        {
+          "i": 61,
+          "kind": "setname",
+          "tag": "name/C2",
+          "before": {
+            "name": "2F01MC104X3M0D0",
+            "value": "100nF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"b38e17aeb8c5bbcd\",\"designator\":\"C2\"}"
+        },
+        {
+          "i": 62,
+          "kind": "setname",
+          "tag": "name/J2",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"e12cc3df5288c08b\",\"designator\":\"J2\"}"
+        },
+        {
+          "i": 63,
+          "kind": "setname",
+          "tag": "name/R3",
+          "before": {
+            "name": "={Value}",
+            "value": "10kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"52ccfd6a1ced32aa\",\"designator\":\"R3\"}"
+        },
+        {
+          "i": 64,
+          "kind": "setname",
+          "tag": "name/R4",
+          "before": {
+            "name": "={Value}",
+            "value": "10kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"d7210294dcdc6969\",\"designator\":\"R4\"}"
+        },
+        {
+          "i": 65,
+          "kind": "setname",
+          "tag": "name/U1",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"9b1d3617efb81f5b\",\"designator\":\"U1\"}"
+        },
+        {
+          "i": 66,
+          "kind": "setname",
+          "tag": "name/C3",
+          "before": {
+            "name": "2F01MC104X3M0D0",
+            "value": "100nF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"d56ce08154128fa8\",\"designator\":\"C3\"}"
+        },
+        {
+          "i": 67,
+          "kind": "setname",
+          "tag": "name/R5",
+          "before": {
+            "name": "={Value}",
+            "value": "10mΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"76c5e9dacd77f0a0\",\"designator\":\"R5\"}"
+        },
+        {
+          "i": 68,
+          "kind": "setname",
+          "tag": "name/U2",
+          "before": {
+            "name": "INA199A2DCKR"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"c515d57e5788e3a9\",\"designator\":\"U2\"}"
+        },
+        {
+          "i": 69,
+          "kind": "setname",
+          "tag": "name/C4",
+          "before": {
+            "name": "2F01MC104X3M0D0",
+            "value": "100nF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"13c43eb145fe9b85\",\"designator\":\"C4\"}"
+        },
+        {
+          "i": 70,
+          "kind": "setname",
+          "tag": "name/R6",
+          "before": {
+            "name": "={Value}",
+            "value": "10kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"3161549107873a00\",\"designator\":\"R6\"}"
+        },
+        {
+          "i": 71,
+          "kind": "setname",
+          "tag": "name/R7",
+          "before": {
+            "name": "={Value}",
+            "value": "10kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"359587d4b4346f3b\",\"designator\":\"R7\"}"
+        },
+        {
+          "i": 72,
+          "kind": "setname",
+          "tag": "name/C5",
+          "before": {
+            "name": "2F01MC104X3M0D0",
+            "value": "100nF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"4a0ada545a499454\",\"designator\":\"C5\"}"
+        },
+        {
+          "i": 73,
+          "kind": "setname",
+          "tag": "name/J3",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"a6a55f7978739858\",\"designator\":\"J3\"}"
+        },
+        {
+          "i": 74,
+          "kind": "setname",
+          "tag": "name/J4",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"c6a028dd3765762f\",\"designator\":\"J4\"}"
+        },
+        {
+          "i": 75,
+          "kind": "setname",
+          "tag": "name/J5",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"fd4293e1bf6f8e29\",\"designator\":\"J5\"}"
+        },
+        {
+          "i": 76,
+          "kind": "setname",
+          "tag": "name/R8",
+          "before": {
+            "name": "={Value}",
+            "value": "10kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"233436f33a67d36f\",\"designator\":\"R8\"}"
+        },
+        {
+          "i": 77,
+          "kind": "setname",
+          "tag": "name/C6",
+          "before": {
+            "name": "2F01MC104X3M0D0",
+            "value": "100nF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"5402c0fb0efb2823\",\"designator\":\"C6\"}"
+        },
+        {
+          "i": 78,
+          "kind": "setname",
+          "tag": "name/U3",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"af79dac7f33563d0\",\"designator\":\"U3\"}"
+        }
+      ],
+      "errors": [],
+      "consistent": {
+        "ok": true,
+        "timeout": false,
+        "startTime": 1796801353772,
+        "endTime": 1796801354003
+      },
+      "persist": {
+        "ok": true,
+        "value": {
+          "notApplicable": true,
+          "waitedMs": 0
+        }
+      }
+    },
+    "verify_first": {
+      "region": {
+        "errors": [],
+        "wireCount": 49,
+        "wireNets": [
+          "",
+          "",
+          "CC1",
+          "",
+          "CC2",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "VREF_1V65",
+          "VREF_1V65",
+          "",
+          "VREF_1V65",
+          "VREF_BUF",
+          "VREF_BUF",
+          "",
+          "",
+          "",
+          "",
+          "IN_PLUS",
+          "IN_MINUS",
+          "",
+          "",
+          "",
+          "IN_PLUS",
+          "IN_MINUS",
+          "ADC_CURRENT",
+          "",
+          "",
+          "VBUS_SENSE",
+          "ADC_VOLTAGE",
+          "ADC_VOLTAGE",
+          "",
+          "ADC_VOLTAGE",
+          "",
+          "",
+          "",
+          "ADC_CURRENT",
+          "ADC_VOLTAGE",
+          "OLED_SDA",
+          "OLED_SCL",
+          "KEY",
+          "",
+          "",
+          ""
+        ],
+        "region": {
+          "total": 144,
+          "stats": {
+            "Text": 9,
+            "Rectangle": 4,
+            "NetFlag": 28,
+            "Polygon": 11,
+            "Wire": 49,
+            "NetLabel": 21,
+            "Component": 22
+          },
+          "wireCount": 49
+        },
+        "drc": {
+          "passed": false,
+          "total": 6,
+          "counts": {
+            "warn:SHOWDANDLING": 6
+          },
+          "fatal": 0,
+          "errors": [
+            {
+              "type": "warn",
+              "rule": "SHOWDANDLING",
+              "primitives": [
+                {
+                  "primitiveId": "0e87970333b376b2",
+                  "sheet": "a48f957fdcfa5ebf",
+                  "name": "$1N3"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "SHOWDANDLING",
+              "primitives": [
+                {
+                  "primitiveId": "e8c95ef7692216d1",
+                  "sheet": "a48f957fdcfa5ebf",
+                  "name": "$1N5"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "SHOWDANDLING",
+              "primitives": [
+                {
+                  "primitiveId": "319874bdc0fbb1fc",
+                  "sheet": "a48f957fdcfa5ebf",
+                  "name": "$1N46"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "SHOWDANDLING",
+              "primitives": [
+                {
+                  "primitiveId": "8579d858203d1c63",
+                  "sheet": "a48f957fdcfa5ebf",
+                  "name": "$1N45"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "SHOWDANDLING",
+              "primitives": [
+                {
+                  "primitiveId": "aaf9f210ad8f68e8",
+                  "sheet": "a48f957fdcfa5ebf",
+                  "name": "$1N44"
+                }
+              ]
+            },
+            {
+              "type": "warn",
+              "rule": "SHOWDANDLING",
+              "primitives": [
+                {
+                  "primitiveId": "56de416cc642fb52",
+                  "sheet": "a48f957fdcfa5ebf",
+                  "name": "$1N34"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "sch_drc": {
+        "passed": false,
+        "total": 6,
+        "counts": {
+          "warn:SHOWDANDLING": 6
+        },
+        "fatal": 0,
+        "errors": [
+          {
+            "type": "warn",
+            "rule": "SHOWDANDLING",
+            "primitives": [
+              {
+                "primitiveId": "0e87970333b376b2",
+                "sheet": "a48f957fdcfa5ebf",
+                "name": "$1N3"
+              }
+            ]
+          },
+          {
+            "type": "warn",
+            "rule": "SHOWDANDLING",
+            "primitives": [
+              {
+                "primitiveId": "e8c95ef7692216d1",
+                "sheet": "a48f957fdcfa5ebf",
+                "name": "$1N5"
+              }
+            ]
+          },
+          {
+            "type": "warn",
+            "rule": "SHOWDANDLING",
+            "primitives": [
+              {
+                "primitiveId": "319874bdc0fbb1fc",
+                "sheet": "a48f957fdcfa5ebf",
+                "name": "$1N46"
+              }
+            ]
+          },
+          {
+            "type": "warn",
+            "rule": "SHOWDANDLING",
+            "primitives": [
+              {
+                "primitiveId": "8579d858203d1c63",
+                "sheet": "a48f957fdcfa5ebf",
+                "name": "$1N45"
+              }
+            ]
+          },
+          {
+            "type": "warn",
+            "rule": "SHOWDANDLING",
+            "primitives": [
+              {
+                "primitiveId": "aaf9f210ad8f68e8",
+                "sheet": "a48f957fdcfa5ebf",
+                "name": "$1N44"
+              }
+            ]
+          },
+          {
+            "type": "warn",
+            "rule": "SHOWDANDLING",
+            "primitives": [
+              {
+                "primitiveId": "56de416cc642fb52",
+                "sheet": "a48f957fdcfa5ebf",
+                "name": "$1N34"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "images": [
+      "C:\\w2b-run\\agent-draw-final-1209\\schematic\\USB-CurrentMeter.png",
+      "C:\\w2b-run\\agent-draw-final-1209\\schematic\\USB-CurrentMeter.svg"
+    ]
+  },
+  "project": "USB-CurrentMeter",
+  "title": "USB 简易电流表",
+  "modules": [
+    "USB 输入与电源  USB INPUT & POWER",
+    "1.65V 参考电压  VREF",
+    "电流 / 电压采样  CURRENT & VOLTAGE SENSE",
+    "主控 / 显示 / 按键  MCU & OLED"
+  ],
+  "net_overrides": {},
+  "bom": {
+    "J1": {
+      "primitiveId": "c1892870eeb3d95e",
+      "designator": "J1",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "value": "KF301-2P",
+      "x": 200,
+      "y": 730,
+      "role": "USB VBUS 输入接口"
+    },
+    "R1": {
+      "primitiveId": "d1e2085224d60258",
+      "designator": "R1",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 440,
+      "y": 730,
+      "role": "CC1 下拉"
+    },
+    "R2": {
+      "primitiveId": "3251f8fe766bf558",
+      "designator": "R2",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 200,
+      "y": 670,
+      "role": "CC2 下拉"
+    },
+    "C1": {
+      "primitiveId": "b8ac349d589ec56f",
+      "designator": "C1",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 440,
+      "y": 670,
+      "role": "VBUS 输入去耦"
+    },
+    "C2": {
+      "primitiveId": "b38e17aeb8c5bbcd",
+      "designator": "C2",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 200,
+      "y": 610,
+      "role": "3V3 输出去耦"
+    },
+    "J2": {
+      "primitiveId": "e12cc3df5288c08b",
+      "designator": "J2",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "value": "KF301-2P",
+      "x": 440,
+      "y": 610,
+      "role": "LDO 电源子页接口"
+    },
+    "R3": {
+      "primitiveId": "52ccfd6a1ced32aa",
+      "designator": "R3",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 720,
+      "y": 730,
+      "role": "分压上臂"
+    },
+    "R4": {
+      "primitiveId": "d7210294dcdc6969",
+      "designator": "R4",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 960,
+      "y": 730,
+      "role": "分压下臂"
+    },
+    "U1": {
+      "primitiveId": "9b1d3617efb81f5b",
+      "designator": "U1",
+      "lcsc_id": "C2904381",
+      "name": "LMV321",
+      "value": "LMV321",
+      "x": 720,
+      "y": 670,
+      "role": "参考电压跟随器"
+    },
+    "C3": {
+      "primitiveId": "d56ce08154128fa8",
+      "designator": "C3",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 960,
+      "y": 670,
+      "role": "U1 去耦"
+    },
+    "R5": {
+      "primitiveId": "76c5e9dacd77f0a0",
+      "designator": "R5",
+      "lcsc_id": "C7436384",
+      "name": "LRBM25GGER010",
+      "value": "10mΩ",
+      "x": 200,
+      "y": 470,
+      "role": "10mΩ 采样电阻"
+    },
+    "U2": {
+      "primitiveId": "c515d57e5788e3a9",
+      "designator": "U2",
+      "lcsc_id": "C131913",
+      "name": "INA199A2DCKR",
+      "value": "INA199A2DCKR",
+      "x": 440,
+      "y": 470,
+      "role": "电流检测放大器"
+    },
+    "C4": {
+      "primitiveId": "13c43eb145fe9b85",
+      "designator": "C4",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 200,
+      "y": 410,
+      "role": "U2 去耦"
+    },
+    "R6": {
+      "primitiveId": "3161549107873a00",
+      "designator": "R6",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 440,
+      "y": 410,
+      "role": "电压分压上臂"
+    },
+    "R7": {
+      "primitiveId": "359587d4b4346f3b",
+      "designator": "R7",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 200,
+      "y": 350,
+      "role": "电压分压下臂"
+    },
+    "C5": {
+      "primitiveId": "4a0ada545a499454",
+      "designator": "C5",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 440,
+      "y": 350,
+      "role": "ADC 滤波"
+    },
+    "J3": {
+      "primitiveId": "a6a55f7978739858",
+      "designator": "J3",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "value": "KF301-2P",
+      "x": 720,
+      "y": 470,
+      "role": "MCU 电源接口"
+    },
+    "J4": {
+      "primitiveId": "c6a028dd3765762f",
+      "designator": "J4",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "value": "KF301-2P",
+      "x": 960,
+      "y": 470,
+      "role": "ADC 采样接口"
+    },
+    "J5": {
+      "primitiveId": "fd4293e1bf6f8e29",
+      "designator": "J5",
+      "lcsc_id": "C2895155",
+      "name": "3.81_2P接线端子",
+      "value": "KF301-2P",
+      "x": 720,
+      "y": 410,
+      "role": "OLED I2C 接口"
+    },
+    "R8": {
+      "primitiveId": "233436f33a67d36f",
+      "designator": "R8",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 960,
+      "y": 410,
+      "role": "按键上拉"
+    },
+    "C6": {
+      "primitiveId": "5402c0fb0efb2823",
+      "designator": "C6",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 720,
+      "y": 350,
+      "role": "MCU 去耦"
+    },
+    "U3": {
+      "primitiveId": "af79dac7f33563d0",
+      "designator": "U3",
+      "lcsc_id": "C2904381",
+      "name": "LMV321",
+      "value": "LMV321",
+      "x": 960,
+      "y": 350,
+      "role": "预留运放（未用脚全部 NC X）"
+    }
+  },
+  "pin_tables": {
+    "J1": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "R1": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "R2": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "C1": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "C2": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "J2": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "R3": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "R4": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "U1": [
+      [
+        "2",
+        "GND",
+        "bottom"
+      ],
+      [
+        "5",
+        "VCC+",
+        "top"
+      ],
+      [
+        "4",
+        "OUT",
+        "right"
+      ],
+      [
+        "3",
+        "IN-",
+        "left"
+      ],
+      [
+        "1",
+        "IN+",
+        "left"
+      ]
+    ],
+    "C3": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "R5": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "U2": [
+      [
+        "1",
+        "REF",
+        "left"
+      ],
+      [
+        "2",
+        "GND",
+        "left"
+      ],
+      [
+        "3",
+        "V+",
+        "left"
+      ],
+      [
+        "4",
+        "IN+",
+        "right"
+      ],
+      [
+        "5",
+        "IN-",
+        "right"
+      ],
+      [
+        "6",
+        "OUT",
+        "right"
+      ]
+    ],
+    "C4": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "R6": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "R7": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "C5": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "J3": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "J4": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "J5": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "R8": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "C6": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "U3": [
+      [
+        "2",
+        "GND",
+        "bottom"
+      ],
+      [
+        "5",
+        "VCC+",
+        "top"
+      ],
+      [
+        "4",
+        "OUT",
+        "right"
+      ],
+      [
+        "3",
+        "IN-",
+        "left"
+      ],
+      [
+        "1",
+        "IN+",
+        "left"
+      ]
+    ]
+  },
+  "stubs": [
+    {
+      "ref": "J1",
+      "pin": "1",
+      "net": "VBUS",
+      "line": [
+        [
+          180.0,
+          730.0
+        ],
+        [
+          140,
+          730.0
+        ]
+      ]
+    },
+    {
+      "ref": "J1",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          220.0,
+          730.0
+        ],
+        [
+          260,
+          730.0
+        ]
+      ]
+    },
+    {
+      "ref": "R1",
+      "pin": "1",
+      "net": "CC1",
+      "line": [
+        [
+          420.0,
+          730.0
+        ],
+        [
+          380,
+          730.0
+        ]
+      ]
+    },
+    {
+      "ref": "R1",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          460.0,
+          730.0
+        ],
+        [
+          500,
+          730.0
+        ]
+      ]
+    },
+    {
+      "ref": "R2",
+      "pin": "1",
+      "net": "CC2",
+      "line": [
+        [
+          180.0,
+          670.0
+        ],
+        [
+          140,
+          670.0
+        ]
+      ]
+    },
+    {
+      "ref": "R2",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          220.0,
+          670.0
+        ],
+        [
+          260,
+          670.0
+        ]
+      ]
+    },
+    {
+      "ref": "C1",
+      "pin": "1",
+      "net": "VBUS",
+      "line": [
+        [
+          420.0,
+          670.0
+        ],
+        [
+          380,
+          670.0
+        ]
+      ]
+    },
+    {
+      "ref": "C1",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          460.0,
+          670.0
+        ],
+        [
+          500,
+          670.0
+        ]
+      ]
+    },
+    {
+      "ref": "C2",
+      "pin": "1",
+      "net": "3V3",
+      "line": [
+        [
+          180.0,
+          610.0
+        ],
+        [
+          140,
+          610.0
+        ]
+      ]
+    },
+    {
+      "ref": "C2",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          220.0,
+          610.0
+        ],
+        [
+          260,
+          610.0
+        ]
+      ]
+    },
+    {
+      "ref": "J2",
+      "pin": "1",
+      "net": "VBUS",
+      "line": [
+        [
+          420.0,
+          610.0
+        ],
+        [
+          380,
+          610.0
+        ]
+      ]
+    },
+    {
+      "ref": "J2",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          460.0,
+          610.0
+        ],
+        [
+          500,
+          610.0
+        ]
+      ]
+    },
+    {
+      "ref": "R3",
+      "pin": "1",
+      "net": "3V3",
+      "line": [
+        [
+          700.0,
+          730.0
+        ],
+        [
+          660,
+          730.0
+        ]
+      ]
+    },
+    {
+      "ref": "R3",
+      "pin": "2",
+      "net": "VREF_1V65",
+      "line": [
+        [
+          740.0,
+          730.0
+        ],
+        [
+          780,
+          730.0
+        ]
+      ]
+    },
+    {
+      "ref": "R4",
+      "pin": "1",
+      "net": "VREF_1V65",
+      "line": [
+        [
+          940.0,
+          730.0
+        ],
+        [
+          900,
+          730.0
+        ]
+      ]
+    },
+    {
+      "ref": "R4",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          980.0,
+          730.0
+        ],
+        [
+          1020,
+          730.0
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "1",
+      "net": "VREF_1V65",
+      "line": [
+        [
+          680.0,
+          660.0
+        ],
+        [
+          640,
+          660.0
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "3",
+      "net": "VREF_BUF",
+      "line": [
+        [
+          680.0,
+          680.0
+        ],
+        [
+          610,
+          680.0
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "4",
+      "net": "VREF_BUF",
+      "line": [
+        [
+          760.0,
+          670.0
+        ],
+        [
+          800,
+          670.0
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "5",
+      "net": "3V3",
+      "line": [
+        [
+          720.0,
+          710.0
+        ],
+        [
+          720.0,
+          750
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          720.0,
+          630.0
+        ],
+        [
+          720.0,
+          590
+        ]
+      ]
+    },
+    {
+      "ref": "C3",
+      "pin": "1",
+      "net": "3V3",
+      "line": [
+        [
+          940.0,
+          670.0
+        ],
+        [
+          900,
+          670.0
+        ]
+      ]
+    },
+    {
+      "ref": "C3",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          980.0,
+          670.0
+        ],
+        [
+          1020,
+          670.0
+        ]
+      ]
+    },
+    {
+      "ref": "R5",
+      "pin": "1",
+      "net": "IN_PLUS",
+      "line": [
+        [
+          180.0,
+          470.0
+        ],
+        [
+          140,
+          470.0
+        ]
+      ]
+    },
+    {
+      "ref": "R5",
+      "pin": "2",
+      "net": "IN_MINUS",
+      "line": [
+        [
+          220.0,
+          470.0
+        ],
+        [
+          260,
+          470.0
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "1",
+      "net": "GND",
+      "line": [
+        [
+          400.0,
+          480.0
+        ],
+        [
+          360,
+          480.0
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          400.0,
+          470.0
+        ],
+        [
+          330,
+          470.0
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "3",
+      "net": "3V3",
+      "line": [
+        [
+          400.0,
+          460.0
+        ],
+        [
+          300,
+          460.0
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "4",
+      "net": "IN_PLUS",
+      "line": [
+        [
+          480.0,
+          460.0
+        ],
+        [
+          520,
+          460.0
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "5",
+      "net": "IN_MINUS",
+      "line": [
+        [
+          480.0,
+          470.0
+        ],
+        [
+          550,
+          470.0
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "6",
+      "net": "ADC_CURRENT",
+      "line": [
+        [
+          480.0,
+          480.0
+        ],
+        [
+          580,
+          480.0
+        ]
+      ]
+    },
+    {
+      "ref": "C4",
+      "pin": "1",
+      "net": "3V3",
+      "line": [
+        [
+          180.0,
+          410.0
+        ],
+        [
+          140,
+          410.0
+        ]
+      ]
+    },
+    {
+      "ref": "C4",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          220.0,
+          410.0
+        ],
+        [
+          260,
+          410.0
+        ]
+      ]
+    },
+    {
+      "ref": "R6",
+      "pin": "1",
+      "net": "VBUS_SENSE",
+      "line": [
+        [
+          420.0,
+          410.0
+        ],
+        [
+          380,
+          410.0
+        ]
+      ]
+    },
+    {
+      "ref": "R6",
+      "pin": "2",
+      "net": "ADC_VOLTAGE",
+      "line": [
+        [
+          460.0,
+          410.0
+        ],
+        [
+          500,
+          410.0
+        ]
+      ]
+    },
+    {
+      "ref": "R7",
+      "pin": "1",
+      "net": "ADC_VOLTAGE",
+      "line": [
+        [
+          180.0,
+          350.0
+        ],
+        [
+          140,
+          350.0
+        ]
+      ]
+    },
+    {
+      "ref": "R7",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          220.0,
+          350.0
+        ],
+        [
+          260,
+          350.0
+        ]
+      ]
+    },
+    {
+      "ref": "C5",
+      "pin": "1",
+      "net": "ADC_VOLTAGE",
+      "line": [
+        [
+          420.0,
+          350.0
+        ],
+        [
+          380,
+          350.0
+        ]
+      ]
+    },
+    {
+      "ref": "C5",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          460.0,
+          350.0
+        ],
+        [
+          500,
+          350.0
+        ]
+      ]
+    },
+    {
+      "ref": "J3",
+      "pin": "1",
+      "net": "3V3",
+      "line": [
+        [
+          700.0,
+          470.0
+        ],
+        [
+          660,
+          470.0
+        ]
+      ]
+    },
+    {
+      "ref": "J3",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          740.0,
+          470.0
+        ],
+        [
+          780,
+          470.0
+        ]
+      ]
+    },
+    {
+      "ref": "J4",
+      "pin": "1",
+      "net": "ADC_CURRENT",
+      "line": [
+        [
+          940.0,
+          470.0
+        ],
+        [
+          900,
+          470.0
+        ]
+      ]
+    },
+    {
+      "ref": "J4",
+      "pin": "2",
+      "net": "ADC_VOLTAGE",
+      "line": [
+        [
+          980.0,
+          470.0
+        ],
+        [
+          1020,
+          470.0
+        ]
+      ]
+    },
+    {
+      "ref": "J5",
+      "pin": "1",
+      "net": "OLED_SDA",
+      "line": [
+        [
+          700.0,
+          410.0
+        ],
+        [
+          660,
+          410.0
+        ]
+      ]
+    },
+    {
+      "ref": "J5",
+      "pin": "2",
+      "net": "OLED_SCL",
+      "line": [
+        [
+          740.0,
+          410.0
+        ],
+        [
+          780,
+          410.0
+        ]
+      ]
+    },
+    {
+      "ref": "R8",
+      "pin": "1",
+      "net": "KEY",
+      "line": [
+        [
+          940.0,
+          410.0
+        ],
+        [
+          900,
+          410.0
+        ]
+      ]
+    },
+    {
+      "ref": "R8",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          980.0,
+          410.0
+        ],
+        [
+          1020,
+          410.0
+        ]
+      ]
+    },
+    {
+      "ref": "C6",
+      "pin": "1",
+      "net": "3V3",
+      "line": [
+        [
+          700.0,
+          350.0
+        ],
+        [
+          660,
+          350.0
+        ]
+      ]
+    },
+    {
+      "ref": "C6",
+      "pin": "2",
+      "net": "GND",
+      "line": [
+        [
+          740.0,
+          350.0
+        ],
+        [
+          780,
+          350.0
+        ]
+      ]
+    }
+  ],
+  "netlist_audit": {
+    "components": 22,
+    "total_pins": 54,
+    "pins_without_net": [],
+    "nc_confirmed": [
+      "U3.1",
+      "U3.2",
+      "U3.3",
+      "U3.4",
+      "U3.5"
+    ],
+    "net_names": [
+      "3V3",
+      "ADC_CURRENT",
+      "ADC_VOLTAGE",
+      "CC1",
+      "CC2",
+      "GND",
+      "IN_MINUS",
+      "IN_PLUS",
+      "KEY",
+      "OLED_SCL",
+      "OLED_SDA",
+      "VBUS",
+      "VBUS_SENSE",
+      "VREF_1V65",
+      "VREF_BUF"
+    ],
+    "by_component": {
+      "J1": {
+        "1": "VBUS",
+        "2": "GND"
+      },
+      "R1": {
+        "1": "CC1",
+        "2": "GND"
+      },
+      "R2": {
+        "1": "CC2",
+        "2": "GND"
+      },
+      "C1": {
+        "1": "VBUS",
+        "2": "GND"
+      },
+      "C2": {
+        "1": "3V3",
+        "2": "GND"
+      },
+      "J2": {
+        "1": "VBUS",
+        "2": "GND"
+      },
+      "R3": {
+        "1": "3V3",
+        "2": "VREF_1V65"
+      },
+      "R4": {
+        "1": "VREF_1V65",
+        "2": "GND"
+      },
+      "U1": {
+        "1": "VREF_1V65",
+        "2": "GND",
+        "3": "VREF_BUF",
+        "4": "VREF_BUF",
+        "5": "3V3"
+      },
+      "C3": {
+        "1": "3V3",
+        "2": "GND"
+      },
+      "R5": {
+        "1": "IN_PLUS",
+        "2": "IN_MINUS"
+      },
+      "U2": {
+        "1": "GND",
+        "2": "GND",
+        "3": "3V3",
+        "4": "IN_PLUS",
+        "5": "IN_MINUS",
+        "6": "ADC_CURRENT"
+      },
+      "C4": {
+        "1": "3V3",
+        "2": "GND"
+      },
+      "R6": {
+        "1": "VBUS_SENSE",
+        "2": "ADC_VOLTAGE"
+      },
+      "R7": {
+        "1": "ADC_VOLTAGE",
+        "2": "GND"
+      },
+      "C5": {
+        "1": "ADC_VOLTAGE",
+        "2": "GND"
+      },
+      "J3": {
+        "1": "3V3",
+        "2": "GND"
+      },
+      "J4": {
+        "1": "ADC_CURRENT",
+        "2": "ADC_VOLTAGE"
+      },
+      "J5": {
+        "1": "OLED_SDA",
+        "2": "OLED_SCL"
+      },
+      "R8": {
+        "1": "KEY",
+        "2": "GND"
+      },
+      "C6": {
+        "1": "3V3",
+        "2": "GND"
+      },
+      "U3": {
+        "1": "",
+        "2": "",
+        "3": "",
+        "4": "",
+        "5": ""
+      }
+    }
+  },
+  "verdict": {
+    "ok": true,
+    "project": "USB-CurrentMeter",
+    "projectUuid": "8ef37a7cee9c42a8aad10343ee367a24",
+    "session": "7eb8aebf-c38c-472e-b727-12341b95fcf3",
+    "components": 22,
+    "stubs": 49,
+    "decorate_ops": 79,
+    "decorate_failed": 0,
+    "nc_x": 5,
+    "nc_pins": [
+      "U3.2",
+      "U3.5",
+      "U3.4",
+      "U3.3",
+      "U3.1"
+    ],
+    "nc_confirmed": [
+      "U3.1",
+      "U3.2",
+      "U3.3",
+      "U3.4",
+      "U3.5"
+    ],
+    "power_flags": 11,
+    "ground_flags": 17,
+    "diamond_ports": 11,
+    "unresolved_pins": [],
+    "region": {
+      "total": 144,
+      "stats": {
+        "Text": 9,
+        "Rectangle": 4,
+        "NetFlag": 28,
+        "Polygon": 11,
+        "Wire": 49,
+        "NetLabel": 21,
+        "Component": 22
+      },
+      "wireCount": 49
+    },
+    "sch_drc": {
+      "passed": false,
+      "total": 6,
+      "fatal": 0,
+      "errors": 0,
+      "warnings": 6
+    },
+    "net_names": [
+      "3V3",
+      "ADC_CURRENT",
+      "ADC_VOLTAGE",
+      "CC1",
+      "CC2",
+      "GND",
+      "IN_MINUS",
+      "IN_PLUS",
+      "KEY",
+      "OLED_SCL",
+      "OLED_SDA",
+      "VBUS",
+      "VBUS_SENSE",
+      "VREF_1V65",
+      "VREF_BUF"
+    ],
+    "pins_without_net": [],
+    "total_pins": 54,
+    "files": [
+      "C:\\w2b-run\\agent-draw-final-1209\\schematic\\USB-CurrentMeter.png",
+      "C:\\w2b-run\\agent-draw-final-1209\\schematic\\USB-CurrentMeter.svg"
+    ]
+  }
+}
