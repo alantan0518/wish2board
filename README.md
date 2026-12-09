@@ -8,7 +8,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)]()
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-53%20passed-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-61%20passed-brightgreen)]()
 
 </div>
 
@@ -126,10 +126,13 @@
 ### 安装
 
 ```bash
-git clone https://github.com/<your-name>/wish2board.git
+git clone https://github.com/alantan0518/wish2board.git
 cd wish2board
 pip install -e .
 ```
+
+> 如果 `wish2board` 提示「找不到命令」（用户级安装时 Scripts 目录不在 PATH），
+> **所有命令改用 `python -m wish2board` 即可，完全等价**。本文后续示例统一用这个写法。
 
 ### 30 秒验证（无需 EDA、无需模型 Key）
 
@@ -137,10 +140,10 @@ pip install -e .
 
 ```bash
 # 1. 健康板：应当 0 命中、CLEAN、可导出
-wish2board check tests/fixtures/clean-board.json --project clean-demo
+python -m wish2board check tests/fixtures/clean-board.json --project clean-demo
 
-# 2. 病板：应当抓出 8 项阻断问题、BLOCKED、拒绝导出
-wish2board check tests/fixtures/broken-board.json --project broken-demo
+# 2. 病板：应当抓出阻断问题、BLOCKED、拒绝导出
+python -m wish2board check tests/fixtures/broken-board.json --project broken-demo
 
 # 3. 跑全部单元测试
 pytest tests/ -q
@@ -176,7 +179,7 @@ pytest tests/ -q
 ### 探测你的 EDA 环境
 
 ```bash
-wish2board doctor
+python -m wish2board doctor
 ```
 
 输出客户端路径、发行版、版本、版本门槛核对、端点连通性、运行模式、现有会话。
@@ -213,14 +216,47 @@ wish2board doctor
 ### 查看模型厂商配置
 
 ```bash
-wish2board providers
+python -m wish2board providers
 ```
 
-### 一句话生成板子（Phase 2 后可用）
+### 🎮 自己跑一遍完整 Agent（约 5–6 分钟）
+
+**唯一前置**：先打开**嘉立创EDA专业版桌面客户端并登录**。Agent 会自动建立 headless
+会话（`lceda-pro open --headless true`），不用你手动配；客户端没开时 `doctor` 会显示
+`connected: false`，`run` 会在画布操作处失败。
 
 ```bash
-wish2board run "我想要个能测温湿度、Type-C 供电的小板子" --provider deepseek -o D:/w2b/case-a
+cd C:/Users/tan_k/WorkBuddy/2026-12-05-10-16-31/Wish2Board
+
+# 第一次建议保留交互：亲自回答 Agent 的提问、确认中文框图
+python -m wish2board run "我想要个 555 呼吸灯板，Type-C 5V 供电，LED 渐亮渐暗，手焊友好，越小越好。" --provider deepseek -o C:/w2b-run/my-first-board
+
+# 想全自动不提问，追加 --no-confirm（约 336s / 94 次工具调用）
 ```
+
+跑的时候会依次打印 **8 个阶段**：写规格 → 功能块分解 → 框图/连线/分区 → 规则扫描 →
+器件实查 → 原理图 → PCB（导入布局 → 画板框 → 布线 → DRC）→ 导出 → 验收。
+两个确认点会停下来等你按 `Y`；Agent 也可能用 `ask_user` 问选型偏好，直接打字回答
+（输数字 `1/2/3` 选选项也行）。`-o` 路径**必须纯英文、无空格**。
+
+**跑完看这几样**（都在 `-o` 目录里）：
+
+| 文件 | 看什么 |
+|---|---|
+| `arch/arch.svg` | 中文功能块框图 + 连线（画原理图之前先给你确认的那张图） |
+| `arch/arch.md` | 连接关系表 + 版型分区建议 |
+| `acceptance.md` | 给小白的设计讲解 + 验收结论 + 遗留问题如实记录 |
+| `trace.json` | 90+ 次工具调用的完整轨迹，可逐步复核（含失败重试） |
+| `artifacts/` | Gerber zip / BOM xlsx / 坐标文件（**仅当 DRC 清零才导出**） |
+| `session-state.json` | 工程 uuid / PCB uuid，可在 EDA 客户端里打开继续编辑 |
+
+> ⚠️ **如实预期**：若 DRC 没清零，`acceptance.md` 会写「⛔ 暂不可下单」且 `artifacts/` 为空
+> —— 这是**刻意设计**（官方要求不得虚构使用效果），不是跑挂了。555 案例已知遗留：
+> Type-C 封装库自带内部轮廓线导致板框间距 DRC 报错，Agent 会 `escalate_to_user`
+> 如实升级并给出可选方向，而不是假装修好。
+>
+> 💡 客户端没开 / 不想烧 token，就跑上面的「30 秒验证」`check` 命令 —— 规则引擎与
+> 收敛控制器是纯确定性代码，离线完整可复现。
 
 ---
 
@@ -237,7 +273,10 @@ wish2board/
 │   └── base.py            # LLM 厂商抽象（OpenAI-compatible，零第三方 HTTP 依赖）
 ├── tools/
 │   ├── eda.py             # lceda-pro CLI 封装（探测/会话/invoke/异步屏障/路径安全）
-│   └── lib.py             # 器件实查 + 白名单三道闸（幻觉防护）
+│   ├── lib.py             # 器件实查 + 白名单三道闸（幻觉防护）
+│   ├── session.py         # BoardSession：工程 uuid/坐标/产物由代码保管
+│   ├── write.py           # EdaWriter：JS 动作经 invoke 落真实工程
+│   └── js/                # 板框、布线、导出等画布动作（JS 源码）
 ├── rules/
 │   ├── netlist.py         # 归一化网表中间表示（换导出格式只改这里）
 │   ├── engine.py          # 14 条已实装规则 + FixKind 三分类
@@ -296,7 +335,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 | 限制 | 说明 |
 |---|---|
-| **当前进度为 Phase 1** | Provider 抽象 / Agent loop / 规则引擎 / 收敛控制器 / CLI 封装 / 器件实查框架已实装并通过 53 项测试；`eda.*` 回写动作（放器件、连线、布线、导出）在 Phase 2 接入。调用未实装工具会**明确返回错误**，不会假装成功 |
+| **端到端链路已实装，但未收敛到零缺陷** | 29 个工具零占位、61 项测试通过；DeepSeek 真 LLM 已跑通 555 全链路（336.3s / 94 次调用 / 布线 routabitity=1、111 条走线）。剩余问题如实列在 `docs/cli-capability-probe.md` 与 `docs/first-run-555-retro.md`：Type-C 封装库轮廓线导致 DRC 未清零、USB-001/TST-003 规则误报、`component_stock` 恒 null、3 个测试案例只完成 1 个 |
 | 规则实装 14 / 60 | 已实装为可执行校验器的 14 条；其余在规则目录 `docs/rules/` 中，按路线图逐步实现。报告里会**如实标注执行了多少条** |
 | 不支持 SPICE 仿真 | 嘉立创EDA CLI 本身不支持，官方教程同样注明 |
 | 不支持电磁热仿真 | 同上，需导出后用外部工具（如 KiPI） |
@@ -310,13 +349,16 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 | Phase | 内容 | 状态 |
 |---|---|---|
-| 0 | 跑通官方 555 练习，摸清 CLI 真实边界 | 🔄 进行中 |
+| 0 | 跑通官方 555 练习，摸清 CLI 真实边界 | ✅ 已完成 |
 | 1 | 独立 Agent 内核：Provider 抽象 + agent loop + 规则引擎 + 收敛控制器 | ✅ **已完成** |
-| 2 | `eda.*` 回写动作 + `lib.*` 实查接通 + fixers 接入真实工程 | ⬜ |
-| 3 | 收敛控制器接入真实 DRC 循环 | ⬜ |
-| 4 | 案例 A / B 跑通 + 架构可视化 | ⬜ |
-| 5 | 案例 C + 增量改版 ECO + 兼容性矩阵（≥5 家） | ⬜ |
-| 6 | 演示视频 + 文档 + 提交 | ⬜ |
+| 2 | `eda.*` 回写动作 + `lib.*` 实查接通 + 8 阶段流水线（29 工具零占位） | ✅ **已完成** |
+| 3 | 板框/自动布线打通（翻车 #10 闭环）+ 验收硬闸门代码化 | ✅ **已完成** |
+| 4 | 案例 A（555）跑通 + 架构可视化；案例 B/C 待做（**1/3**） | 🔄 进行中 |
+| 5 | 案例 C + 增量改版 ECO + 兼容性矩阵（现 2 家，目标 ≥5 家） | ⬜ |
+| 6 | 演示视频 + 文档 + 提交（截止 2027-02-12） | ⬜ |
+
+> 真实进度与翻车记录见 [`docs/cli-capability-probe.md`](docs/cli-capability-probe.md)
+> 与 [`docs/first-run-555-retro.md`](docs/first-run-555-retro.md)。
 
 ---
 
@@ -324,7 +366,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 ```bash
 pip install -e ".[dev]"
-pytest tests/ -q              # 53 项测试
+pytest tests/ -q              # 61 项测试（+1 skipped）
 pytest tests/test_rules.py -v # 只看规则引擎
 ```
 
