@@ -1543,3 +1543,87 @@ U4 INA199A2 电流检测放大；C7/C8 去耦、R6 10mR 采样；J1/J2/J3 三个
 `docs/evidence/current-sense-compact-115224/`；脚本 `tests/probes/export-sch-image.js`、
 `export-sch-image.py`、`export-current-sense-fixed.py`、
 `export-current-sense-compact.py`、`diagnose-sch-render.js`。
+
+---
+
+## Phase 9：按 1.pdf 标准重做「工程化原理图」（2026-12-09 14:06）
+
+用户看完并排对比图后要求「先重做一版工程化原理图给我看」。本轮不再追求 DRC 数字，
+而是逐条落地真实原理图的**画法规范**，成品工程 `W2B-EngSch-1209-140636`。
+
+### 新增可用的 Source 图元 API（全部实机验证成功）
+
+| 画法 | API | 关键参数 |
+|---|---|---|
+| 功能分区矩形框 | `sch_SourcePrimitiveRectangle.add` | `{projectId,schematicName,pageName,x,y,width,height}`；x/y 是**左下角**，EDA y 向上增大 |
+| 框内标题 / 注释文字 | `sch_SourcePrimitiveText.add` | `text` 支持中文；**故意不提供字号/颜色/对齐**，样式由内部默认决定 |
+| 菱形网络端口（装饰） | `sch_SourcePrimitivePolygon.add` | `points:[[x,y],...]`，四点画菱形 |
+| 电源 / 地符号 | `sch_SourcePrimitiveComponent.addNetFlag` | `type:'Power'|'Ground'`、`net` 可任意网名、`x/y` 即符号锚点、`rotation` |
+| 网名标签 | `sch_SourcePrimitiveAttribute.addNetLabel` | `{net,x,y}`，锚点须落在导线上才并入网表 |
+| 未用脚 X | `sch_SourcePin.setNoConnect` | `{primitiveId,pinId,noConnect:true}` |
+| 器件属性 | `sch_SourcePrimitiveComponent.update` | `properties` 全量回写 |
+
+**落盘时序（比翻车 #17 更深的根因）**：Source 系列**强制异步落盘**，写完必须
+`await eda.sch_Document.waitForAllDocsConsistent({timeoutMs})`（画布重建，读网表/DRC/区域前）
++ `await eda.sch_SourceDocument.waitForPersistReady({projectId,timeoutMs})`（磁盘落盘，导出前）。
+只 `await` 写入接口拿到 `ok:true` 就立刻读，会读到旧快照 —— 之前「跨会话导线丢失」
+至少有一部分是这个原因，不只是文档实例不同。本次装饰脚本把两个等待放在末尾，
+导出与全部写入都在**同一新建 headless 会话**内完成。
+
+### 工程化画法落地结果
+
+- 器件回到真实 BOM 的 **7 颗**（R4/R5 10kΩ±0.1%、R6 10mΩ、C7/C8 100nF、U3 LMV321、
+  U4 INA199A2DCKR），去掉上一版多加的 3 个 2P 物理端子；另加 U5 预留运放展示 NC X
+- **21 根 40mil 网名短桩**，零跨模块长链线；`3V3`/`GND` 短桩末端就近放
+  5 个 `Power` + 6 个 `Ground` 符号，符号自带网名，不再用文字代替
+- 对外接口 `IN_PLUS`/`IN_MINUS`/`ADC_CURRENT` 用 5 个菱形多边形表达；
+  **电气仍由短桩网名承载**（`createNetPort` 不进 Source 的硬限制用这个办法绕开）
+- 1 个主分区框 + 框内中英文标题 + 1 个 U5 预留子框 + 3 行规范/BOM 注释文字
+- U5 五脚全部 `setNoConnect` 打绿色 X
+- 区域回读 `{Text:5, Rectangle:2, Polygon:5, NetFlag:11, NetLabel:10, Wire:21, Component:8}`
+- **网表 `pinInfoMap` 逐脚核对：26 脚全部有命名网络，0 个空网络**，
+  网络名 `3V3/GND/VREF_1V65/VREF_BUF/IN_PLUS/IN_MINUS/ADC_CURRENT`
+- 库器件 `Value` 实测正确：R4/R5=`10kΩ`、R6=`10mΩ`、C7/C8=`100nF`、
+  U3=`LMV321`、U4=`INA199A2DCKR`（上一轮「R6 显示 10kΩ」是小图误读，已放大复核）
+
+### 翻车 #18：短桩必须按引脚 side 引出
+
+初版把 3V3 短桩统一向上、GND 统一向下，结果 U4 的 REF/GND/V+ 三个脚都在 `left` 侧，
+短桩在同一 x 上重叠被源数据层合并，产生悬空端点 `$1N17`（`warn:SHOWDANDLING`）。
+**修复**：`getGeometry` 返回的 `side` 决定引出方向（left→−x / right→+x / top→+y / bottom→−y），
+端点一律对齐 10mil 栅格。同器件同侧多个端口再按 30mil 逐级外推，菱形才不会叠成一团。
+
+### 翻车 #19：改写 Value 会触发 ATTRMATCHCODE
+
+为了显示简洁参数把 `Value` 改成 `10kΩ ±0.1%` / `LMV321 (NC)`，DRC 立刻报
+`warn:ATTRMATCHCODE`（R4/R5/U5）—— 该规则查的是器件属性与库符号模板的匹配码。
+**修复**：只把 `Name` 规范成 `={Value}`，**绝不动 Value**；参数改由框内文字注释给出。
+警告清零。
+
+### 翻车 #20：session_list 残留已回收的 alive 会话
+
+重跑时 `ensure_session()` 复用了列表里一个已被回收的 headless 会话，
+放完 8 颗器件后第一根导线就抛 `SESSION_NOT_FOUND`。
+**修复**：代跑脚本显式 `open --headless true` 新建会话并直接绑定 `s.writer`，
+不查 session_list；冷启动 `barrier(2.0)` 等库列表 ready。
+
+### 保留的 1 条警告（不是电气错误）
+
+`warn:SHOWDANDLING` ×1，指向 `ADC_CURRENT` 输出网名短桩的末端。
+语义上这是「模块对外输出网名，等待其它模块用同名网名对接」，真实图里的输出端口
+同样是悬空的。补一根对接短桩的实验反而变成 2 条警告，故**不为了凑 0 强行改图**，
+如实保留：致命 0 / 错误 0 / 警告 1。
+
+### 仍存在的差距（对照 1.pdf）
+
+1. 器件间留白仍比真实图大，真实图是紧凑模块、导线短而密
+2. Source 文字/网名标签不提供字号与位置控制，自动网名落在短桩中点；
+   菱形端口只能外移 60mil 与网名错开，视觉上略「悬浮」，不如真实图贴合导线末端
+3. 菱形端口只是装饰图形，没有真实图 `PA1 ◇ ADC_CURRENT` 那种「对端网名/本端网名」双标
+4. 本版只做「电流采样」单分区，真实 PDF 是 9~10 个分区的完整工程
+5. 电阻仍水平放置（真实图多为竖直），可用 `place_component(rotation=90)` 再优化
+
+证据：`docs/evidence/eng-sch-140636/`（`result.json` / `session-state.json` /
+全幅 PNG / SVG / 电路放大 PNG / `对比-真实vs工程化重做.png`）；
+脚本 `tests/probes/run-eng-schematic-1209.py`、`eng-sch-decorate.js`、
+`diagnose-eng-drc.js`（导出复用 `export-sch-image.js`）。

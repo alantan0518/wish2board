@@ -1,0 +1,122 @@
+{
+  "session": "b6af7f18-3671-42b0-ae3c-2519835a53fc",
+  "project": {
+    "uuid": "97ac74cd1de8470faea34c233f4f8b7b",
+    "name": "W2B-EngSch-1209-140636"
+  },
+  "schematic": {
+    "uuid": "b77a33ec70be6ea2",
+    "name": "Schematic1",
+    "page": "P1"
+  },
+  "pcb": {
+    "uuid": "442ea316f99f7053",
+    "board": "Board1"
+  },
+  "placed_components": [
+    {
+      "primitiveId": "0b545762792599b9",
+      "designator": "R4",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 220,
+      "y": 640,
+      "role": "分压上臂"
+    },
+    {
+      "primitiveId": "b43f69b28a205642",
+      "designator": "R5",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 220,
+      "y": 440,
+      "role": "分压下臂"
+    },
+    {
+      "primitiveId": "524df645e77c7dd5",
+      "designator": "U3",
+      "lcsc_id": "C2904381",
+      "name": "LMV321",
+      "value": "LMV321",
+      "x": 400,
+      "y": 560,
+      "role": "1.65V 参考跟随器"
+    },
+    {
+      "primitiveId": "1673bae2e8b32e97",
+      "designator": "C7",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 400,
+      "y": 720,
+      "role": "U3 去耦（紧靠 V+）"
+    },
+    {
+      "primitiveId": "bbdfc0586a7a864b",
+      "designator": "U4",
+      "lcsc_id": "C131913",
+      "name": "INA199A2DCKR",
+      "value": "INA199A2DCKR",
+      "x": 680,
+      "y": 560,
+      "role": "电流检测放大器"
+    },
+    {
+      "primitiveId": "735b393d529477b0",
+      "designator": "C8",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 680,
+      "y": 720,
+      "role": "U4 去耦（紧靠 V+）"
+    },
+    {
+      "primitiveId": "569eb50fca59fabe",
+      "designator": "R6",
+      "lcsc_id": "C7436384",
+      "name": "LRBM25GGER010",
+      "value": "10mΩ",
+      "x": 900,
+      "y": 560,
+      "role": "采样电阻"
+    },
+    {
+      "primitiveId": "96b961b032343c09",
+      "designator": "U5",
+      "lcsc_id": "C2904381",
+      "name": "LMV321",
+      "value": "LMV321 (NC)",
+      "x": 1010,
+      "y": 700,
+      "role": "预留运放（全部脚打 X）"
+    }
+  ],
+  "wires_drawn": 0,
+  "used_pins": [],
+  "no_connect_pins": [],
+  "last_sch_drc": {
+    "passed": false,
+    "total": 1,
+    "counts": {
+      "warn:SHOWDANDLING": 1
+    },
+    "fatal": 0,
+    "errors": [
+      {
+        "type": "warn",
+        "rule": "SHOWDANDLING",
+        "primitives": [
+          {
+            "primitiveId": "bbeaaba7ec418247",
+            "sheet": "4a986f36af2efd4f",
+            "name": "$1N17"
+          }
+        ]
+      }
+    ]
+  }
+}
