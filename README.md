@@ -480,6 +480,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 | 4 | 案例 A（555）跑通 + 架构可视化；案例 B/C 待做（**1/3**） | 🔄 进行中 |
 | 4b | `draw` 命令：Agent 自主画工程化原理图（12-09 一天从 Phase 5 推到 **Phase 14**） | ✅ **已完成** |
 | 4c | 依初级证书考试说明补 J 类 2 条 `[A]` 规则：设计目录 **62 条 / `[A]` 42 条 / 16 条校验器**（口径勘误后与立项书一致） | ✅ **已完成** |
+| 4d | 把考试说明 100 分评分表逐项固化成 [规则 / 工具链差距映射表](docs/exam-rules-mapping.md)（含 PCB 后半段缺口与优先级） | ✅ **已完成** |
 | 5 | 案例 C + 增量改版 ECO + 兼容性矩阵（现 2 家，目标 ≥5 家） | ⬜ |
 | 6 | 演示视频 + 文档 + 提交（截止 2027-02-12） | ⬜ |
 
@@ -488,6 +489,8 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 > 真实进度与翻车记录见 [`docs/cli-capability-probe.md`](docs/cli-capability-probe.md)
 > 与 [`docs/first-run-555-retro.md`](docs/first-run-555-retro.md)。
+> 考试要求与现有能力的逐项对照见
+> [`docs/exam-rules-mapping.md`](docs/exam-rules-mapping.md)（100 分评分表 → 62 条规则 / 32 个工具）。
 
 ---
 
