@@ -1,0 +1,115 @@
+{
+  "session": "34d0b9af-3e61-4acf-8874-b6274a2bc7f9",
+  "project": {
+    "uuid": "aa1b651ec88749c9b6f60a4fd48771f8",
+    "name": "W2B-Demo-1209-B"
+  },
+  "schematic": {
+    "uuid": "0cef98386b7385cd",
+    "name": "Schematic1",
+    "page": "P1"
+  },
+  "pcb": {
+    "uuid": "f7ef0859f5f5bdaa",
+    "board": "Board1"
+  },
+  "placed_components": [
+    {
+      "primitiveId": "7917342ccc2751f0",
+      "designator": "U1",
+      "lcsc_id": "C504549",
+      "name": "NE555",
+      "x": 200,
+      "y": 150
+    },
+    {
+      "primitiveId": "00baa05cc41f3181",
+      "designator": "J1",
+      "lcsc_id": "C2908238",
+      "name": "type-c母座16pin",
+      "x": 380,
+      "y": 150
+    },
+    {
+      "primitiveId": "583b68c0b08ca6a9",
+      "designator": "R1",
+      "lcsc_id": "C269716",
+      "name": "RMC06035.1K1%N",
+      "x": 560,
+      "y": 150
+    },
+    {
+      "primitiveId": "e7aca92471784107",
+      "designator": "R2",
+      "lcsc_id": "C269716",
+      "name": "RMC06035.1K1%N",
+      "x": 740,
+      "y": 150
+    },
+    {
+      "primitiveId": "4011be2dcb37bf06",
+      "designator": "R3",
+      "lcsc_id": "C269704",
+      "name": "RMC06031K1%N",
+      "x": 920,
+      "y": 150
+    },
+    {
+      "primitiveId": "c818954b1b790a9a",
+      "designator": "R4",
+      "lcsc_id": "C269699",
+      "name": "RMC0603100K1%N",
+      "x": 1100,
+      "y": 150
+    },
+    {
+      "primitiveId": "0c75eea77df977c4",
+      "designator": "R5",
+      "lcsc_id": "C269704",
+      "name": "RMC06031K1%N",
+      "x": 1280,
+      "y": 150
+    },
+    {
+      "primitiveId": "acb981e186337c9b",
+      "designator": "C1",
+      "lcsc_id": "C53084449",
+      "name": "CC0603X7R50V104KN",
+      "x": 1460,
+      "y": 150
+    },
+    {
+      "primitiveId": "4ea19130f49718b2",
+      "designator": "C2",
+      "lcsc_id": "C2936601",
+      "name": "CC0603KRX5R7BB106",
+      "x": 1640,
+      "y": 150
+    },
+    {
+      "primitiveId": "01e77759f4cce0af",
+      "designator": "C3",
+      "lcsc_id": "C53084449",
+      "name": "CC0603X7R50V104KN",
+      "x": 1820,
+      "y": 150
+    },
+    {
+      "primitiveId": "906bb652fce00c95",
+      "designator": "D1",
+      "lcsc_id": "C2889166",
+      "name": "EC04-0805QRC/E-AV",
+      "x": 200,
+      "y": 310
+    },
+    {
+      "primitiveId": "f227e164b33b1697",
+      "designator": "C4",
+      "lcsc_id": "C2936601",
+      "name": "CC0603KRX5R7BB106",
+      "x": 380,
+      "y": 310
+    }
+  ],
+  "wires_drawn": 24
+}

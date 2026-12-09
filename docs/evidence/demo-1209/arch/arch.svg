@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="384" viewBox="0 0 1020 384" font-family="Microsoft YaHei,PingFang SC,sans-serif">
+<rect width="1020" height="384" fill="#ffffff"/>
+<text x="510" y="36" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">W2B-Demo-1209-B 555 呼吸灯板 · 功能块框图</text>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#666"/></marker></defs>
+<rect x="40" y="70" width="190" height="92" rx="10" fill="#e6f7ee" stroke="#1e8e5a" stroke-width="2"/>
+<text x="135" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#1e8e5a">B1·Type-C 供电接口</text>
+<text x="135" y="120" text-anchor="middle" font-size="11" fill="#444">板子唯一的对外接口。插上 Typ</text>
+<text x="135" y="138" text-anchor="middle" font-size="11" fill="#444">e-C 线就从这里拿 5V 电。</text>
+<rect x="290" y="70" width="190" height="92" rx="10" fill="#eef1f4" stroke="#5d6d7e" stroke-width="2"/>
+<text x="385" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#5d6d7e">B2·CC 下拉电阻</text>
+<text x="385" y="120" text-anchor="middle" font-size="11" fill="#444">两颗 5.1k 电阻，从 Typ</text>
+<text x="385" y="138" text-anchor="middle" font-size="11" fill="#444">e-C 的 CC1、CC2 各拉</text>
+<rect x="540" y="70" width="190" height="92" rx="10" fill="#fde8e8" stroke="#c0392b" stroke-width="2"/>
+<text x="635" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#c0392b">B3·电源滤波</text>
+<text x="635" y="120" text-anchor="middle" font-size="11" fill="#444">一颗电容跨在 5V 和地之间，像</text>
+<text x="635" y="138" text-anchor="middle" font-size="11" fill="#444">个小水塔，把电源的抖动吸收掉。没</text>
+<rect x="790" y="70" width="190" height="92" rx="10" fill="#e8f0fd" stroke="#2c5cc5" stroke-width="2"/>
+<text x="885" y="96" text-anchor="middle" font-size="14" font-weight="bold" fill="#2c5cc5">B4·555 振荡主控</text>
+<text x="885" y="120" text-anchor="middle" font-size="11" fill="#444">整块板的大脑。它自己不停地充放电</text>
+<text x="885" y="138" text-anchor="middle" font-size="11" fill="#444">，输出一个忽高忽低的电压，这个起</text>
+<rect x="40" y="232" width="190" height="92" rx="10" fill="#eef1f4" stroke="#5d6d7e" stroke-width="2"/>
+<text x="135" y="258" text-anchor="middle" font-size="14" font-weight="bold" fill="#5d6d7e">B5·定时电阻电容网络</text>
+<text x="135" y="282" text-anchor="middle" font-size="11" fill="#444">几颗电阻加电容，决定呼吸一次要多</text>
+<text x="135" y="300" text-anchor="middle" font-size="11" fill="#444">久（比如 2 秒一次）。改这几颗</text>
+<rect x="290" y="232" width="190" height="92" rx="10" fill="#f3e8fd" stroke="#7d3cc0" stroke-width="2"/>
+<text x="385" y="258" text-anchor="middle" font-size="14" font-weight="bold" fill="#7d3cc0">B6·LED 限流与驱动</text>
+<text x="385" y="282" text-anchor="middle" font-size="11" fill="#444">LED 本身不能直接接 5V，会</text>
+<text x="385" y="300" text-anchor="middle" font-size="11" fill="#444">瞬间烧掉。中间串一颗限流电阻，把</text>
+<rect x="540" y="232" width="190" height="92" rx="10" fill="#f3e8fd" stroke="#7d3cc0" stroke-width="2"/>
+<text x="635" y="258" text-anchor="middle" font-size="14" font-weight="bold" fill="#7d3cc0">B7·LED 发光体</text>
+<text x="635" y="282" text-anchor="middle" font-size="11" fill="#444">1 颗红色 LED（暂定，未经你</text>
+<text x="635" y="300" text-anchor="middle" font-size="11" fill="#444">确认）。整块板唯一你直接用眼睛验</text>
+<line x1="135" y1="116" x2="635" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="385" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">VBUS_5V</text>
+<line x1="135" y1="116" x2="385" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="260" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">CC1</text>
+<line x1="135" y1="116" x2="385" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="260" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">CC2</text>
+<line x1="385" y1="116" x2="635" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="510" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">GND</text>
+<line x1="635" y1="116" x2="885" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="760" y="110" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">VCC_5V</text>
+<line x1="885" y1="116" x2="135" y2="278" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="510" y="191" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">DISCH / THRES / TRIG</text>
+<line x1="135" y1="278" x2="885" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="510" y="191" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">CTRL</text>
+<line x1="885" y1="116" x2="385" y2="278" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="635" y="191" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">OUT_3</text>
+<line x1="385" y1="278" x2="635" y2="278" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="510" y="272" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">LED_A</text>
+<line x1="635" y1="278" x2="635" y2="116" stroke="#666" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="635" y="191" text-anchor="middle" font-size="10" fill="#333" stroke="#fff" stroke-width="3" paint-order="stroke">GND</text>
+</svg>

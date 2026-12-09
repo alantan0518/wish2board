@@ -1185,3 +1185,17 @@ layerId=11 的 LINE 记录再 `setDocumentSource()` 写回：返回 `"true"`、
   （get 回读 / getPrimitivesBBox / getAutoJobLog），返回值本身不可信。
 - **单位问题用"同一接口对比"定位**：元件 bbox 与板框 bbox 走同一个
   getPrimitivesBBox，读回值对不上入参假设 → 单位/语义错误当场暴露。
+
+## Phase 4 档 2 代跑补充（2026-12-09）—— 翻车 #12 + 两次修复的实机验证
+
+- **翻车 #11 修复验证**：第二次运行 12 颗器件全部 `eda_place_component` 成功（首跑 8 个电阻
+  全灭），证明「不可放置编号剔除 + 换料指引 + 错误前置」有效。补齐脚本里
+  `CLI 返回 ok=false | 业务错误: EXECUTION_ERROR: 布线未收敛：routabitity=0.9…`
+  是业务错误前置在真实 CLI 失败中的直接证据。
+- **翻车 #12（新）**：`eda_wire` 的 net 名由 LLM 自由填、同名自动并网 → R3 两端同 net 短路、
+  R2 误接 LED_A；且没有删线/改线工具，Agent 发现后无法自修，主动拒绝进 PCB 并拒绝导出。
+  完整复盘见 `docs/first-run-555-retro.md`「档 2 代跑」章节。
+- **`auto_route` 硬闸门实机验证**：本次补齐时布线率 0.9（105 走线 / 1 飞线 / 0 outside / 0 error），
+  工具按设计抛错而非把 90% 报成成功 —— 与昨天 555 复跑 routabitity=1 形成正反对照。
+- **三件套导出通道再次验证**：即使 DRC 未通过，代码直调仍能导出真实 Gerber/BOM/坐标文件
+  （32505B / 7315B / 8089B）。Agent 不导出是收敛规则约束，不是导出能力缺失。

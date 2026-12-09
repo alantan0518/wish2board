@@ -1,0 +1,183 @@
+{
+  "mode": "code-direct (non-agent)",
+  "session": "34d0b9af-3e61-4acf-8874-b6274a2bc7f9",
+  "project": "aa1b651ec88749c9b6f60a4fd48771f8",
+  "open_pcb": {
+    "opened": true,
+    "tabId": "f7ef0859f5f5bdaa@aa1b651ec88749c9b6f60a4fd48771f8",
+    "ready": true
+  },
+  "import_layout": {
+    "imported": true,
+    "layout": {
+      "success": true,
+      "totalComponentsCount": 0,
+      "successComponentsCount": 12,
+      "failedComponents": [],
+      "duration": 2885
+    }
+  },
+  "board_outline": {
+    "pid": "c9b78c60909e5eb5",
+    "layer": 11,
+    "replaced": 0,
+    "compBBox": {
+      "minX": 405.4481900564668,
+      "minY": -636.8774953200001,
+      "maxX": 1348.2986925664663,
+      "maxY": -158.65436480999995
+    },
+    "rect": {
+      "X": 355,
+      "Y": -109,
+      "W": 1043,
+      "H": 578,
+      "unit": "mil",
+      "xRange": [
+        355,
+        1398
+      ],
+      "yRange": [
+        -687,
+        -109
+      ]
+    }
+  },
+  "auto_route": {
+    "ok": false,
+    "error": "CLI 返回 ok=false | 业务错误: EXECUTION_ERROR: 布线未收敛：routabitity=0.8999999761581421（走线 105、飞线残留 1）: {\"jobId\":\"autoroute-1\",\"state\":\"completed\",\"routabitity\":0.8999999761581421,\"trackCount\":105,\"viaCount\":4,\"ratlineCount\":1,\"outsideCount\":0,\"errorCount\":0,\"keyLogs\":[\"[2026-12-09 08:45:42] [info]: PCB Score: 955.810916\",\"[2026-12-09 08:45:42] [info]: Window best score: 955.810916; converged: no\",\"[2026-12-09 08:45:42] [info]: PCB Score: 955.810916\",\"[2026-12-09 08:45:42] [info]: PCB Score: 955.810\n完整返回: {\"ok\": false, \"error\": {\"code\": \"EXECUTION_ERROR\", \"message\": \"布线未收敛：routabitity=0.8999999761581421"
+  },
+  "drc": {
+    "passed": false,
+    "errors": [
+      {
+        "name": "Connection Error",
+        "list": [
+          {
+            "name": "CC1",
+            "list": [
+              {
+                "visible": true,
+                "errorType": "Connection Error",
+                "errorObjType": "SMD Pad",
+                "ruleName": "Common",
+                "obj1": {
+                  "typeName": "SMD Pad",
+                  "suffix": "(CC1): J1_A5"
+                },
+                "isFree": false,
+                "net": "CC1",
+                "explanation": {
+                  "str": "{obj1} is disconnected from other objects of the same network",
+                  "param": {
+                    "obj1": "Object 1",
+                    "type": "ConnectError"
+                  },
+                  "errData": {
+                    "globalIndex": "err1",
+                    "position": {
+                      "x": 110.91966925664666,
+                      "y": -33.462949532
+                    },
+                    "name": "Common",
+                    "obj1": "fd5f004fc929cdf1e64",
+                    "obj1Type": "SMD Pad",
+                    "net": "CC1",
+                    "isFree": false,
+                    "layerIds": [
+                      1
+                    ],
+                    "errorType": "No Connection",
+                    "obj1Suffix": "(CC1): J1_A5"
+                  }
+                },
+                "objs": [
+                  "fd5f004fc929cdf1e64"
+                ],
+                "globalIndex": "err1",
+                "pos": {
+                  "x": 110.91966925664666,
+                  "y": -33.462949532
+                },
+                "parentId": "DRCTab|_|Errors|_|Connection Error|_|CC1"
+              },
+              {
+                "visible": true,
+                "errorType": "Connection Error",
+                "errorObjType": "SMD Pad",
+                "ruleName": "Common",
+                "obj1": {
+                  "typeName": "SMD Pad",
+                  "suffix": "(CC1): R1_1"
+                },
+                "isFree": false,
+                "net": "CC1",
+                "explanation": {
+                  "str": "{obj1} is disconnected from other objects of the same network",
+                  "param": {
+                    "obj1": "Object 1",
+                    "type": "ConnectError"
+                  },
+                  "errData": {
+                    "globalIndex": "err2",
+                    "position": {
+                      "x": 58.78257350364669,
+                      "y": -56.779136832999995
+                    },
+                    "name": "Common",
+                    "obj1": "aaa1523a15eb61e7e8",
+                    "obj1Type": "SMD Pad",
+                    "net": "CC1",
+                    "isFree": false,
+                    "layerIds": [
+                      1
+                    ],
+                    "errorType": "No Connection",
+                    "obj1Suffix": "(CC1): R1_1"
+                  }
+                },
+                "objs": [
+                  "aaa1523a15eb61e7e8"
+                ],
+                "globalIndex": "err2",
+                "pos": {
+                  "x": 58.78257350364669,
+                  "y": -56.779136832999995
+                },
+                "parentId": "DRCTab|_|Errors|_|Connection Error|_|CC1"
+              }
+            ],
+            "doNotTranslate": true,
+            "count": 2,
+            "title": "CC1 (2)",
+            "visible": true
+          }
+        ],
+        "visible": true,
+        "count": 2,
+        "title": [
+          "Connection Error",
+          "(2)"
+        ]
+      }
+    ]
+  },
+  "export_gerber": {
+    "ok": true,
+    "kind": "gerber",
+    "name": "Gerber_PCB1_2026-12-09.zip",
+    "bytes": 32505
+  },
+  "export_bom": {
+    "ok": true,
+    "kind": "bom",
+    "name": "Export_BOM.xlsx",
+    "bytes": 7315
+  },
+  "export_pickplace": {
+    "ok": true,
+    "kind": "pickplace",
+    "name": "Pick_Place",
+    "bytes": 8089
+  }
+}
