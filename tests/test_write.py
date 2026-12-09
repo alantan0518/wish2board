@@ -169,3 +169,52 @@ def test_live_write_chain(tmp_path):
     for kind in ("gerber", "bom", "pickplace"):
         mf = writer.export_manufacture(kind)
         assert mf.get("name"), f"{kind} 导出应返回文件名"
+
+
+def test_device_not_found_marks_unplaceable_and_filters_candidates():
+    """翻车 #11 回归：DEVICE_NOT_FOUND 必须代码级剔除编号并给可操作换料指引。
+
+    实机背景（2026-12-09）：lib_Device.search 是立创商城实查，MF1/8W 系列直插电阻
+    在 EDA 来源库没有对应原理图器件 → 实查通过 ≠ 能放置。原实现让 LLM 盲目重试
+    同系列 8 次后整条链路崩掉。修复后：编号从白名单与后续候选中自动剔除。
+    """
+    import tempfile
+    from pathlib import Path
+    from unittest.mock import MagicMock
+
+    from wish2board.pipeline import build_tools
+    from wish2board.tools.eda import EDAError
+
+    cfg = MagicMock()
+    cfg.component_whitelist = Path(tempfile.gettempdir()) / "wl.json"
+    cfg.rules_path = None
+    lib = MagicMock()
+    lib.whitelist = {"C714010": object(), "C269748": object()}
+    lib.search.return_value = {
+        "ok": True, "source": "live", "keyword": "5.1k 电阻", "count": 2,
+        "candidates": [
+            {"lcsc_id": "C714010", "name": "MF1/8W-5.1KΩ±1%T52"},
+            {"lcsc_id": "C269748", "name": "RMC06035.1K5%N"},
+        ],
+        "notice": "只能从上述 candidates 中选择 lcsc_id",
+    }
+    session = MagicMock()
+    session.place_component.side_effect = EDAError(
+        "CLI 返回 ok=false | 业务错误: EXECUTION_ERROR: place 失败: "
+        "DEVICE_NOT_FOUND 来源库中不存在器件: MF1/8W-5.1KΩ±1%T52"
+    )
+    out = Path(tempfile.gettempdir()) / "w2b-unplaceable"
+    out.mkdir(exist_ok=True)
+    tools, _ = build_tools(cfg, MagicMock(), lib, session, out)
+
+    r = tools["eda_place_component"].run(lcsc_id="C714010", designator="R1")
+    assert r["ok"] is False
+    assert "DEVICE_NOT_FOUND" in r["error"]
+    assert "换" in r["action"], "必须给 LLM 可操作的换料指引"
+    assert "C714010" not in lib.whitelist, "不可放置编号必须退出白名单"
+
+    r2 = tools["search_components"].run(keyword="5.1k 电阻")
+    ids = [c["lcsc_id"] for c in r2["candidates"]]
+    assert "C714010" not in ids and "C269748" in ids
+    assert r2["excluded_unplaceable"] == ["C714010"]
+    assert "剔除" in r2["notice"]

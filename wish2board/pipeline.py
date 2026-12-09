@@ -63,6 +63,8 @@ STAGES: list[Stage] = [
             "第 3 步·器件选型：只能调用 search_components 实查立创商城，"
             "从返回的 candidates 里选 lcsc_id。严禁自行编造型号或立创编号 —— "
             "eda_place_component 会拒绝任何未经实查的编号。优先选有货、封装 ≥0603（手焊友好）的料。"
+            "注意商城实查 ≠ EDA 来源库可放置：MF 系列直插电阻等部分器件实测 DEVICE_NOT_FOUND，"
+            "电阻类优先选 R0603/R0805 贴片封装（来源库覆盖率高）。"
             "本阶段只选型不落图，把选好的料（位号用途 + lcsc_id）整理成清单输出。"
         ),
         allowed_tools=["search_components", "component_stock", "component_alternatives", "ask_user"],
@@ -75,6 +77,8 @@ STAGES: list[Stage] = [
             "用 eda_wire 按【位号+引脚名】连线（同名 net 自动并入同一网络）。"
             "全部连完后必须 eda_save_schematic 保存，再 eda_export_netlist 导出网表。"
             "不要跳过保存直接导网表 —— 会拿到旧数据。"
+            "若某颗料报 DEVICE_NOT_FOUND，按返回的 action 换关键词重新 search_components 实查"
+            "并选其它候选（贴片优先），不要把同一系列反复试 8 次。"
         ),
         allowed_tools=["eda_new_project", "eda_place_component", "eda_get_pin_table",
                        "eda_wire", "eda_save_schematic", "eda_export_netlist", "ask_user"],
@@ -180,6 +184,8 @@ def build_tools(
     fix_plan: dict[str, Any] = {}           # apply_fix 产出的确定性修复计划
     last_drc: dict[str, Any] = {}           # 最后一次 eda_run_drc 真实结果（硬闸门数据源）
     last_route: dict[str, Any] = {}         # 最后一次 eda_autoroute 真实结果（布线率）
+    # 翻车 #11：实查通过但 EDA 来源库缺失的编号（DEVICE_NOT_FOUND），后续选型自动剔除
+    unplaceable: set[str] = set()
 
     def _cache_netlist(text: str) -> None:
         try:
@@ -558,7 +564,21 @@ def build_tools(
     # ================= 器件实查（白名单数据源）=================
 
     def _search_components(keyword: str, limit: int = 10) -> dict[str, Any]:
-        return lib.search(keyword, limit=limit)
+        res = lib.search(keyword, limit=limit)
+        # 翻车 #11：已被实测判定为 DEVICE_NOT_FOUND 的编号不再作为候选返回，
+        # 避免 LLM 反复选中同一批放不上的器件（代码层过滤，不靠提示词求）。
+        if unplaceable:
+            before = res.get("candidates") or []
+            kept = [c for c in before if c.get("lcsc_id") not in unplaceable]
+            if len(kept) != len(before):
+                res["candidates"] = kept
+                res["count"] = len(kept)
+                res["excluded_unplaceable"] = sorted(unplaceable)
+                res["notice"] = (res.get("notice") or "") + (
+                    f" 已自动剔除 {len(before) - len(kept)} 个此前实测在 EDA 来源库缺失的编号"
+                    f"（{', '.join(sorted(unplaceable))}），请勿再选用。"
+                )
+        return res
 
     tools["search_components"] = ToolDef(
         name="search_components",
@@ -566,6 +586,8 @@ def build_tools(
             "实查立创商城器件。返回真实立创编号/型号/封装/库存/价格。"
             "只能从返回的 candidates 里选 lcsc_id，禁止自行编造。"
             "查到的编号自动进白名单，eda_place_component 只认白名单内的料。"
+            "注意：商城实查通过的编号不一定都能放置（部分器件在 EDA 来源库缺失原理图符号），"
+            "遇到 DEVICE_NOT_FOUND 时该编号会被自动剔除，换关键词重新实查选其它候选即可。"
         ),
         parameters={
             "type": "object",
@@ -627,8 +649,29 @@ def build_tools(
     )
 
     def _eda_place_component(lcsc_id: str, designator: str = "", rotation: float | None = None) -> dict[str, Any]:
-        result = session.place_component(lib, lcsc_id,
-                                         designator=designator or None, rotation=rotation)
+        try:
+            result = session.place_component(lib, lcsc_id,
+                                             designator=designator or None, rotation=rotation)
+        except Exception as exc:  # noqa: BLE001 —— 只针对性处理 DEVICE_NOT_FOUND，其余原样抛
+            msg = str(exc)
+            if "DEVICE_NOT_FOUND" not in msg:
+                raise
+            # 翻车 #11：实查通过 ≠ 能放置。把该编号从白名单与后续候选中代码级剔除，
+            # 并给 LLM 可操作的换料指引（而不是让它误判为「整个电阻库坏了」反复重试）。
+            unplaceable.add(lcsc_id)
+            lib.whitelist.pop(lcsc_id, None)
+            return {
+                "ok": False,
+                "error": "DEVICE_NOT_FOUND（该编号在 EDA 来源库中没有对应原理图器件）",
+                "lcsc_id": lcsc_id,
+                "action": (
+                    "此编号已从白名单及后续 search_components 候选中永久剔除。"
+                    "请换关键词重新 search_components 实查，从新的 candidates 里选编号；"
+                    "优先 R0603/R0805 贴片封装（来源库覆盖率高），"
+                    "不要反复试同一系列或同一编号。"
+                ),
+                "raw_error": msg[:500],
+            }
         return result
 
     tools["eda_place_component"] = ToolDef(
@@ -637,6 +680,8 @@ def build_tools(
             "在原理图放置一颗器件。只传实查到的立创编号（lcsc_id）——"
             "白名单硬拦截，未实查的编号直接拒绝。坐标由系统网格自动排布，位号缺省自动分配。"
             "返回 primitiveId/designator/x/y。"
+            "若返回 DEVICE_NOT_FOUND，说明该编号虽实查通过但 EDA 来源库缺对应原理图器件"
+            "（不是整个库坏了），按返回的 action 换其它候选即可，切勿反复试同系列。"
         ),
         parameters={
             "type": "object",

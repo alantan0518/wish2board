@@ -213,8 +213,18 @@ class EDAClient:
 
         ok = bool(parsed.get("ok"))
         if not ok:
+            # 业务错误前置（翻车 #11）：原实现把长命令行放在最前、完整返回截在 800 字后，
+            # LLM 只看到 "CLI 返回 ok=false: invoke ... --args {...}" 而看不到
+            # DEVICE_NOT_FOUND 这类根因，于是盲目重试同系列器件 8 次。
+            err = parsed.get("error")
+            if isinstance(err, dict):
+                brief = f"{err.get('code', '')}: {err.get('message', '')}".strip()
+            else:
+                brief = str(err or "")
             raise EDAError(
-                f"CLI 返回 ok=false: {' '.join(args)}\n{json.dumps(parsed, ensure_ascii=False)[:800]}"
+                f"CLI 返回 ok=false | 业务错误: {brief or '(未提供)'}\n"
+                f"完整返回: {json.dumps(parsed, ensure_ascii=False)[:900]}\n"
+                f"命令: {' '.join(args)[:300]}"
             )
         return parsed
 
