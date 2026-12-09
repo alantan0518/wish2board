@@ -1199,3 +1199,65 @@ layerId=11 的 LINE 记录再 `setDocumentSource()` 写回：返回 `"true"`、
   工具按设计抛错而非把 90% 报成成功 —— 与昨天 555 复跑 routabitity=1 形成正反对照。
 - **三件套导出通道再次验证**：即使 DRC 未通过，代码直调仍能导出真实 Gerber/BOM/坐标文件
   （32505B / 7315B / 8089B）。Agent 不导出是收敛规则约束，不是导出能力缺失。
+
+## Phase 5 用户实机原理图 DRC 复盘（2026-12-09 08:55）—— 翻车 #13/#14：连线假成功 + 布局越框
+
+### 触发与澄清
+
+用户在嘉立创EDA专业版 GUI 对 `W2B-Demo-1209-B` 手动跑「检查DRC」（**原理图** DRC），
+截图左侧显示「全部(8)」。先看底部汇总：**致命错误 0、错误 0、警告 6、信息 0** ——
+不是"错误"，是 6 条警告 + 2 条 `[信息]` 日志（开始/完成检查）。但这 6 条警告
+揭示两个真 bug，且比之前所有翻车更根本。
+
+### 6 条警告逐条
+
+| # | 警告 | 涉及对象 |
+|---|---|---|
+| 1-4 | `网络图元超出图纸外` | R5、C1、C3、C2 |
+| 5 | `发现元件引脚悬空，建议放置非连接标识在引脚上` | U1 全 8 脚、J1 大部分脚、R1/R2/R3/R5 全部脚、R4.2 |
+| 6 | 同上 | R4.1、C1/C2/C3/C4 全部脚、D1 全部脚 |
+
+41 个引脚几乎全部被判悬空。
+
+### 实机证据（GUI 会话 `6e655ecf`，工程 `aa1b651e`）
+
+| 探测 | 结果 |
+|---|---|
+| `sch_PrimitiveWire.getAll()` ×4 种上下文（无参 / pageName / withProject / getAllPrimitiveId） | **全部 `[]`** |
+| `sch_Document.getElementsInRegion({schematicName,pageName,region})` | `ok:true`，返回 **12 个 Component、0 条 Wire** |
+| `sch_SourcePin.getGeometry` ×12 器件 | 41 个引脚几何正常（U1 VCC=(250,170)，绝对 mil 坐标） |
+| 导出的 `netlist.json` 的 `pinInfoMap` | 每个引脚**都带 net**（GND / THRES / VBUS_5V …） |
+| trace 中 24 次 `eda_wire` | 全部 `ok:true` + 真实 wireId |
+
+三条独立证据闭环：**源数据层登记了网络名 → 画布层没有生成任何导线图元 → DRC 判所有引脚悬空**。
+
+### 根因
+
+- **翻车 #13（致命，验证盲区）**：`sch_SourcePrimitiveWire.add({line, net})` 返回 `ok:true`，
+  但只写源数据（网表 `pinInfoMap` 因此带 net），**不生成画布导线图元**。
+  `eda_wire` 的"成功"是假成功 —— 本项目自 Phase 2 以来所有"连线成功"记录，
+  包括 555 首跑/复跑的 22/24 根连线，原理图上实际都没有导线。
+  PCB 阶段能布出 111 条走线，是因为 `importChanges` 按**网表 net 分组**生成飞线，
+  与原理图导线图元无关 —— 这解释了「PCB 看起来成功、原理图却是空的」这一矛盾。
+  API 枚举：`sch_SourcePrimitiveWire` 只有 `add/remove/removePinWires`（源数据级，**无读取方法**）；
+  `sch_PrimitiveWire` 才有 `create/get/getAll/modify/delete`（画布级）。
+  下一轮须查官方文档确认真正画导线的入口（`sch_PrimitiveWire.create` 待验证）。
+- **翻车 #14**：`place_component` 网格 `x = 200 + col*180`、`row,col = divmod(n,10)`，
+  一行塞 10 颗 → 最远 x=1820（C3），超过 A4 图框右边界。
+  报「超出图纸外」的 R5(1280)/C1(1460)/C2(1640)/C3(1820) 正是越界的 4 颗。
+
+### 对既有归档的修订（诚实红线）
+
+- `docs/first-run-555-retro.md` 中「22/24 根连线成功」应理解为
+  **「源数据网络名登记成功」，不是「原理图导线绘制成功」**。
+- 翻车 #12（LLM 抓出 R2 误接 LED_A、R3 同 net 短路）依然成立 —— 它核的是网表 net 名，
+  而 net 名正是 #13 里假成功写入的；但「连线」这个动作本身从未真正落图。
+- `eda_run_drc` 此前只跑 **PCB DRC**，从未验证原理图电气连接 —— 这是验证盲区，
+  本次由用户手动跑 DRC 才发现。P0 待办：修复 `eda_wire` 真实落图 + 把原理图 DRC
+  纳入工具链（写后回读导线图元数量，0 条直接判失败）。
+
+### 探测脚本
+
+`tests/probes/sch-wire-api-enum.js`（API 枚举）、`sch-wire-getall-empty.js`（导线/引脚几何）、
+`sch-elements-scan.js`（全图元素扫描 + pageId 校准）；用户截图存
+`docs/evidence/demo-1209/sch-drc-screenshot.png`。
