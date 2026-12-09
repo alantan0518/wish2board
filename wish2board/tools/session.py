@@ -39,6 +39,7 @@ class BoardSession:
         self.schematic_uuid: str | None = None
         self.schematic_name: str | None = None
         self.page_name: str | None = None
+        self.page_uuid: str | None = None
         self.pcb_uuid: str | None = None
         self.board_name: str | None = None
         self.placed: list[dict[str, Any]] = []     # 已放置器件（primitiveId/designator/lcsc）
@@ -75,6 +76,7 @@ class BoardSession:
         self.schematic_uuid = sch["schematicUuid"]
         self.schematic_name = sch["schematicName"]
         self.page_name = sch["pageName"]
+        self.page_uuid = sch.get("pageUuid")
         w.open_project(self.project_uuid, document_uuid=sch["pageUuid"])
         pcb = w.ensure_pcb(self.project_uuid)
         self.pcb_uuid = pcb["pcbUuid"]

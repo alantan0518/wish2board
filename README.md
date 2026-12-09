@@ -269,9 +269,19 @@ python -m wish2board draw "画一个USB简易电流表" --no-confirm -o C:/w2b-r
 ```
 
 工具 `eda_engineer_schematic` 自动完成：6 个矩形功能分区框 + 标题、对端网名文字说明、
-3V3/+5V 电源符号与 GND 地符号就近放置、每个引脚 40mil 网名短桩（**零跨模块长线**）、
-**未使用引脚一律打 X**、原理图 DRC 自验、网表逐脚审计、**功能闭环硬闸门**、
-同会话导出 PNG + SVG。坐标 / uuid / 引脚端点 / 栅格对齐全由代码算，LLM 只传设计意图。
+每个引脚网名短桩（**零跨模块长线**）、**未使用引脚一律打 X**、原理图 DRC 自验、
+网表逐脚审计、**功能闭环硬闸门**、**器件零重叠硬闸门**、同会话导出 PNG + SVG。
+坐标 / uuid / 引脚端点 / 栅格对齐全由代码算，LLM 只传设计意图。
+
+**版面（2026-12-09 重修）**：每个模块在 `cases.py` 里带 `layout.box`（A4 图框内的分区矩形）
+与 `cols×rows` 单元网格，每颗器件带 `cell=(col,row,跨列,跨行)`。旧版把所有器件按
+95×36mil 固定网格排，MCU（170×250mil）、Type-C（70×130mil）与 0603 挤在同一格，
+用户一眼就看出「元器件都重叠了」。现在按符号真实尺寸分格，短桩长度由单元余量决定
+（不越过单元边界，否则相邻短桩对穿会触发 `GLOBALNETSHORTED`）。
+
+**重叠硬闸门**：布局是否合格不靠肉眼 —— 调 EDA 内建 `sch_Document.checkComponentOverlaps()`
+逐对检查符号包围盒，`overlap_count` 必须为 0，否则 `ok=false`。
+2026-12-09 实测：39 颗器件 `checkedCount=39 / overlap_count=0`。
 
 闭环硬闸门（不信 DRC）：每个网名 ≥2 端点、`3V3` 由 LDO `U1.5` 产生、
 `ADC_CURRENT`/`ADC_VOLTAGE` 落到 MCU `U4.11`/`U4.12`、
@@ -279,11 +289,18 @@ python -m wish2board draw "画一个USB简易电流表" --no-confirm -o C:/w2b-r
 DRC 0 致命只证明电气规则合规，**不证明电路能工作** —— 交付以 `closure_ok` 为准。
 
 产物：`schematic/*.png|svg`、`trace.json`、`draw-verdict.json`、`engineer-result.json`。
-最新实测见 `docs/evidence/agent-minloop-1209/`（6 分区 / 39 器件 / 128 短桩 /
-31 个 NC X / 22 网名全 ≥2 端点 / 159 脚 0 空网络 / **闭环成立，30 项检查 0 失败** /
-DRC 致命 0、错误 0、警告 60 —— 其中 53 条是库封装引脚非栅格 `NETOBJECTONGRID`，
-属已知硬限制，如实披露不强行凑 0）。
-历史版本（4 分区占位图，已被用户否决）见 `docs/evidence/agent-draw-1209/`。
+最新实测见 `docs/evidence/agent-layoutfix-1209/`（6 分区 / 39 器件 / 128 短桩 /
+31 个 NC X / 22 网名全 ≥2 端点 / 159 脚 0 空网络 / 闭环 31 项 0 失败 /
+**器件重叠 0 对** / DRC 致命 0、错误 0、警告 1 —— 仅剩排针 `H1/H2` 库属性 `ATTRMATCHCODE`，
+属库自带、改属性无效，如实披露不强行凑 0）。
+历史版本：`docs/evidence/agent-minloop-1209/`（分格前，5 对符号重叠、DRC 60 警告）、
+`docs/evidence/agent-draw-1209/`（4 分区占位图，已被用户否决）。
+
+布局参数想调？不用跑整条 Agent 链路（约 6 分钟），直接跑引擎即可（约 1.5 分钟）：
+
+```bash
+python run/rerun-engineer-1209.py v6
+```
 
 ---
 

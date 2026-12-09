@@ -13,7 +13,8 @@ import pytest
 
 from wish2board.cases import CASE_USB_AMMETER, expand_modules, get_case
 from wish2board.pipeline import STAGES_DRAW
-from wish2board.tools.engineer import BOX_H, BOX_W, BOX_X0, BOX_Y0, SchematicEngineer
+from wish2board.tools.engineer import (CELL_PAD, HEADER_H, SYMBOL_BBOX,
+                                       SchematicEngineer)
 
 
 def test_case_module_ids_unique_and_bom_verified():
@@ -81,15 +82,71 @@ def test_stub_end_side_gradient_keeps_axis():
 def test_layout_every_component_inside_its_box():
     eng = SchematicEngineer.__new__(SchematicEngineer)
     eng.log = {}
-    ids = [m["id"] for m in CASE_USB_AMMETER["modules"]]
-    plan = eng._layout(expand_modules(ids), {})
+    mods = expand_modules([m["id"] for m in CASE_USB_AMMETER["modules"]])
+    plan = eng._layout(mods, {})
     assert len(plan) == 39
-    for item in plan:
-        x0, y0 = item["box"]
-        assert x0 <= item["x"] <= x0 + BOX_W
-        assert y0 <= item["y"] <= y0 + BOX_H
-        assert item["x"] in (x0 + 50, x0 + 145, x0 + 240)
-    assert {p["ref"] for p in plan} >= {"J1", "J2", "U1", "U4", "R5"}
+    expect = [(m["layout"]["box"], b["ref"]) for m in mods for b in m["bom"]]
+    for item, (box, ref) in zip(plan, expect):
+        assert item["ref"] == ref
+        x0, y0, w, h = box
+        assert x0 <= item["x"] <= x0 + w, f"{ref} x 超出分区框"
+        assert y0 <= item["y"] <= y0 + h, f"{ref} y 超出分区框"
+    # 单元装不下符号时 _layout 会记警告（静默失败是翻车根源）
+    assert not eng.log.get("layout_warnings"), eng.log["layout_warnings"]
+
+
+def test_layout_cells_never_overlap_and_fit_symbols():
+    """2026-12-09 用户反馈「元器件都重叠了」的离线回归：
+
+    1) 同一模块内任意两颗器件的单元矩形不相交（符号本体因此不会互相压住）
+    2) 每个单元宽高都装得下符号本体（SYMBOL_BBOX 为 lib_Symbol.getGeometry 实测值）
+    """
+    eng = SchematicEngineer.__new__(SchematicEngineer)
+    eng.log = {}
+    mods = expand_modules([m["id"] for m in CASE_USB_AMMETER["modules"]])
+    for m in mods:
+        lay = m["layout"]
+        x0, y0, w, h = lay["box"]
+        cw = (w - 2 * CELL_PAD) / lay["cols"]
+        ch = (h - 2 * CELL_PAD - HEADER_H) / lay["rows"]
+        rects: list[tuple] = []
+        for b in m["bom"]:
+            cell = b["cell"]
+            c, r = cell[0], cell[1]
+            cs = cell[2] if len(cell) > 2 else 1
+            rs = cell[3] if len(cell) > 3 else 1
+            rx0 = x0 + CELL_PAD + c * cw
+            ry1 = y0 + h - HEADER_H - CELL_PAD - r * ch
+            rects.append((b["ref"], rx0, ry1 - rs * ch, rx0 + cs * cw, ry1))
+            hw, hh = SYMBOL_BBOX[b["lcsc"]]
+            assert 2 * hw <= cs * cw, f"{b['ref']} 宽 {2 * hw} 装不进单元 {cs * cw:.0f}"
+            assert 2 * hh <= rs * ch, f"{b['ref']} 高 {2 * hh} 装不进单元 {rs * ch:.0f}"
+        for i in range(len(rects)):
+            for j in range(i + 1, len(rects)):
+                a, b2 = rects[i], rects[j]
+                ox = min(a[3], b2[3]) - max(a[1], b2[1])
+                oy = min(a[4], b2[4]) - max(a[2], b2[2])
+                # 单元相邻时边界相接不算重叠（浮点会给出 1e-13 量级）
+                assert ox <= 1e-6 or oy <= 1e-6, \
+                    f"{a[0]} 与 {b2[0]} 的单元重叠（{m['id']}）"
+
+
+def test_module_boxes_stay_inside_a4_content_area():
+    """分区框必须落在 A4 图框内容区（y>=280 避开右下标题栏，x 留 40mil 边距）。"""
+    for m in CASE_USB_AMMETER["modules"]:
+        x0, y0, w, h = m["layout"]["box"]
+        assert 40 <= x0 and x0 + w <= 1170 - 40, m["id"]
+        assert 280 <= y0 and y0 + h <= 825 - 30, m["id"]
+
+
+def test_module_boxes_do_not_overlap_each_other():
+    boxes = [(m["id"], m["layout"]["box"]) for m in CASE_USB_AMMETER["modules"]]
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            (na, a), (nb, b) = boxes[i], boxes[j]
+            ox = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
+            oy = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+            assert ox <= 0 or oy <= 0, f"分区框 {na} 与 {nb} 重叠"
 
 
 def test_net_overrides_apply_to_pin_nets():

@@ -1,0 +1,107 @@
+{
+ "pageUuid": "295096856937b4f5",
+ "checkedCount": 39,
+ "overlaps": [
+  {
+   "componentA": {
+    "primitiveId": "ea5c4c528d666a12",
+    "designator": "J1"
+   },
+   "componentB": {
+    "primitiveId": "4b32defe98c18634",
+    "designator": "F1"
+   },
+   "relation": "aContainsB",
+   "intersection": {
+    "minX": 109.5,
+    "minY": 704.5,
+    "maxX": 130.5,
+    "maxY": 713.5
+   },
+   "overlapWidth": 21,
+   "overlapHeight": 9
+  },
+  {
+   "componentA": {
+    "primitiveId": "ccdbfdab1b14168b",
+    "designator": "U4"
+   },
+   "componentB": {
+    "primitiveId": "50765cd6de8a8c10",
+    "designator": "C9"
+   },
+   "relation": "aContainsB",
+   "intersection": {
+    "minX": 449.5,
+    "minY": 460.5,
+    "maxX": 470.5,
+    "maxY": 477.5
+   },
+   "overlapWidth": 21,
+   "overlapHeight": 17
+  },
+  {
+   "componentA": {
+    "primitiveId": "ccdbfdab1b14168b",
+    "designator": "U4"
+   },
+   "componentB": {
+    "primitiveId": "17a731f4b4562803",
+    "designator": "C11"
+   },
+   "relation": "aContainsB",
+   "intersection": {
+    "minX": 449.5,
+    "minY": 424.5,
+    "maxX": 470.5,
+    "maxY": 441.5
+   },
+   "overlapWidth": 21,
+   "overlapHeight": 17
+  },
+  {
+   "componentA": {
+    "primitiveId": "ccdbfdab1b14168b",
+    "designator": "U4"
+   },
+   "componentB": {
+    "primitiveId": "323df63e1b9c8452",
+    "designator": "C13"
+   },
+   "relation": "aContainsB",
+   "intersection": {
+    "minX": 449.5,
+    "minY": 388.5,
+    "maxX": 470.5,
+    "maxY": 405.5
+   },
+   "overlapWidth": 21,
+   "overlapHeight": 17
+  },
+  {
+   "componentA": {
+    "primitiveId": "ccdbfdab1b14168b",
+    "designator": "U4"
+   },
+   "componentB": {
+    "primitiveId": "7eaf800094f20b5c",
+    "designator": "H2"
+   },
+   "relation": "partial",
+   "intersection": {
+    "minX": 449.5,
+    "minY": 379.5,
+    "maxX": 470.5,
+    "maxY": 386.5
+   },
+   "overlapWidth": 21,
+   "overlapHeight": 7,
+   "centerOffset": {
+    "x": 0,
+    "y": -144
+   },
+   "direction": "below"
+  }
+ ],
+ "uncheckedComponents": []
+}

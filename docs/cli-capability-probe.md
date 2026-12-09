@@ -1790,3 +1790,118 @@ DeepSeek 自主调用 3 次工具（ask_user → case_library → eda_engineer_s
 trace / draw-verdict / engineer-result / session-state / 三份器件探查 json）；
 脚本 `tests/probes/probe-minloop-parts.py`、`probe-minloop-pins2.py`；
 单测全量 **78 passed + 1 skipped**（新增闭环审计、意图层两端点校验等）。
+
+---
+
+## Phase 12（2026-12-09 下午）：用户反馈「画的原理图，元器件都重叠了」
+
+### 现状量化（先测再改）
+
+用 **EDA 内建** `eda.sch_Document.checkComponentOverlaps()`（新发现接口，无参数，
+要求原理图页激活）量化旧图 `USB_PowerMeter_Min`：
+
+```
+checkedCount = 39, overlaps = 5 对
+J1 x F1   aContainsB  21x9
+U4 x C9   aContainsB  21x17
+U4 x C11  aContainsB  21x17
+U4 x C13  aContainsB  21x17
+U4 x H2   partial     21x7
+```
+
+符号本体只有 5 对相交，但画面「糊成一片」的主因是**自动网名标签叠字**：
+39 颗器件被按 95×36mil 固定网格塞进 6 个 320×220mil 框，
+MCU 实际符号 **170×250mil**（`lib_Symbol.getGeometry().fullBBox = ±85, ±125`）、
+Type-C **70×130mil**、0603 只有 **40×17mil** —— 大符号被当 0603 摆，必然互相压。
+
+### 新发现的四个接口（都实机验证过）
+
+| 接口 | 返回 | 用途 |
+|---|---|---|
+| `lib_Symbol.getGeometry(symbolUuid, libraryUuid)` | `bodyBBox` / `fullBBox` / `pins[]`（相对中心坐标 + side） | **放置前**拿到符号真实尺寸，布局按尺寸分格 |
+| `sch_Document.checkComponentOverlaps()` | `{checkedCount, overlaps:[{componentA,componentB,relation,intersection,overlapWidth,overlapHeight}]}` | 零重叠硬闸门（权威判据，不靠肉眼） |
+| `sch_SourcePrimitiveComponent.update({primitiveId, x, y})` | `{primitiveId, designator}` | 已放器件可移动（两阶段布局备选，本轮未用） |
+| `sch_PrimitiveAttribute.getAll()` | 419~1978 条属性（含 `Global Net Name`） | 查标签；但自动 NetLabel **不在其中**，无法改方向/字号 |
+
+实测 `lib_Symbol.getGeometry` 返回值（mil，与放置坐标同单位）：
+
+```
+C8734   STM32F103C8T6    fullBBox ±85/±125   → 170x250
+C165948 TYPE-C-31-M-12   fullBBox ±35/±65    → 70x130
+C485517 TLV75733PDBVR    fullBBox ±35/±20    → 70x40
+C56174830 0603 电容      fullBBox ±20/±8.5   → 40x17
+C492403 排针 1x4         fullBBox -20~10/±25 → 30x50
+```
+
+### 翻车 #27：固定网格当布局
+
+`_layout()` 原来 `x = x0+50+(j%3)*95, y = y0+185-(j//3)*36`，对 0603 刚好，
+对 MCU 就是灾难（宽 170 > 列距 95，高 250 > 行距 36，直接吞掉 3 列 7 行）。
+**修**：`cases.py` 每个模块加 `layout.box + cols/rows`，每颗器件加
+`cell=(col,row,colspan,rowspan)`（像 Excel 合并单元格）；`engineer._layout()` 按单元中心换算，
+MCU 用 `cell: [0,0,2,4]` 独占 2 列 4 行。**LLM 仍然不碰几何。**
+
+### 翻车 #28：短桩跨出单元 → GLOBALNETSHORTED
+
+第一版分格后短桩固定 40/70mil，而 0603 单元半宽只有 38mil，
+相邻两颗器件的短桩对穿重叠 → EDA 报 **3 条 `GLOBALNETSHORTED`（`3V3,GND`）**，
+即不同网名的导线被判短接。**修**：短桩长度改成由单元余量决定
+
+```python
+room_x = max((cs*cw - 2*hw)/2 - 4, 6)      # hw = fullBBox 半宽
+length = limit if steps == 1 else min(max(STUB_LEN, limit - STUB_STEP*k), limit)
+```
+
+并且**只在需要时阶梯错位**：同侧引脚最小间距 ≥14mil（如 Type-C 16mil）时
+标签天然不叠，短桩直接拉满；<14mil（如 MCU 10mil）才用 2 档错位。
+短接警告 3 → 0。
+
+### 翻车 #29：NetFlag 在 10mil 引脚间距下必然短接
+
+`addNetFlag` 的电源/地符号图形约 **20×20mil**，而 MCU / Type-C 同侧引脚
+y 间距只有 10mil —— 符号必然盖到相邻引脚的短桩端点，同样触发 `GLOBALNETSHORTED`
+（+1 条 `FLAGTONET`）。**修**：`POWER_FLAGS = False`，电源/地网络由
+短桩上的 `NetLabel` 完整承载（电气等价）。要恢复符号，必须先把该侧引脚间距做到 ≥30mil。
+
+### 翻车 #30：框底说明文字压器件 Value
+
+分区框底内沿放一行说明，正好撞上符号自带的 Value 文字（`STM32F103C8T6` 等）。
+**修**：框内只留标题 + 对端接口，6 条设计说明集中放到**图纸左下空白区**（标题栏在右下，
+左侧 x 40~590 / y 150~250 无器件无框），既保留信息又不压图。
+
+### 翻车 #31：显式 addNetLabel 不并网
+
+想用 `addNetLabel` 替代自动标签以控制位置/方向。实测：导线不带 `net` +
+末端 `addNetLabel(net='PROBE_NET_B')` → 保存后网表 `R1.1 = ""`（网名为空），
+说明标签没建立连接；不带 net 的导线还会自己生成 `$1N2/$1N3` 匿名网。
+**结论：网名必须由 `sch_SourcePrimitiveWire.add({net})` 承载，自动标签不可替代、
+也不可后期改向**（`updateNetLabel` 需要标签 primitiveId，而它不在 `getAll()` 里）。
+
+### 最终结果（39 器件 / 6 分区）
+
+| 指标 | 修复前 | 修复后 |
+|---|---|---|
+| 器件重叠对 | 5 | **0**（checkedCount 39） |
+| DRC 警告 | 60 | **1**（`ATTRMATCHCODE`，H1/H2 排针库属性自带） |
+| `$1N` 匿名网 / 全局网短接 | 有 | **0** |
+| 逐脚空网络 | 0 | 0 |
+| 功能闭环 | 成立 | 成立（31 项 0 失败） |
+| 分区框 / 说明 | 集中上半、下半留白 | 铺满内容区、说明移至左下 |
+
+单测 **81 passed + 1 skipped**（新增 `test_layout_cells_never_overlap_and_fit_symbols`：
+单元两两不相交 + `SYMBOL_BBOX` 装得下；`test_module_boxes_*`：框在图框内且互不重叠）。
+
+证据：`docs/evidence/agent-layoutfix-1209/`（修复后全幅 PNG/SVG、4 张分区放大、
+「修复前 vs 修复后」并排对比、`overlaps-before.json`）。
+快速迭代脚本：`run/rerun-engineer-1209.py`（跳过 LLM，直接跑 `SchematicEngineer.build`，约 1.5 分钟）。
+
+### 仍存在的限制（如实披露）
+
+1. **网名标签仍与引脚编号紧贴**：`add_wire(net)` 生成的 NetLabel 方向固定（朝符号），
+   实测无法通过 API 改 rotation/字号；Type-C 16mil 引脚间距下「GND」与「A1B12」会挨在一起，
+   但已不重叠成一团（短桩拉满单元余量后）。
+2. **MCU 同侧 12 个网名仍偏密**：10mil 引脚间距 + 12mil 字高，物理上放不下一列清晰标签。
+   真实图用「引脚扇出 + 长导线」解决，本版未做导线扇出。
+3. **无电源/地符号**：NetFlag 会短接（翻车 #29），改用网名短桩表达。
+4. **A4 单页容量**：39 器件已接近极限，再加器件需要分页（`createSchematicPage` 实测
+   报 `Cannot read properties of undefined (reading 'slice')`，缺必填参数，暂未打通）。

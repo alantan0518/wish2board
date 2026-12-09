@@ -129,6 +129,14 @@ class EdaWriter:
         }, barrier=True)
 
     # ---------- 原理图规范（用户 2026-12-09 验收标准）----------
+    def check_component_overlaps(self) -> dict[str, Any]:
+        """内建元件重叠检查（符号包围盒相交）。要求原理图页处于激活状态。
+
+        2026-12-09 用户反馈「元器件都重叠了」后接入：布局是否合格不再靠肉眼，
+        由 EDA 自己的 checkComponentOverlaps 给权威结论（checkedCount + overlaps）。
+        """
+        return self._run("check_overlaps", {}, timeout_ms=90000)
+
     def set_no_connect(self, project_id: str, schematic_name: str, page_name: str,
                        primitive_id: str, pin_ids: list[str]) -> dict[str, Any]:
         """给未使用引脚打 X（No-Connect）。BETA，v4.1.116+。"""

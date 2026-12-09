@@ -31,13 +31,44 @@ from .write import EdaWriter
 
 JS_DIR = Path(__file__).resolve().parent / "js"
 
-# A4 可用区：x∈[70,1070]，y∈[300,780]（y 越大越靠上；标题栏在 y<=205）
-# 3 列 × 2 行 = 6 个分区框，每框 320×220mil；框内器件 3 列 × 5 行（最多 15 颗）
-BOX_X0 = [70, 410, 750]
-BOX_Y0 = [560, 320]          # 索引 0 = 上排
-BOX_W, BOX_H = 320, 220
-STUB_LEN = 40
+# 版面：每个模块在 cases 里带 layout.box（A4 图框内分区矩形）+ cols×rows 单元网格，
+# 每颗器件带 cell=(col,row,跨列,跨行)。2026-12-09 修复用户反馈「元器件都重叠了」：
+# 旧版把所有器件按 95×36mil 固定网格排，MCU(170×250)、Type-C(70×130) 与 0603 同格，
+# 必然叠在一起。改用「按符号真实尺寸分格」后，器件中心距由代码保证，并由 EDA 内建
+# checkComponentOverlaps 逐对复核（见 _overlap_check）。
+STUB_LEN = 20
+STUB_STEP = 15
+STUB_STEPS = 2          # 同侧多脚档位数（2026-12-09 收紧：40/70 会越过单元边界）
+CELL_PAD = 6            # 分区框内边距
+HEADER_H = 26           # 框顶标题带高度
 GRID = 10
+
+# NetFlag（电源/地符号）开关。2026-12-09 实测：符号图形约 20×20mil，
+# A4 网格里同侧引脚 y 间距只有 10mil，符号必然压到相邻引脚的短桩端点，
+# 触发 GLOBALNETSHORTED（3V3 与 GND 被判短接）。网名短桩（NetLabel）本身
+# 已完整承载电源/地网络，因此默认不落 NetFlag。需要符号时不只开开关，
+# 还要给该侧留 ≥30mil 引脚间距。
+POWER_FLAGS = False
+
+# A4 图框：Width=1170 / Height=825（dmt_Schematic.getCurrentSchematicPageInfo 实测），
+# 标题栏固定在右下 x≈600~1150、y≈100~270，因此内容区按 y∈[280,790] 规划。
+SHEET_W, SHEET_H = 1170, 825
+
+# 符号包围盒（半宽 × 半高，mil）—— 2026-12-09 用 lib_Symbol.getGeometry 的 fullBBox 实测：
+#   C8734  MCU      (-85,-125)~(85,125)   → 170×250
+#   C165948 Type-C  (-35,-65)~(35,65)     → 70×130
+#   C56174830 0603  (-20,-8.5)~(20,8.5)   → 40×17
+#   C492403 排针    (-20,-25)~(10,25)     → 30×50
+# 用于「单元是否装得下符号」的静态校验（不依赖 EDA 会话，可离线回归）。
+SYMBOL_BBOX: dict[str, tuple[float, float]] = {
+    "C5123581": (20, 9), "C5123587": (20, 9), "C2912579": (20, 9),
+    "C2904521": (20, 9), "C56174830": (20, 9), "C466771": (20, 9),
+    "C1853149": (20, 9), "C883134": (20, 10), "C2985633": (20, 10),
+    "C42448903": (20, 10), "C393942": (30, 10), "C456018": (40, 15),
+    "C7436384": (30, 12), "C492403": (20, 25), "C485517": (35, 20),
+    "C2904381": (40, 40), "C131913": (40, 20), "C165948": (35, 65),
+    "C8734": (85, 125),
+}
 
 
 def _g(v: float) -> int:
@@ -76,19 +107,25 @@ class SchematicEngineer:
         # 每次换一个干净工程名，避免复用超时留下的半成品工程。
         info: dict[str, Any] | None = None
         last_exc: Exception | None = None
-        for attempt in range(3):
+        for attempt in range(4):
             nm = project_name if attempt == 0 else f"{project_name}-R{attempt}"
             try:
-                info = self.s.ensure_project(nm)
-                project_name = nm
-                break
+                cand = self.s.ensure_project(nm)
             except Exception as exc:  # noqa: BLE001
                 last_exc = exc
                 if "TIMEOUT" not in str(exc).upper():
                     raise
                 time.sleep(2)
+                continue
+            # ensure_project 是幂等的：同名工程已存在时 created=False。
+            # 直接复用会在旧工程上重复叠 39 颗器件（重跑必然翻车），必须换名。
+            if cand.get("created") is not True:
+                last_exc = RuntimeError(f"工程 {nm} 已存在，换名重试")
+                continue
+            info, project_name = cand, nm
+            break
         if info is None:
-            raise RuntimeError(f"建工程连续超时：{last_exc}")
+            raise RuntimeError(f"建工程失败：{last_exc}")
         assert info.get("created") is True, f"不是新建工程：{info}"
         w = self.s.ensure_session()
         self.log["project"] = project_name
@@ -138,6 +175,10 @@ class SchematicEngineer:
         closure = self._closure_audit(audit, CASE_USB_AMMETER["closure"])
         self.log["closure_audit"] = closure
 
+        # 5b. 布局硬闸门：EDA 内建 checkComponentOverlaps（符号包围盒相交对必须为 0）
+        overlaps = self._overlap_check()
+        self.log["overlaps"] = overlaps
+
         # 6. 同会话导出图片
         files = self._export_images(project_name)
         self.log["steps"]["images"] = files
@@ -146,10 +187,14 @@ class SchematicEngineer:
                 if str(e.get("type")) in ("error", "fatal")]
         fatal = drc.get("fatal") or 0
         verdict = {
-            "ok": bool(closure["ok"] and fatal == 0 and not hard),
+            "ok": bool(closure["ok"] and fatal == 0 and not hard and overlaps.get("ok")),
             "closure_ok": closure["ok"],
             "closure_violations": closure["violations"],
             "net_endpoints": closure["net_endpoints"],
+            "overlap_ok": overlaps.get("ok"),
+            "overlap_count": overlaps.get("count"),
+            "overlap_checked": overlaps.get("checkedCount"),
+            "overlap_pairs": overlaps.get("pairs"),
             "project": project_name,
             "projectUuid": self.s.project_uuid,
             "session": sid,
@@ -180,19 +225,43 @@ class SchematicEngineer:
 
     # ---------------- 布局 / 放置 ----------------
     def _layout(self, modules, overrides) -> list[dict[str, Any]]:
+        """按模块 layout.box + 单元网格算器件中心坐标（LLM 不碰几何）。
+
+        cell = (col, row, colspan, rowspan)：col/row 从 0 起，row=0 是框顶第一行。
+        单元中心 = 框左上角 + 内边距 + 列宽×列号 + 跨列宽/2（行同理，y 向上）。
+        同一 cell 网格内器件中心距 ≥ 单元尺寸，符号本体不会互相压住；
+        真正的「零重叠」由 _overlap_check 用 EDA 内建检查复核。
+        """
         plan: list[dict[str, Any]] = []
-        for i, m in enumerate(modules[:6]):
-            row, col = divmod(i, 3)
-            x0, y0 = BOX_X0[col], BOX_Y0[row]
+        for i, m in enumerate(modules):
+            lay = m.get("layout") or {}
+            x0, y0, w, h = lay.get("box") or (40, 540, 320, 220)
+            cols = max(int(lay.get("cols") or 3), 1)
+            rows = max(int(lay.get("rows") or 3), 1)
+            cw = (w - 2 * CELL_PAD) / cols
+            ch = (h - 2 * CELL_PAD - HEADER_H) / rows
             for j, b in enumerate(m["bom"]):
-                # 框内 3 列 × 5 行（最多 15 颗）：列距 95mil、行距 36mil，
-                # 器件从 y0+41 起，给框底的两行说明文字留出空间。
-                x = x0 + 50 + (j % 3) * 95
-                y = y0 + 185 - (j // 3) * 36
+                cell = b.get("cell") or [j % cols, j // cols, 1, 1]
+                c, r = int(cell[0]), int(cell[1])
+                cs = int(cell[2]) if len(cell) > 2 else 1
+                rs = int(cell[3]) if len(cell) > 3 else 1
+                cx = x0 + CELL_PAD + c * cw + cs * cw / 2
+                cy = y0 + h - HEADER_H - CELL_PAD - r * ch - rs * ch / 2
+                # 单元必须装得下符号本体（否则又会叠）：装不下就记警告，不静默
+                hw, hh = SYMBOL_BBOX.get(b["lcsc"], (0.0, 0.0))
+                if hw * 2 > cs * cw or hh * 2 > rs * ch:
+                    self.log.setdefault("layout_warnings", []).append(
+                        f"{b['ref']} 符号 {hw * 2:.0f}×{hh * 2:.0f}mil 超出单元 "
+                        f"{cs * cw:.0f}×{rs * ch:.0f}mil（{m['id']}）")
+                # 短桩能拉多长由单元余量决定：不能越过单元边界，否则相邻器件的
+                # 短桩会互相重叠 → GLOBALNETSHORTED（2026-12-09 实测 3 处短接）。
+                room_x = max((cs * cw - 2 * hw) / 2 - 4, 6)
+                room_y = max((rs * ch - 2 * hh) / 2 - 4, 6)
                 plan.append({
                     "module_index": i, "ref": b["ref"], "lcsc": b["lcsc"],
-                    "role": b.get("role", ""), "x": x, "y": y,
-                    "box": (x0, y0),
+                    "role": b.get("role", ""), "x": _g(cx), "y": _g(cy),
+                    "box": (x0, y0, w, h), "cell": [c, r, cs, rs],
+                    "stub_room": (room_x, room_y),
                     "pin_nets": {pk: overrides.get(nv, nv)
                                  for pk, nv in (m["pin_nets"].get(b["ref"]) or {}).items()},
                 })
@@ -282,8 +351,16 @@ class SchematicEngineer:
         stat = {"power": 0, "ground": 0, "ports": len(port_nets), "nc_x": 0,
                 "unresolved": unresolved, "nc_pins": []}
 
+        # 先算出每个器件「有网名引脚」的分布，用于判断同侧是否需要阶梯错位：
+        # 引脚间距 ≥14mil 时标签本身就不会互相压，短桩可以直接拉满单元余量。
+        pre: dict[str, list[dict]] = {}
+        for item in plan:
+            pre[item["ref"]] = [p for p in (self._resolve(tables[item["ref"]], k)
+                                            for k in item["pin_nets"]) if p]
+
         for item in plan:
             ref = item["ref"]
+            room = item.get("stub_room") or (STUB_LEN, STUB_LEN)
             for logical, net in item["pin_nets"].items():
                 p = self._resolve(tables[ref], logical)
                 if p is None:
@@ -291,17 +368,20 @@ class SchematicEngineer:
                     continue
                 used.add((ref, str(p.get("pinNumber"))))
                 px, py = float(p["x"]), float(p["y"])
-                # 同一器件同侧多个引脚（如 U2 的 REF/GND/V+ 都在 left）：
-                # 短桩按 30mil 梯度外推，自动网名标签才不会叠成一团。
                 sd = str(p.get("side") or "right").lower()
-                # MCU 同侧 20 脚若无限外推，短桩会被拉到 600mil+，
-                # 网名/电源符号甩出图框（OBJECTOUTSIDESHEET）。4 档循环 +
-                # 25mil 档距，让相邻引脚网名错开 x，最大外推仅 115mil。
+                # 同侧引脚最小间距：≥14mil 说明标签天然不叠（如 Type-C 16mil），
+                # 直接一路拉满；否则按 2 档 15mil 阶梯错位（如 MCU 10mil）。
+                ys = sorted(float(q["y"]) for q in pre[ref]
+                            if str(q.get("side") or "").lower() == sd)
+                gap = min((b - a for a, b in zip(ys, ys[1:])), default=999.0)
+                steps = 1 if gap >= 14 else STUB_STEPS
                 key = f"{ref}/{sd}"
-                k = side_seq.get(key, 0) % 4
+                k = side_seq.get(key, 0) % steps
                 side_seq[key] = k + 1
-                ex, ey = self._stub_end(px, py, str(p.get("side")),
-                                        length=STUB_LEN + 25 * k)
+                limit = room[0] if sd in ("left", "right") else room[1]
+                length = limit if steps == 1 else min(
+                    max(STUB_LEN, limit - STUB_STEP * k), limit)
+                ex, ey = self._stub_end(px, py, str(p.get("side")), length=length)
                 # 电源/地脚也带显式网名：只放 NetFlag 时偶发不并网，
                 # 会生成 $1Nxx 匿名网名（闭环标准下属于真实电气缺陷）。
                 use_net = net
@@ -310,14 +390,16 @@ class SchematicEngineer:
                 stubs.append({"ref": ref, "pin": str(p.get("pinNumber")), "net": net,
                               "line": [[px, py], [ex, ey]]})
                 if net in POWER_NETS:
-                    ops.append({"kind": "flag", "tag": f"{ref}.{logical}/{net}",
-                                "flagType": "Power", "net": net, "x": ex, "y": ey,
-                                "rotation": 0})
+                    if POWER_FLAGS:
+                        ops.append({"kind": "flag", "tag": f"{ref}.{logical}/{net}",
+                                    "flagType": "Power", "net": net, "x": ex, "y": ey,
+                                    "rotation": 0})
                     stat["power"] += 1
                 elif net in GROUND_NETS:
-                    ops.append({"kind": "flag", "tag": f"{ref}.{logical}/GND",
-                                "flagType": "Ground", "net": "GND", "x": ex, "y": ey,
-                                "rotation": 0})
+                    if POWER_FLAGS:
+                        ops.append({"kind": "flag", "tag": f"{ref}.{logical}/GND",
+                                    "flagType": "Ground", "net": "GND", "x": ex, "y": ey,
+                                    "rotation": 0})
                     stat["ground"] += 1
 
         # 未使用引脚一律打 X（用户标准：不用的脚要 X 覆盖）
@@ -334,21 +416,29 @@ class SchematicEngineer:
 
     def _decorate_ops(self, modules, plan) -> list[dict]:
         ops: list[dict] = []
-        for i, m in enumerate(modules[:6]):
-            row, col = divmod(i, 3)
-            x0, y0 = BOX_X0[col], BOX_Y0[row]
+        for i, m in enumerate(modules):
+            lay = m.get("layout") or {}
+            x0, y0, w, h = lay.get("box") or (40, 540, 320, 220)
             ops.append({"kind": "rect", "tag": f"分区框/{m['id']}",
-                        "x": x0, "y": y0, "width": BOX_W, "height": BOX_H})
+                        "x": x0, "y": y0, "width": w, "height": h})
+            # 标题压在框顶标题带内；框内不再放说明文字 —— 器件 Value 默认就在
+            # 符号下方，框底再塞一行说明会与之重叠（2026-12-09 放大复核发现）。
             ops.append({"kind": "text", "tag": f"标题/{m['id']}",
-                        "x": x0 + 16, "y": y0 + 195, "text": m["title"]})
-            ops.append({"kind": "text", "tag": f"说明/{m['id']}",
-                        "x": x0 + 16, "y": y0 + 24, "text": m.get("note", "")[:78]})
-            # 真实图 `PA1 ◇ ADC_CURRENT` 的「对端 / 本端」语义，用文字如实表达，
+                        "x": x0 + 8, "y": y0 + h - HEADER_H + 8, "text": m["title"]})
+            # 真实图 `PA1 ◇ ADC_CURRENT` 的「对端 / 本端」语义，用标题右侧文字如实表达，
             # 不画假菱形（菱形不进 Source 网表，纯装饰）。
-            ops.append({"kind": "text", "tag": f"接口/{m['id']}",
-                        "x": x0 + 16, "y": y0 + 10, "text": m.get("interface", "")[:78]})
+            iface = (m.get("interface") or "")[:56]
+            if iface:
+                ops.append({"kind": "text", "tag": f"接口/{m['id']}",
+                            "x": x0 + w / 2, "y": y0 + h - HEADER_H + 8, "text": iface})
+        # 设计说明集中放在图纸左下空白区（标题栏在右下，此处无器件、无框）
+        for i, m in enumerate(modules):
+            note = (m.get("note") or "")[:72]
+            if note:
+                ops.append({"kind": "text", "tag": f"说明/{m['id']}",
+                            "x": 60, "y": 246 - i * 15, "text": f"{i + 1}) {note}"})
         ops.append({"kind": "text", "tag": "图纸标题",
-                    "x": 70, "y": 795, "text": self.log.get("title", "USB 简易电流表")})
+                    "x": 40, "y": 800, "text": self.log.get("title", "USB 简易电流表")})
         return ops
 
     # ---------------- 执行 / 自验 / 导出 ----------------
@@ -461,6 +551,31 @@ class SchematicEngineer:
             ex, ey = self._stub_end(px, py, str(p.get("side")))
             w.add_wire(self.s.project_uuid, self.s.schematic_name, self.s.page_name,
                        [[px, py], [ex, ey]], net=net)
+
+    def _overlap_check(self) -> dict[str, Any]:
+        """EDA 内建元件重叠检查 —— 布局是否合格的权威判据（不靠肉眼）。
+
+        2026-12-09 用户反馈「元器件都重叠了」：旧版按固定 95×36mil 网格摆 39 颗器件，
+        MCU/Type-C 这种大符号被当成 0603 处理。这里把「零重叠」变成可验证的硬闸门：
+        checkComponentOverlaps 返回符号包围盒相交对，必须为 0。
+        """
+        try:
+            self.eda.barrier(0.8)
+            w = self.s.ensure_session()
+            # checkComponentOverlaps 要求原理图页处于激活状态（否则 DOCUMENT_NOT_ACTIVE）
+            w.open_project(self.s.project_uuid, document_uuid=self.s.page_uuid)
+            res = w.check_component_overlaps() or {}
+        except Exception as exc:  # noqa: BLE001 —— 检查失败要如实记录，不能假装合格
+            return {"ok": False, "count": None, "pairs": [], "error": str(exc)[:300]}
+        pairs = [{
+            "a": (o.get("componentA") or {}).get("designator"),
+            "b": (o.get("componentB") or {}).get("designator"),
+            "relation": o.get("relation"),
+            "overlap": [o.get("overlapWidth"), o.get("overlapHeight")],
+        } for o in (res.get("overlaps") or [])]
+        return {"ok": not pairs, "count": len(pairs),
+                "checkedCount": res.get("checkedCount"),
+                "pageUuid": res.get("pageUuid"), "pairs": pairs}
 
     def _export_images(self, project_name: str) -> list[str]:
         dest = self.out_dir / "schematic"
