@@ -43,6 +43,10 @@ class BoardSession:
         self.board_name: str | None = None
         self.placed: list[dict[str, Any]] = []     # 已放置器件（primitiveId/designator/lcsc）
         self.wires: int = 0
+        # 原理图规范（用户 2026-12-09 验收标准）：每个引脚要么有网络、要么打 X
+        self.used_pins: set[tuple[str, str]] = set()   # (位号, pinNumber) 已连线
+        self.no_connect_pins: list[dict[str, Any]] = []
+        self.last_sch_drc: dict[str, Any] = {}
 
     # ---------- 会话 ----------
     def ensure_session(self) -> EdaWriter:
@@ -106,7 +110,9 @@ class BoardSession:
         self.require_project()
         comp = lib.guard(lcsc_id)          # 不在白名单 → PermissionError，LLM 被迫重选
         n = len(self.placed)
-        row, col = divmod(n, 10)
+        # 翻车 #14：一行 10 颗会把 x 推到 1820，超出 A4 图框右边界
+        # （DRC 报「网络图元超出图纸外」）。改为每行 5 颗，x 最大 920。
+        row, col = divmod(n, 5)
         x = 200 + col * 180
         y = 150 + row * 160
         result = w.place_component(
@@ -146,12 +152,18 @@ class BoardSession:
         if p1["y"] == p2["y"]:
             line = [[p1["x"], p1["y"]], [p2["x"], p2["y"]]]
         else:
-            mid_x = (p1["x"] + p2["x"]) / 2
+            # 翻车 #15：折线拐点必须落在栅格上，否则原理图 DRC 报
+            # NETOBJECTONGRID（网络图元不在栅格），实测 (235+400)/2=317.5 会触发。
+            # 对齐到 10mil 栅格后首段中点也落在 2.5mil 容差内。
+            mid_x = round((p1["x"] + p2["x"]) / 2 / 10) * 10
             line = [[p1["x"], p1["y"]], [mid_x, p1["y"]],
                     [mid_x, p2["y"]], [p2["x"], p2["y"]]]
         result = w.add_wire(self.project_uuid, self.schematic_name,
                             self.page_name, line, net=net)
         self.wires += 1
+        # 记录已连线引脚，供 mark_unused_pins 判定哪些脚要打 X
+        self.used_pins.add((str(a).upper(), str(p1.get("pinNumber", ""))))
+        self.used_pins.add((str(b).upper(), str(p2.get("pinNumber", ""))))
         return {"ok": True, "net": net, "line": line, "wireId": result.get("wireId")}
 
     def _find_placed(self, designator: str) -> dict[str, Any]:
@@ -197,6 +209,68 @@ class BoardSession:
             raise EDAError(f"{kind} 落盘字节数不符：{len(data)} != {value['size']}")
         return {"ok": True, "kind": kind, "path": str(dest), "bytes": len(data), "name": dest.name}
 
+    # ---------- 原理图规范：未用引脚 X + 原理图 DRC + 写后回读 ----------
+    def mark_unused_pins(self) -> dict[str, Any]:
+        """给所有「未被任何连线使用」的引脚打 No-Connect（X）。
+
+        用户 2026-12-09 验收标准：每个引脚要么有对应网络，要么用 X 覆盖。
+        实机验证：全引脚 No-Connect 时 sch_Drc.check 返回 0 警告（干净基线）。
+        pinId 来自 sch_SourcePin.getGeometry，必须同时传 primitiveId。
+        """
+        w = self.ensure_session()
+        self.require_project()
+        total = 0
+        marked: list[dict[str, Any]] = []
+        for entry in self.placed:
+            ref = str(entry.get("designator", "")).upper()
+            pins = w.get_pin_geometry(self.project_uuid, self.schematic_name,
+                                      self.page_name, entry["primitiveId"])
+            unused = [p for p in pins
+                      if (ref, str(p.get("pinNumber", ""))) not in self.used_pins]
+            total += len(unused)
+            if not unused:
+                continue
+            res = w.set_no_connect(
+                self.project_uuid, self.schematic_name, self.page_name,
+                entry["primitiveId"], [p["pinId"] for p in unused])
+            for p in unused:
+                marked.append({"ref": ref, "pin": p.get("pinNumber"),
+                               "name": p.get("pinName")})
+            if res.get("failed"):
+                raise EDAError(f"{ref} 有 {len(res['failed'])} 个引脚 X 标记失败: "
+                               f"{res['failed'][:3]}")
+        self.no_connect_pins = marked
+        return {"ok": True, "total_unused": total, "marked": len(marked),
+                "detail": marked[:40]}
+
+    def sch_drc(self) -> dict[str, Any]:
+        """原理图 DRC（sch_Drc.check），区别于 eda_run_drc 的 PCB DRC。"""
+        w = self.ensure_session()
+        self.require_project()
+        res = w.sch_drc()
+        self.last_sch_drc = res
+        return res
+
+    def verify_schematic(self) -> dict[str, Any]:
+        """写后独立通道回读：导线数 + 图元统计 + 原理图 DRC。
+
+        防「ok:true ≠ 业务成功」：代码记录了连线但画布读到 0 条导线时直接抛错
+        （上轮 24 次 add 全 ok、GUI 会话却读到 0 条，正是缺了这道闸）。
+        """
+        w = self.ensure_session()
+        self.require_project()
+        self.eda.barrier(1.2)     # Source 写入异步生效，官方文档约 1s
+        res = w.verify_schematic(self.schematic_name, self.page_name)
+        if res.get("wireCount") is not None and res["wireCount"] == 0 and self.wires > 0:
+            raise EDAError(
+                f"原理图写后回读失败：代码记录了 {self.wires} 次连线，"
+                "但画布读到 0 条导线。禁止把 ok:true 当成连线成功"
+                "（跨会话/保存时序问题）。")
+        drc = res.get("drc") or {}
+        if drc:
+            self.last_sch_drc = drc
+        return res
+
     # ---------- 网表 ----------
     def export_netlist(self) -> dict[str, Any]:
         """画布级网表读取（JLCEDA JSON）+ 落盘，供规则引擎校验。"""
@@ -219,6 +293,9 @@ class BoardSession:
             "pcb": {"uuid": self.pcb_uuid, "board": self.board_name},
             "placed_components": self.placed,
             "wires_drawn": self.wires,
+            "used_pins": sorted([list(x) for x in self.used_pins]),
+            "no_connect_pins": self.no_connect_pins,
+            "last_sch_drc": self.last_sch_drc,
         }
 
     def dump_state(self) -> Path:

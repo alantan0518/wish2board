@@ -128,6 +128,29 @@ class EdaWriter:
             "net": net,
         }, barrier=True)
 
+    # ---------- 原理图规范（用户 2026-12-09 验收标准）----------
+    def set_no_connect(self, project_id: str, schematic_name: str, page_name: str,
+                       primitive_id: str, pin_ids: list[str]) -> dict[str, Any]:
+        """给未使用引脚打 X（No-Connect）。BETA，v4.1.116+。"""
+        return self._run("set_no_connect", {
+            "projectId": project_id,
+            "schematicName": schematic_name,
+            "pageName": page_name,
+            "primitiveId": primitive_id,
+            "pinIds": pin_ids,
+        }, barrier=True)
+
+    def sch_drc(self) -> dict[str, Any]:
+        """原理图 DRC（sch_Drc.check），返回结构化警告列表。"""
+        return self._run("sch_drc", {}, barrier=True)
+
+    def verify_schematic(self, schematic_name: str, page_name: str) -> dict[str, Any]:
+        """写后独立通道回读：导线数 / 区域图元统计 / 原理图 DRC。"""
+        return self._run("verify_schematic", {
+            "schematicName": schematic_name,
+            "pageName": page_name,
+        }, barrier=True)
+
     # ---------- 校验与导出 ----------
     def wait_canvas_consistent(self, timeout_ms: int = 30000) -> dict[str, Any]:
         """画布一致性等待（网表/DRC 依赖画布计算，v4.1.118+）。

@@ -105,8 +105,17 @@ def main() -> int:
     call("eda_wire", from_ref=desigs[0], from_pin=str(p1[0]),
          to_ref=desigs[2], to_pin="1", net="SMOKE_NET2")
 
-    print("\n== 5 保存 + 导网表 + 规则扫描 ==")
+    print("\n== 5 保存 + 原理图收尾（X 标记 + 写后回读 + 原理图 DRC）+ 导网表 ==")
     call("eda_save_schematic")
+    fin = call("eda_finalize_schematic")
+    sch = fin.get("sch_drc") or {}
+    assert (fin.get("wire_count") or 0) > 0, "写后回读导线数为 0（ok:true≠业务成功）"
+    assert sch.get("fatal", 99) == 0, f"原理图 DRC 出现致命错误：{sch.get('errors')}"
+    print(f"[OK ] 原理图收尾：wireCount={fin.get('wire_count')} "
+          f"X={fin['no_connect']['marked']} sch_drc.passed={sch.get('passed')} "
+          f"total={sch.get('total')} counts={sch.get('counts')}")
+    if not sch.get("passed"):
+        print(f"[WARN] 原理图 DRC 未清零（如实记录，不粉饰）：{sch.get('counts')}")
     nl = call("eda_export_netlist")
     assert nl["text"].strip(), "网表为空"
     scan = tools["run_rule_scan"].run()      # 走缓存，不传原文

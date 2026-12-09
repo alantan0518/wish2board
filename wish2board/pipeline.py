@@ -73,15 +73,20 @@ STAGES: list[Stage] = [
         name="schematic",
         instruction=(
             "第 4 步·原理图生成：先 eda_new_project 建工程，再逐个 eda_place_component 放器件"
-            "（只传实查到的 lcsc_id，坐标由系统自动排布），然后 eda_get_pin_table 查引脚名，"
-            "用 eda_wire 按【位号+引脚名】连线（同名 net 自动并入同一网络）。"
-            "全部连完后必须 eda_save_schematic 保存，再 eda_export_netlist 导出网表。"
-            "不要跳过保存直接导网表 —— 会拿到旧数据。"
+            "（只传实查到的 lcsc_id，坐标由系统自动排布，每行 5 颗收在 A4 图框内），"
+            "然后 eda_get_pin_table 查引脚名，"
+            "用 eda_wire 按【位号+引脚名】连线（同名 net 自动并入同一网络；"
+            "导线两端都必须落在引脚端点，不要留悬挂线头）。"
+            "全部连完后依次调用 eda_save_schematic → eda_finalize_schematic "
+            "（后者自动给未用引脚打 X 并跑原理图 DRC）→ eda_export_netlist 导出网表。"
+            "原理图 DRC 未清零（sch_drc.passed=false）时不得进入 PCB 阶段，"
+            "须在遗留问题里如实标注。"
             "若某颗料报 DEVICE_NOT_FOUND，按返回的 action 换关键词重新 search_components 实查"
             "并选其它候选（贴片优先），不要把同一系列反复试 8 次。"
         ),
         allowed_tools=["eda_new_project", "eda_place_component", "eda_get_pin_table",
-                       "eda_wire", "eda_save_schematic", "eda_export_netlist", "ask_user"],
+                       "eda_wire", "eda_save_schematic", "eda_finalize_schematic",
+                       "eda_export_netlist", "ask_user"],
     ),
     Stage(
         name="verify",
@@ -742,6 +747,37 @@ def build_tools(
         handler=_eda_save_schematic,
     )
 
+    def _eda_finalize_schematic() -> dict[str, Any]:
+        """原理图收尾（代码强制，不靠 LLM 自觉）：保存 → 未用引脚 X → 保存 → 写后回读。"""
+        session.require_project()
+        w = session.ensure_session()
+        w.save_schematic()
+        x = session.mark_unused_pins()
+        w.save_schematic()
+        v = session.verify_schematic()
+        return {
+            "ok": True,
+            "no_connect": {"marked": x.get("marked"),
+                           "total_unused": x.get("total_unused")},
+            "wire_count": v.get("wireCount"),
+            "region": v.get("region"),
+            "sch_drc": v.get("drc"),
+            "note": ("每个引脚须有网络或 X；sch_drc.passed=true 且 wireCount>0 "
+                     "才算原理图规范达标。DRC 未清零时禁止进入 PCB/导出。"),
+        }
+
+    tools["eda_finalize_schematic"] = ToolDef(
+        name="eda_finalize_schematic",
+        description=(
+            "原理图收尾（全部连线完成后必须调用）：自动给未使用引脚打 X（No-Connect）、"
+            "显式保存、写后独立回读导线数、跑原理图 DRC（sch_Drc.check）。"
+            "返回 sch_drc.passed；未通过时必须在遗留问题里如实标注。"
+            "本工具代码强制执行，不依赖 LLM 自述。"
+        ),
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_finalize_schematic,
+    )
+
     def _eda_export_netlist() -> dict[str, Any]:
         result = session.export_netlist()
         _cache_netlist(result["text"])
@@ -952,9 +988,17 @@ def build_tools(
         artifacts_ok = bool(verify.get("ok"))
         if not artifacts_ok:
             issues.append(f"交付产物缺失：{verify.get('missing')}（未通过 verify_outputs）")
+        # ④ 原理图 DRC（用户 2026-12-09 标准）：每个引脚有网络或 X，警告须清零
+        sch = session.last_sch_drc or {}
+        sch_drc_ok = bool(sch) and bool(sch.get("passed"))
+        if not sch_drc_ok:
+            issues.append(
+                "原理图 DRC 未清零或未执行："
+                f"{sch.get('counts') if sch else '从未运行 eda_finalize_schematic'}"
+                "（每引脚须有网络或 X 标记，导线端点不得悬挂）")
 
         can_export = (blocking == 0 and real_drc_passed and route_ok
-                      and artifacts_ok and not known_issues)
+                      and artifacts_ok and sch_drc_ok and not known_issues)
         lines = [
             "# Wish2Board 验收报告", "",
             f"- 工程：{session.project_name or '(未命名)'}",
@@ -965,6 +1009,9 @@ def build_tools(
             f"（走线 {last_route.get('trackCount', 0)} 条，残留飞线 {last_route.get('ratlineCount', '?')}）",
             f"- 规则扫描 E 级阻断：{blocking} 项",
             f"- DRC：{'通过' if real_drc_passed else '未通过'}（代码实测记录，非 LLM 上报）",
+            f"- 原理图 DRC：{'通过' if sch_drc_ok else '未通过'}"
+            f"（{sch.get('total', '未执行')} 项警告/错误，未用引脚已打 X "
+            f"{len(session.no_connect_pins)} 个）",
             f"- 三件套（Gerber/BOM/坐标）：{'已落盘' if artifacts_ok else '缺失 ' + str(verify.get('missing'))}",
             f"- 结论：{'✅ 可下单打样' if can_export else '⛔ 暂不可下单，见遗留问题'}", "",
             "## 设计讲解（给 PCB 初学者）", "", summary_cn, "",
@@ -985,7 +1032,7 @@ def build_tools(
                 "drc_passed": real_drc_passed,
                 "drc_claim_mismatch": bool(drc_passed) != real_drc_passed,
                 "route_ok": route_ok, "artifacts_ok": artifacts_ok,
-                "issues": issues}
+                "sch_drc_ok": sch_drc_ok, "issues": issues}
 
     tools["write_acceptance"] = ToolDef(
         name="write_acceptance",
@@ -1103,10 +1150,13 @@ def run_wish(
         artifacts_ok = False
     trace.drc_errors_final = (last_drc.get("error_count")
                               if last_drc else None)
+    # 原理图 DRC 也纳入收敛（用户 2026-12-09 标准：每引脚有网络或 X、警告清零）
+    sch_drc_ok = bool(session.last_sch_drc.get("passed"))
     trace.converged = bool(
         last_drc.get("passed")
         and last_route.get("routabitity") == 1
         and artifacts_ok
+        and sch_drc_ok
     )
 
     # BOM 合规审计（官方验收硬指标：全立创编号且有货）

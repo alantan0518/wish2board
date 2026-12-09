@@ -1,0 +1,168 @@
+{
+  "project": {
+    "ok": true,
+    "projectUuid": "1035e36a5e45416a80730aaf52fd4366",
+    "created": true,
+    "schematic": "Schematic1",
+    "page": "P1",
+    "pcb": "PCB1",
+    "board": "Board1"
+  },
+  "placed": [
+    {
+      "ref": "U1",
+      "lcsc_id": "C7360617",
+      "x": 200,
+      "y": 150
+    },
+    {
+      "ref": "R1",
+      "lcsc_id": "C5123583",
+      "x": 380,
+      "y": 150
+    },
+    {
+      "ref": "C1",
+      "lcsc_id": "C46804",
+      "x": 560,
+      "y": 150
+    }
+  ],
+  "steps": {
+    "wire_vbus": {
+      "ok": true,
+      "net": "VBUS_5V",
+      "line": [
+        [
+          235,
+          165
+        ],
+        [
+          300,
+          165
+        ],
+        [
+          300,
+          150
+        ],
+        [
+          360,
+          150
+        ]
+      ],
+      "wireId": "05e58df37f335973"
+    },
+    "wire_sig": {
+      "ok": true,
+      "net": "SIG",
+      "line": [
+        [
+          400,
+          150
+        ],
+        [
+          540,
+          150
+        ]
+      ],
+      "wireId": "2ae8b87f799d00ab"
+    },
+    "wire_gnd": {
+      "ok": true,
+      "net": "GND",
+      "line": [
+        [
+          235,
+          130
+        ],
+        [
+          410,
+          130
+        ],
+        [
+          410,
+          150
+        ],
+        [
+          580,
+          150
+        ]
+      ],
+      "wireId": "b47aea44891eff22"
+    },
+    "save_1": {
+      "saved": true
+    },
+    "mark_unused_pins": {
+      "ok": true,
+      "total_unused": 6,
+      "marked": 6,
+      "detail": [
+        {
+          "ref": "U1",
+          "pin": "1",
+          "name": "1A"
+        },
+        {
+          "ref": "U1",
+          "pin": "2",
+          "name": "1B"
+        },
+        {
+          "ref": "U1",
+          "pin": "3",
+          "name": "2Y"
+        },
+        {
+          "ref": "U1",
+          "pin": "5",
+          "name": "2A"
+        },
+        {
+          "ref": "U1",
+          "pin": "6",
+          "name": "2B"
+        },
+        {
+          "ref": "U1",
+          "pin": "7",
+          "name": "1Y"
+        }
+      ]
+    },
+    "save_2": {
+      "saved": true
+    },
+    "verify_schematic": {
+      "errors": [],
+      "wireCount": 3,
+      "wireNets": [
+        "VBUS_5V",
+        "SIG",
+        "GND"
+      ],
+      "region": {
+        "total": 9,
+        "stats": {
+          "NetLabel": 3,
+          "Wire": 3,
+          "Component": 3
+        }
+      },
+      "drc": {
+        "passed": true,
+        "total": 0,
+        "counts": {},
+        "fatal": 0,
+        "errors": []
+      }
+    },
+    "sch_drc": {
+      "passed": true,
+      "total": 0,
+      "counts": {},
+      "fatal": 0,
+      "errors": []
+    }
+  }
+}

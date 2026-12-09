@@ -1261,3 +1261,77 @@ layerId=11 的 LINE 记录再 `setDocumentSource()` 写回：返回 `"true"`、
 `tests/probes/sch-wire-api-enum.js`（API 枚举）、`sch-wire-getall-empty.js`（导线/引脚几何）、
 `sch-elements-scan.js`（全图元素扫描 + pageId 校准）；用户截图存
 `docs/evidence/demo-1209/sch-drc-screenshot.png`。
+
+## Phase 6 用户给出原理图验收标准（2026-12-09 09:50）—— ⚠️ 翻车 #13 结论更正 + 规范落地
+
+用户发来标准原理图（USB 简易电流表，A4 图框内按功能分区）并明确验收标准：
+**① 每个引脚有对应网络（网络标签/网络符号）② 不用的引脚用 X 覆盖**。
+这正对应 Phase 5 截图里 6 条警告的两类根因。
+
+### ⚠️ 更正：Phase 5 的「翻车 #13 连线假成功」结论是错的
+
+上一轮在 `W2B-Demo-1209-B` 的 GUI 会话读到 0 条 Wire，据此判定
+`sch_SourcePrimitiveWire.add` 假成功 —— **本轮决定性实验推翻该结论**：
+
+| 实验（干净工程 `W2B-WireProbe-1209`） | 实测 |
+|---|---|
+| `add` 扁平数组 `[x1,y1,x2,y2]` | ok → Wire + NetLabel |
+| `add` 嵌套数组 `[[x1,y1],[x2,y2]]`（本项目用法） | ok → Wire + NetLabel，**格式正确** |
+| 等待 2s 后 `sch_PrimitiveWire.getAll()` | **4 条 Wire** |
+| `getElementsInRegion` | 4 Wire + 4 NetLabel |
+| `save` + 重开工程 | 4 条线仍在 |
+| 跨会话尝试 | `openProject` 返回 false，实验无效（**根因未完全定位，如实记**） |
+
+官方文档原文：「返回 ok 仅表示写入 Source 数据，网表 / DRC / 区域查询异步刷新，
+通常需等待约 1 秒」。所以 `add` 真的落图、嵌套数组格式也对；
+GUI 会话读到 0 条属于**跨会话/保存时序问题**，不是 API 假成功。
+
+**作废声明**：Phase 5 中「本项目自 Phase 2 起所有连线成功均为假成功」、
+「555 的 22/24 根连线应理解为源数据登记成功」两句**作废**。
+那 24 根导线在用户 GUI 会话不可见仍是真实缺陷（归因待查），
+但新代码已加「写后独立回读 + 显式保存」，可当场拦截，不再依赖跨会话表象。
+
+### 官方 API 调研（本轮新知识）
+
+- `sch_Drc.check(true,false,true)` → **原理图 DRC**，返回结构化警告数组。
+  此前 `run_drc.js` 只调 `pcb_Drc`，原理图 DRC 从未进工具链 = **验证盲区**。
+- `sch_SourcePin.setNoConnect({primitiveId,pinId,noConnect})` → 引脚 X（BETA，v4.1.116+）。
+- `sch_SourcePrimitiveComponent.addNetFlag({type,net,x,y})` → 网络符号
+  （`type`: Power / Ground / AnalogGround / ProtectGround）。
+- `sch_SourcePrimitiveAttribute.addNetLabel({net,x,y})` → 网络标签（NETLABEL）。
+- `sch_SourcePrimitiveWire.add` 的 `net` 参数会**自动生成 NetLabel**（位置取首段中点）。
+- 连通判据：导线端点必须精确落在引脚端点；端点悬空 → `SHOWDANDLING`；
+  NetFlag 直接贴引脚 → `OVERLAPPIN`；折线拐点非栅格 → `NETOBJECTONGRID`。
+
+### 决定性实验（`W2B-SchStd-1209` / `W2B-SchFinal2-1209`）
+
+| 方案 | 原理图 DRC |
+|---|---|
+| 全引脚 `setNoConnect`（干净基线） | **0 警告** |
+| 短桩 + net（末端留空） | 2 条 `SHOWDANDLING` |
+| 短桩末端补 NetLabel / NetFlag | 仍 2 条 `SHOWDANDLING` |
+| 引脚直接贴 NetLabel（不画线） | 1 条 `SHOWDANDLING` |
+| 引脚直接贴 NetFlag | `fatalError OVERLAPPIN` + `CHECKFLOATPIN` |
+| **真实导线两端都落在引脚端点 + 未用脚 X + 拐点对齐栅格** | **0 警告** |
+
+结论：用户图的本质是「每个引脚要么有网络、要么 X」，不必复刻短桩风格；
+本项目原有 `connect_pins`（两端引脚端点）本来就是正确几何，缺的只是
+「未用引脚 X」+「原理图 DRC 验证」+「布局不越框」+「写后回读」。
+
+### 产品化落地（本轮代码）
+
+- 新 JS：`sch_drc.js` / `set_no_connect.js` / `verify_schematic.js`。
+- `BoardSession`：每行 5 颗（`x<=920`，A4 内，修 #14）；`used_pins` 记录；
+  `mark_unused_pins()` 自动打 X；`sch_drc()`；`verify_schematic()`
+  （写后 barrier 1.2s + 独立回读导线数，0 条直接抛错）。
+- `connect_pins`：L 形拐点对齐 10mil 栅格（修 #15 `NETOBJECTONGRID`）。
+- 新工具 `eda_finalize_schematic`（保存→X→保存→回读→原理图 DRC，代码强制，不靠 LLM 自觉）。
+- `write_acceptance` / `trace.converged` 硬闸门增加 `sch_drc_ok`。
+- 冒烟脚本 + 4 条新单测；**66 passed + 1 skipped**；工具 29→30。
+
+### 实机验证（`W2B-SchFinal2-1209`，代码直调，非 LLM 自主）
+
+3 颗器件 @x=200/380/560；3 根导线 `wireCount=3`（3 Wire + 3 NetLabel + 3 Component）；
+6 个未用脚打 X；**`sch_Drc.check` passed=true, total=0**。
+对照用户截图 6 条警告（4 越框 + 2 悬空）全部消失。
+证据：`docs/evidence/sch-final2-1209/result.json`、`sch-standard-reference.png`。
