@@ -1,0 +1,108 @@
+{
+  "session": "05fce9b0-381a-47ed-9475-08b0c413b148",
+  "project": {
+    "uuid": "5e0e08c7993b454387840d5b8d10730a",
+    "name": "W2B-SchCheck-1209-104103"
+  },
+  "schematic": {
+    "uuid": "407f9dd0fe0badbf",
+    "name": "Schematic1",
+    "page": "P1"
+  },
+  "pcb": {
+    "uuid": "4a1e62490b981ce9",
+    "board": "Board1"
+  },
+  "placed_components": [
+    {
+      "primitiveId": "b7b8322c91f6d56b",
+      "designator": "U1",
+      "lcsc_id": "C7360617",
+      "name": "TC7W00FUTE12LF",
+      "x": 200,
+      "y": 150
+    },
+    {
+      "primitiveId": "12201668b2c226e8",
+      "designator": "R1",
+      "lcsc_id": "C5123583",
+      "name": "HoAR0603-1/10W-1KR-0.1%-TCR25",
+      "x": 380,
+      "y": 150
+    },
+    {
+      "primitiveId": "4932261879cebd24",
+      "designator": "C1",
+      "lcsc_id": "C46804",
+      "name": "250V 0.1uF 5% CBB电容",
+      "x": 560,
+      "y": 150
+    }
+  ],
+  "wires_drawn": 3,
+  "used_pins": [
+    [
+      "C1",
+      "1"
+    ],
+    [
+      "C1",
+      "2"
+    ],
+    [
+      "R1",
+      "1"
+    ],
+    [
+      "R1",
+      "2"
+    ],
+    [
+      "U1",
+      "4"
+    ],
+    [
+      "U1",
+      "8"
+    ]
+  ],
+  "no_connect_pins": [
+    {
+      "ref": "U1",
+      "pin": "1",
+      "name": "1A"
+    },
+    {
+      "ref": "U1",
+      "pin": "2",
+      "name": "1B"
+    },
+    {
+      "ref": "U1",
+      "pin": "3",
+      "name": "2Y"
+    },
+    {
+      "ref": "U1",
+      "pin": "5",
+      "name": "2A"
+    },
+    {
+      "ref": "U1",
+      "pin": "6",
+      "name": "2B"
+    },
+    {
+      "ref": "U1",
+      "pin": "7",
+      "name": "1Y"
+    }
+  ],
+  "last_sch_drc": {
+    "passed": true,
+    "total": 0,
+    "counts": {},
+    "fatal": 0,
+    "errors": []
+  }
+}

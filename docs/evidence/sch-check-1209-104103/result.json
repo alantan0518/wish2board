@@ -1,0 +1,155 @@
+{
+  "project": "W2B-SchCheck-1209-104103",
+  "started_at": "2026-12-09T10:41:03",
+  "mode": "代码按阶段代跑 Agent 真实工具表（非 LLM 自主），只到原理图收尾",
+  "steps": {
+    "eda_new_project": {
+      "ok": true,
+      "projectUuid": "5e0e08c7993b454387840d5b8d10730a",
+      "created": true,
+      "schematic": "Schematic1",
+      "page": "P1",
+      "pcb": "PCB1",
+      "board": "Board1"
+    },
+    "eda_get_pin_table": {
+      "ok": true,
+      "designator": "C1",
+      "pins": [
+        {
+          "pinId": "4932261879cebd24-e4",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 540,
+          "y": 150,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined",
+          "bodyBBox": {
+            "minX": 549.5,
+            "minY": 141.5,
+            "maxX": 570.5,
+            "maxY": 158.5
+          }
+        },
+        {
+          "pinId": "4932261879cebd24-e10",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 580,
+          "y": 150,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined",
+          "bodyBBox": {
+            "minX": 549.5,
+            "minY": 141.5,
+            "maxX": 570.5,
+            "maxY": 158.5
+          }
+        }
+      ]
+    },
+    "eda_wire": {
+      "ok": true,
+      "net": "GND",
+      "line": [
+        [
+          235,
+          130
+        ],
+        [
+          410,
+          130
+        ],
+        [
+          410,
+          150
+        ],
+        [
+          580,
+          150
+        ]
+      ],
+      "wireId": "72ebdc0b78e74623"
+    },
+    "eda_save_schematic": {
+      "ok": true,
+      "saved": true
+    },
+    "eda_finalize_schematic": {
+      "ok": true,
+      "no_connect": {
+        "marked": 6,
+        "total_unused": 6
+      },
+      "wire_count": 3,
+      "region": {
+        "total": 9,
+        "stats": {
+          "NetLabel": 3,
+          "Wire": 3,
+          "Component": 3
+        },
+        "wireCount": 3
+      },
+      "sch_drc": {
+        "passed": true,
+        "total": 0,
+        "counts": {},
+        "fatal": 0,
+        "errors": []
+      },
+      "note": "每个引脚须有网络或 X；sch_drc.passed=true 且 wireCount>0 才算原理图规范达标。DRC 未清零时禁止进入 PCB/导出。"
+    },
+    "activate_schematic_page": {
+      "pageUuid": "ae42d9d172f0f8ef",
+      "activated": {
+        "opened": true,
+        "tabId": "ae42d9d172f0f8ef@5e0e08c7993b454387840d5b8d10730a",
+        "ready": true
+      }
+    },
+    "sch_drc_after_activate": {
+      "passed": true,
+      "total": 0,
+      "counts": {},
+      "fatal": 0,
+      "errors": []
+    }
+  },
+  "placed": [
+    "U1",
+    "R1",
+    "C1"
+  ],
+  "used_pin_hint": {
+    "U1_power": "8",
+    "U1_gnd": "4"
+  },
+  "verdict": {
+    "project": "W2B-SchCheck-1209-104103",
+    "projectUuid": "5e0e08c7993b454387840d5b8d10730a",
+    "schematic": "Schematic1",
+    "page": "P1",
+    "wires": 3,
+    "x_marks": 6,
+    "sch_drc": {
+      "passed": true,
+      "total": 0,
+      "counts": {},
+      "fatal": 0,
+      "errors": []
+    },
+    "sch_drc_after_activate": {
+      "passed": true,
+      "total": 0,
+      "counts": {},
+      "fatal": 0,
+      "errors": []
+    },
+    "ready_for_user_drc": true,
+    "note": "工程已保存并停在原理图页，等待用户在 GUI 点「检查 DRC」验收"
+  },
+  "finished_at": "2026-12-09T10:41:57"
+}

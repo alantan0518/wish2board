@@ -1361,3 +1361,33 @@ X 标记随引脚落在非栅格点 —— 属**器件库自带限制**，不是
 这是上轮「0 条导线」误判的另一层原因（文档上下文，不只是跨会话）。
 已修 `verify_schematic.js` 与 `session.verify_schematic()`：写后回读改以区域统计
 `stats.Wire` 为主判据，`getAll()` 仅作参考，避免把「文档没激活」误判成「导线没写进去」。
+
+## 用户 GUI 验收前的代跑（2026-12-09 10:41）—— 等待用户点 DRC 回填
+
+用户要求「代我跑一遍新工程，跑完我点检查 DRC」：按 12-09 原理图标准
+（① 每个引脚有对应网络 ② 不用的引脚用 X 覆盖）新建**干净工程**，
+跑完停在原理图页，由用户亲自在 GUI 点「检查 DRC」验收。
+
+`run/run-sch-check-1209.py`：调用 `build_tools` 产出的**真实工具表**按阶段代跑
+（代码编排，非 LLM 自主），只到原理图收尾、不进 PCB —— 避免文档上下文切到 PCB
+导致用户点 DRC 时落在 PCB 文档上（见补充 B）。
+
+实机结果 `W2B-SchCheck-1209-104103`（uuid `5e0e08c7993b454387840d5b8d10730a`）：
+
+| 项 | 实测 |
+|---|---|
+| 器件 | U1 `C7360617` / R1 `C5123583` / C1 `C46804`，x=200/380/560（A4 内） |
+| 导线 | 3 根真实导线 `VBUS_5V` / `SIG` / `GND`，6 个引脚有网络 |
+| 未用脚 X | 6 个（U1 的 1/2/3/5/6/7） |
+| 写后独立回读 | `region.stats = {Wire:3, NetLabel:3, Component:3}` |
+| 原理图 DRC | `eda_finalize_schematic` → `passed=true, total=0, fatal=0` |
+| 激活页后复跑 | 显式 `openDocument(pageUuid)` 后再跑 `sch_Drc`，仍 `total=0` |
+| 客户端可见 | 工作区工程树命中；窗口标题 `W2B-SchCheck-1209-104103 \| 嘉立创EDA(专业版)` |
+
+激活原理图页后复跑 DRC 这一步是刻意加的：模拟用户手动点 DRC 的文档上下文，
+排掉「CLI 自验清零但 GUI 因文档不对读到另一套结果」的隐患。
+
+**待回填**：用户 GUI 点「检查 DRC」的实际结果（预期 致命错误 0 / 错误 0 / 警告 0）。
+若用户窗口读不到导线，先确认打开的是 `P1` 原理图页而非 PCB 文档，再对照
+`session-state.json` 的 `used_pins` / `no_connect_pins` 逐脚核对。
+证据：`docs/evidence/sch-check-1209-104103/{result.json,session-state.json}`。
