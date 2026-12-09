@@ -283,16 +283,26 @@ python -m wish2board draw "画一个USB简易电流表" --no-confirm -o C:/w2b-r
 逐对检查符号包围盒，`overlap_count` 必须为 0，否则 `ok=false`。
 2026-12-09 实测：39 颗器件 `checkedCount=39 / overlap_count=0`。
 
+**电源/地专属符号（2026-12-09 傍晚补齐）**：`3V3` / `+5V` / `VBUS` / `GND` 这些网络
+除了网名短桩，还会在短桩末端画 EDA 原生的电源符号 / 地符号。
+符号几何经隔离实测（`run/probe-flag12-1209.py`）：Power rot0/90/180/270 = 上/左/下/右，
+Ground 方向相反；符号沿短桩方向继续往外画，不压器件本体。
+落位守三条硬约束：锚点不与已落符号重合（实测唯一会报 `fatalError:OVERLAPPIN` 的条件）、
+包围盒不与已落符号或器件本体相交、不越出图框；三条任一不满足就只留网名短桩（电气等价）。
+实测：75 个电源/地脚中 **49 颗符号落地、26 颗因同侧 10mil 引脚间距放不下而跳过**，
+DRC 仍为警告 1。**符号不承载网名** —— 网名始终由短桩 `net` 参数承载。
+
 闭环硬闸门（不信 DRC）：每个网名 ≥2 端点、`3V3` 由 LDO `U1.5` 产生、
 `ADC_CURRENT`/`ADC_VOLTAGE` 落到 MCU `U4.11`/`U4.12`、
 `USB_D±`/`IN-` 同时连 Type-C 输入与 Type-A 输出连接器。
 DRC 0 致命只证明电气规则合规，**不证明电路能工作** —— 交付以 `closure_ok` 为准。
 
 产物：`schematic/*.png|svg`、`trace.json`、`draw-verdict.json`、`engineer-result.json`。
-最新实测见 `docs/evidence/agent-layoutfix-1209/`（6 分区 / 39 器件 / 128 短桩 /
+最新实测见 `docs/evidence/agent-symbols-1209/`（6 分区 / 39 器件 / 128 短桩 /
 31 个 NC X / 22 网名全 ≥2 端点 / 159 脚 0 空网络 / 闭环 31 项 0 失败 /
-**器件重叠 0 对** / DRC 致命 0、错误 0、警告 1 —— 仅剩排针 `H1/H2` 库属性 `ATTRMATCHCODE`，
-属库自带、改属性无效，如实披露不强行凑 0）。
+**器件重叠 0 对** / **49 颗电源地符号** / DRC 致命 0、错误 0、警告 1 ——
+仅剩排针 `H1/H2` 库属性 `ATTRMATCHCODE`，属库自带、改属性无效，如实披露不强行凑 0）。
+前一版（无电源地符号）见 `docs/evidence/agent-layoutfix-1209/`，
 历史版本：`docs/evidence/agent-minloop-1209/`（分格前，5 对符号重叠、DRC 60 警告）、
 `docs/evidence/agent-draw-1209/`（4 分区占位图，已被用户否决）。
 

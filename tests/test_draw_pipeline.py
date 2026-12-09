@@ -13,8 +13,8 @@ import pytest
 
 from wish2board.cases import CASE_USB_AMMETER, expand_modules, get_case
 from wish2board.pipeline import STAGES_DRAW
-from wish2board.tools.engineer import (CELL_PAD, HEADER_H, SYMBOL_BBOX,
-                                       SchematicEngineer)
+from wish2board.tools.engineer import (CELL_PAD, FLAG_DIR, FLAG_ROT, HEADER_H,
+                                       SYMBOL_BBOX, SchematicEngineer, flag_rect)
 
 
 def test_case_module_ids_unique_and_bom_verified():
@@ -216,3 +216,45 @@ def test_closure_audit_accepts_real_loop_and_rejects_broken_one():
     kinds = {c["kind"] for c in bad["checks"] if not c["ok"]}
     assert kinds == {"endpoints", "adc_sink", "usb_through"}
     assert any("只有 1 个端点" in v for v in bad["violations"])
+
+
+# ---------- 电源/地符号（NetFlag）几何：2026-12-09 隔离实测 ----------
+def test_flag_rect_points_away_from_component_on_every_side():
+    """符号必须沿短桩方向继续往外画，绝不能压回器件本体。
+
+    2026-12-09 实测（run/probe-flag12-1209.py）：Power rot0=上/90=左/180=下/270=右，
+    Ground 方向相反（rot0=下/90=右/180=上/270=左）。判据用「符号重心在外侧」：
+    left 侧重心 x < 500，right 侧 > 500，top 侧 y > 500，bottom 侧 y < 500。
+    （不用「整体越界」判据：Power 的网名文字实测会越过锚点约 5mil，
+    见 docs/evidence/agent-symbols-1209/pw4.png，属 EDA 固有画法。）
+    """
+    for side, expect in (("left", -1), ("right", 1), ("top", 1), ("bottom", -1)):
+        for kind in ("Power", "Ground"):
+            rot = FLAG_ROT[side][kind]
+            x0, y0, x1, y1 = flag_rect(kind, rot, 500, 500)
+            if side in ("left", "right"):
+                centre = (x0 + x1) / 2 - 500
+            else:
+                centre = (y0 + y1) / 2 - 500
+            assert centre * expect > 0, (side, kind, rot, centre)
+
+
+def test_flag_rect_stays_within_measured_footprint():
+    """符号占位不得小于实测值（否则避让判断会漏，放出来的符号又会压叠）。"""
+    for side in ("left", "right", "top", "bottom"):
+        for kind, (a_lo, a_hi), (p_lo, p_hi) in (
+                ("Power", (-5.0, 16.0), (-8.0, 8.0)),
+                ("Ground", (-4.0, 22.0), (-12.0, 12.0))):
+            rot = FLAG_ROT[side][kind]
+            x0, y0, x1, y1 = flag_rect(kind, rot, 500, 500)
+            along = (x1 - x0) if side in ("left", "right") else (y1 - y0)
+            perp = (y1 - y0) if side in ("left", "right") else (x1 - x0)
+            assert along >= (a_hi - a_lo) - 0.01, (side, kind, rot, along)
+            assert perp >= (p_hi - p_lo) - 0.01, (side, kind, rot, perp)
+
+
+def test_flag_rot_table_matches_measured_directions():
+    """FLAG_ROT 必须与实测的 FLAG_DIR 一致：符号朝外，不朝器件。"""
+    for side, out in (("left", (-1, 0)), ("right", (1, 0)), ("top", (0, 1)), ("bottom", (0, -1))):
+        for kind in ("Power", "Ground"):
+            assert FLAG_DIR[(kind, FLAG_ROT[side][kind])] == out, (side, kind)

@@ -43,12 +43,39 @@ CELL_PAD = 6            # 分区框内边距
 HEADER_H = 26           # 框顶标题带高度
 GRID = 10
 
-# NetFlag（电源/地符号）开关。2026-12-09 实测：符号图形约 20×20mil，
-# A4 网格里同侧引脚 y 间距只有 10mil，符号必然压到相邻引脚的短桩端点，
-# 触发 GLOBALNETSHORTED（3V3 与 GND 被判短接）。网名短桩（NetLabel）本身
-# 已完整承载电源/地网络，因此默认不落 NetFlag。需要符号时不只开开关，
-# 还要给该侧留 ≥30mil 引脚间距。
-POWER_FLAGS = False
+# 电源/地符号（NetFlag）。2026-12-09 用户要求「3V3、GND 这些网络名有它专属的符号」，
+# 重新启用。旧版关闭它的理由（符号 20×20mil 在 10mil 引脚间距下必然触发
+# GLOBALNETSHORTED）经隔离实测**不成立**：
+#   · 图形压到别的网络的导线 / 端点 → DRC 不报任何错误（probe-flag8 全部 6 组）
+#   · 只有两颗符号的**锚点完全重合**才报 fatalError:OVERLAPPIN
+#   · 符号本身**不承载网名**（只放符号时网表网名为空），网名仍由短桩 wire(net=) 承载
+# 因此符号是「可读性图层」，可以安全叠加；真正要守的硬约束是锚点互不重合 + 不出图框。
+POWER_FLAGS = True
+
+# 符号几何（相对锚点，mil，y 向上为正）—— 2026-12-09 隔离实测（run/probe-flag12-1209.py，
+# 8 颗符号两行四列放在图纸中部，逐颗量红色图形 + 蓝色网名文字的像素包围盒再换算）。
+# 延伸方向由 rotation 决定，Power 与 Ground 方向相反：
+#   Power : rot0=上  rot90=左  rot180=下  rot270=右
+#   Ground: rot0=下  rot90=右  rot180=上  rot270=左
+FLAG_DIR: dict[tuple[str, int], tuple[int, int]] = {
+    ("Power", 0): (0, 1), ("Power", 90): (-1, 0),
+    ("Power", 180): (0, -1), ("Power", 270): (1, 0),
+    ("Ground", 0): (0, -1), ("Ground", 90): (1, 0),
+    ("Ground", 180): (0, 1), ("Ground", 270): (-1, 0),
+}
+# 沿延伸方向 / 垂直方向相对锚点的占用范围（含网名文字，取实测值外扩到 10mil 栅格）。
+# 注意 Power 的网名文字实测会**越过锚点**约 5mil（EDA 把文字写在短桩一侧，
+# 见 docs/evidence/agent-symbols-1209/pw4.png），所以 along 起点是负值；
+# 这不影响电气（符号不承载网名），只是占位计算要如实包含。
+FLAG_ALONG: dict[str, tuple[float, float]] = {"Power": (-5.0, 16.0), "Ground": (-4.0, 22.0)}
+FLAG_PERP: dict[str, tuple[float, float]] = {"Power": (-8.0, 8.0), "Ground": (-12.0, 12.0)}
+# 引脚所在侧 → 该侧符号的 rotation（符号沿短桩方向继续往外画，不压器件本体与邻脚）
+FLAG_ROT: dict[str, dict[str, int]] = {
+    "left": {"Power": 90, "Ground": 270},
+    "right": {"Power": 270, "Ground": 90},
+    "top": {"Power": 0, "Ground": 180},
+    "bottom": {"Power": 180, "Ground": 0},
+}
 
 # A4 图框：Width=1170 / Height=825（dmt_Schematic.getCurrentSchematicPageInfo 实测），
 # 标题栏固定在右下 x≈600~1150、y≈100~270，因此内容区按 y∈[280,790] 规划。
@@ -73,6 +100,28 @@ SYMBOL_BBOX: dict[str, tuple[float, float]] = {
 
 def _g(v: float) -> int:
     return int(round(v / GRID) * GRID)
+
+
+def flag_rect(kind: str, rot: int, ax: float, ay: float) -> tuple[float, float, float, float]:
+    """符号（含网名文字）相对锚点的绝对包围盒 (x0, y0, x1, y1)，mil。"""
+    dx, dy = FLAG_DIR[(kind, rot)]
+    a0, a1 = FLAG_ALONG[kind]
+    p0, p1 = FLAG_PERP[kind]
+    if dx:                                   # 水平延伸：沿 x，垂直方向对称
+        x0, x1 = (ax + a0, ax + a1) if dx > 0 else (ax - a1, ax - a0)
+        y0, y1 = ay + p0, ay + p1
+    else:                                    # 垂直延伸：沿 y，水平方向对称
+        y0, y1 = (ay + a0, ay + a1) if dy > 0 else (ay - a1, ay - a0)
+        x0, x1 = ax + p0, ax + p1
+    return (x0, y0, x1, y1)
+
+
+def _dir_x(side: str, d: float) -> float:
+    return -d if side == "left" else d if side == "right" else 0.0
+
+
+def _dir_y(side: str, d: float) -> float:
+    return d if side == "top" else -d if side == "bottom" else 0.0
 
 
 class SchematicEngineer:
@@ -207,6 +256,9 @@ class SchematicEngineer:
             "nc_confirmed": audit.get("nc_confirmed", []),
             "power_flags": stats["power"],
             "ground_flags": stats["ground"],
+            "symbols": stats["flags"],
+            "symbols_skipped": stats["flag_skipped"],
+            "flag_skipped": self.log.get("flag_skipped", []),
             "interface_nets": stats["ports"],
             "unresolved_pins": stats["unresolved"],
             "region": verify.get("region"),
@@ -348,7 +400,10 @@ class SchematicEngineer:
         used: set[tuple[str, str]] = set()
         unresolved: list[str] = []
         side_seq: dict[str, int] = {}
-        stat = {"power": 0, "ground": 0, "ports": len(port_nets), "nc_x": 0,
+        anchors: set[tuple[int, int]] = set()
+        flag_reqs: list[dict] = []
+        stat = {"power": 0, "ground": 0, "flags": 0, "flag_skipped": 0,
+                "ports": len(port_nets), "nc_x": 0,
                 "unresolved": unresolved, "nc_pins": []}
 
         # 先算出每个器件「有网名引脚」的分布，用于判断同侧是否需要阶梯错位：
@@ -382,25 +437,63 @@ class SchematicEngineer:
                 length = limit if steps == 1 else min(
                     max(STUB_LEN, limit - STUB_STEP * k), limit)
                 ex, ey = self._stub_end(px, py, str(p.get("side")), length=length)
-                # 电源/地脚也带显式网名：只放 NetFlag 时偶发不并网，
-                # 会生成 $1Nxx 匿名网名（闭环标准下属于真实电气缺陷）。
+                # 电源/地脚也带显式网名：符号（NetFlag）实测不承载网名，
+                # 只放符号时网表网名为空、会生成 $1Nxx 匿名网名（闭环标准下属真实缺陷）。
                 use_net = net
                 w.add_wire(self.s.project_uuid, self.s.schematic_name, self.s.page_name,
                            [[px, py], [ex, ey]], net=use_net)
                 stubs.append({"ref": ref, "pin": str(p.get("pinNumber")), "net": net,
                               "line": [[px, py], [ex, ey]]})
-                if net in POWER_NETS:
-                    if POWER_FLAGS:
-                        ops.append({"kind": "flag", "tag": f"{ref}.{logical}/{net}",
-                                    "flagType": "Power", "net": net, "x": ex, "y": ey,
-                                    "rotation": 0})
+                kind = ("Power" if net in POWER_NETS else
+                        "Ground" if net in GROUND_NETS else None)
+                if kind == "Power":
                     stat["power"] += 1
-                elif net in GROUND_NETS:
-                    if POWER_FLAGS:
-                        ops.append({"kind": "flag", "tag": f"{ref}.{logical}/GND",
-                                    "flagType": "Ground", "net": "GND", "x": ex, "y": ey,
-                                    "rotation": 0})
+                elif kind == "Ground":
                     stat["ground"] += 1
+                if kind and POWER_FLAGS:
+                    flag_reqs.append({"ref": ref, "logical": logical, "net": net,
+                                      "kind": kind, "side": sd, "idx": len(stubs) - 1,
+                                      "px": px, "py": py, "ex": ex, "ey": ey})
+
+        # ---- 电源/地符号落位 ----
+        # 符号是「可读性图层」：实测图形压到别的网络导线/端点不报任何 DRC 错误，
+        # 只有两颗符号**锚点重合**才报 fatalError:OVERLAPPIN。但符号占 20~26mil，
+        # 而 MCU / Type-C 同侧引脚间距只有 10mil —— 直接放必然糊成一团（v6 实测
+        # 32 对压叠）。因此逐颗试锚点：沿短桩方向每 10mil 外推一格，直到它的
+        # 包围盒既不与已落符号相交、也不越出图框；试不出来就只留网名短桩。
+        taken: list[tuple[float, float, float, float]] = []
+        # 器件符号本体也算占用：符号不能压在芯片/连接器图形上
+        for it in plan:
+            hw, hh = SYMBOL_BBOX.get(it["lcsc"], (0.0, 0.0))
+            if hw and hh:
+                taken.append((it["x"] - hw, it["y"] - hh, it["x"] + hw, it["y"] + hh))
+        for req in flag_reqs:
+            rot = FLAG_ROT.get(req["side"], FLAG_ROT["right"])[req["kind"]]
+            hit = None
+            # 只在**原短桩端点**上放符号：v7 曾尝试沿短桩外推锚点并补长导线，
+            # 结果短桩伸进相邻器件单元、与别的网线相碰 → 2 条 GLOBALNETSHORTED
+            # + 2 条 FLAGTONET。锚点外推收益（符号不压叠）远小于短路风险，放弃。
+            # 单元余量不足时宁可只留网名短桩（电气等价，符号只是可读性图层）。
+            ex, ey = req["ex"], req["ey"]
+            if (round(ex), round(ey)) not in anchors:
+                r = flag_rect(req["kind"], rot, ex, ey)
+                if not (r[0] < 0 or r[1] < 0 or r[2] > SHEET_W or r[3] > SHEET_H):
+                    if not any(not (r[2] <= t[0] or t[2] <= r[0]
+                                    or r[3] <= t[1] or t[3] <= r[1]) for t in taken):
+                        hit = (ex, ey, r)
+            if hit is None:
+                self.log.setdefault("flag_skipped", []).append(
+                    f"{req['ref']}.{req['logical']}/{req['net']} "
+                    f"短桩端点处符号会压叠/出框（{req['side']} 侧），仅保留网名短桩")
+                stat["flag_skipped"] += 1
+                continue
+            ex, ey, r = hit
+            anchors.add((round(ex), round(ey)))
+            taken.append(r)
+            ops.append({"kind": "flag", "tag": f"{req['ref']}.{req['logical']}/{req['net']}",
+                        "flagType": req["kind"], "net": req["net"], "x": ex, "y": ey,
+                        "rotation": rot})
+            stat["flags"] += 1
 
         # 未使用引脚一律打 X（用户标准：不用的脚要 X 覆盖）
         for ref, ps in tables.items():
