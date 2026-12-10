@@ -222,6 +222,13 @@ class SchematicEngineer:
             for r, ps in tables.items()
         }
 
+        # 1b. 画线前统一激活图页并等 ready（12-10 16:08 定案：图页不 ready 时
+        # 画布 create 静默失败 → 62 根导线全部未持久化。add_wire 已 FAIL FAST，
+        # 这里前置一次 ready 等待，避免每根线都等 60s 超时）。
+        self.eda.run_js(
+            self.s.session_id, JS_DIR / "ensure_page_ready.js",
+            {"pageUuid": self.s.page_uuid}, 180000)
+
         # 2. 短桩 + 规范图元
         stubs, ops, stats = self._draw_stubs(plan, placed, tables, w, modules)
         self.log["stubs"] = stubs

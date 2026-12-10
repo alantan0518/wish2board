@@ -30,28 +30,37 @@ if (!v) throw new Error('add_wire Source 返回空 value');
 out.wireId = (v.wireId || v.primitiveId || v);
 out.sourceOk = true;
 
-// ---- ② 画布写入（持久化层；pageUuid 缺省时依赖调用方已激活图页）----
-try {
-  if (a.pageUuid) {
-    const tab = await eda.dmt_EditorControl.openDocument(a.pageUuid);
-    for (let i = 0; i < 3; i++) {
-      if (await eda.dmt_EditorControl.waitForDocumentReady(tab, 20000) === true) break;
-    }
+// ---- ② 画布写入（持久化层；图页必须 ready，否则 FAIL FAST）----
+// 12-10 16:08 定案：ready 等不到时 create 会静默失败（挂起/返回 undefined），
+// 被 try/catch 吞掉 → 62 根导线全部未持久化（用户重开工程只剩器件）。
+// 铁律：持久化失败必须抛错让上层知道（eda_verify_persist 关卡会拦截），
+// 绝不静默降级。
+if (a.pageUuid) {
+  const tab = await eda.dmt_EditorControl.openDocument(a.pageUuid);
+  let ready = false;
+  for (let i = 0; i < 3; i++) {
+    ready = await eda.dmt_EditorControl.waitForDocumentReady(tab, 20000) === true;
+    if (ready) break;
   }
-  const pts = a.line;
-  if (!Array.isArray(pts) || pts.length < 2) throw new Error('line 至少两个点');
-  const seg = [];
-  for (const p of pts) {
-    if (!Array.isArray(p) || p.length < 2) throw new Error('line 点格式应为 [x,y]');
-    seg.push(Number(p[0]), Number(p[1]));
+  if (!ready) {
+    throw new Error('add_wire 画布层失败：图页 60s 未 ready（持久化无法保证，'
+      + 'FAIL FAST——重试或检查客户端状态）');
   }
-  const r = await eda.sch_PrimitiveWire.create([[seg]]);
-  if (r) {
-    out.canvasPid = r.getState_PrimitiveId();
-    out.canvasOk = true;
-  }
-} catch (e) {
-  out.canvasError = String(e && e.message || e).slice(0, 160);
 }
+const pts = a.line;
+if (!Array.isArray(pts) || pts.length < 2) throw new Error('line 至少两个点');
+const seg = [];
+for (const p of pts) {
+  if (!Array.isArray(p) || p.length < 2) throw new Error('line 点格式应为 [x,y]');
+  seg.push(Math.round(Number(p[0])), Math.round(Number(p[1])));   // 画布层要整数坐标
+}
+// 12-10 16:08 参数格式定案：create 接受 [[x1,y1,x2,y2,...]]（双层）；
+// [[[seg]]] 三层格式 create 不报错但不落线（wireCount=0 实证）。
+const r = await eda.sch_PrimitiveWire.create([[seg]]);
+if (!r || !r.getState_PrimitiveId()) {
+  throw new Error('add_wire 画布层 create 返回空（未写入）');
+}
+out.canvasPid = r.getState_PrimitiveId();
+out.canvasOk = true;
 
 return out;
