@@ -412,8 +412,11 @@
 `converge` 阶段允许在 DRC 清零后复跑完整规则扫描。
 
 **测试与验证**：新增 `tests/test_pcb_pipeline.py` 9 项，全量 `124 passed + 1 skipped`。
-端到端实机验证脚本 `run/verify-pcb-pipeline.py`（+ `run/verify-pcb-pipeline-js/`），
-结果如实落在运行产物 `run/verify-pcb-pipeline.json`，不入库、不虚报。
+端到端实机验证脚本 `run/verify-pcb-pipeline.py`（+ `run/verify-pcb-pipeline-js/`）。
+**截至本次提交，实机 E2E 未完成**：自建可见 / 隐藏 CLI 会话重挂载该 online 工程时
+`invoke` 180s 超时（`UNKNOWN_OR_STILL_RUNNING`），画布 API 未激活，疑因工程已被用户窗口占用。
+结果如实落在运行产物 `run/verify-pcb-pipeline.json`，不入库、**不虚报为已跑通**。
+8.3 里铺铜 API 的实机成功记录来自官方 Skill 练习脚本，**不等于新封装组合已端到端验证**。
 
 **仍未做**（不受本轮改动影响）：设计规则配置写入、指定坐标与锁定、70×40mm 圆角板框、
 Arial≥45mil 丝印、开尔文与 USB 差分约束；客户端仍无泪滴 API。第 6 节 P1 项保持待办。
