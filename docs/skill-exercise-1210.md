@@ -70,9 +70,9 @@ CLI usable : true
 | 器件重叠 | checked=21，**0 对** |
 | 转 PCB / 板框 / 布局 | `importChanges(force)` + `autoLayout`：21 颗全部成功；板框 layer 11 折线已画 |
 | 自动布线 | `routabitity=1`、211 条走线、18 过孔、**0 飞线**、0 出框、0 错误 |
-| PCB DRC（布线后） | `passed=true`，**0 错误** |
+| PCB DRC（布线后，**仅设计规则**） | `pcb_Drc.check(true,false,true)` → `passed=true` / 0 违规；**不含「原理图↔PCB 网表一致性」检查** |
 | GND 铺铜 | 顶层 + 底层各一块，`rebuildAllCopperRegions` 重建 2 个区域，保存成功 |
-| PCB DRC（铺铜后） | `passed=true`，**0 错误** |
+| PCB DRC（铺铜后，**仅设计规则**） | `passed=true` / 0 违规。**2026-12-10 10:24 用户在 GUI 另见 1 条「网表错误 / 导入更新：PCB与原理图网表不一致」**，故不能说全链路 0 错误，详见 [映射表 8.7](exam-rules-mapping.md) |
 
 产物：`原理图-全幅.png` / `.svg`、`netlist-protel2.txt`、`BOM.csv`、各阶段 JSON（`placed/pins/wire/verify/pcb/pour/drc-after-pour`）。
 
@@ -94,9 +94,10 @@ CLI usable : true
 1. **泪滴未做**：客户端 4.1.128 `doc api --search teardrop` 返回 0，无 API 可调。考试「添加圆弧或线条泪滴」这 1 分拿不到，不硬造。
 2. **原理图 DRC 仍有 1 条 `ATTRMATCHCODE` 警告**：库属性警告，非设计错误；未强行凑 0。
 3. **考试级细节未做**：设计规则配置（6/8/20mil、`PWR_Class`、24/12mil 过孔）、指定坐标与锁定、70×40mm 圆角板框、字符丝印 Arial≥45mil、接口提示丝印、开尔文/USB 差分约束。本次练习按「快速上手示例」定位，只走通完整链路，未对齐考试评分表逐项。
-4. **`sch_Document.save()` 返回 `false`**：但网表 Protel2 回读 21.5KB、15 个网络分组完整、DRC 与重叠检查均读到真实数据，说明 Source 写入已生效；`false` 更可能是「无待保存变更」而非失败。未谎报保存成功。
+4. **`sch_Document.save()` 返回 `false`**：当时据网表 Protel2 回读 21.5KB、15 个网络分组完整、DRC 与重叠检查均读到真实数据，判定「无待保存变更」。**2026-12-10 10:24 复核：该判定存疑**——GUI 重开工程后出现「原理图网表 vs PCB网表不一致」，原理图未真正持久化可能正是根因之一，不再当作已排除，需实机复核。未谎报保存成功。
 5. **首轮 A 版工程 `W2B-Skill-LiIon555-1210` 作废**（4 颗料被模糊搜索选错），工作区里仍留着该废弃工程，未删除。
 6. 本次是**官方 Skill 独立驱动脚本**的产物，**不等于** Wish2Board 主链路 A/B/C 验收案例完成；案例进度仍按 1/3 计。
+7. **原理图↔PCB 网表一致性未校验**：`run_drc.js` 只跑 `pcb_Drc.check`（设计规则），没做网表比对；用户 GUI 实拍到 1 条「网表错误 / 导入更新」。规则库 `NET-005` 早已定义但**未实装**，见 [映射表 8.7](exam-rules-mapping.md)。
 
 ## 八、复现
 

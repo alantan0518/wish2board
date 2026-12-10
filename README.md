@@ -467,6 +467,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 | 原理图 A4 单页已近容量极限 | 6 分区 / 39 器件 / 128 短桩已接近 A4 单页上限，再加器件必然拥挤 |
 | 铺铜与 PCB 规则已接入主链路 | 12-10 晚已把 `pcb_PrimitivePour` 封装为 `eda_pour`、新增 `eda_collect_pcb_snapshot` 采集真实 PCB 快照，`run_rule_scan` 接到 `scan_all`（无快照 14 条 / 有快照 16 条，如实披露）。客户端 **无泪滴 API**（`doc api --search teardrop` → `total:0`）。端到端实机验证脚本 `run/verify-pcb-pipeline.py`，结果如实落在运行产物 `run/verify-pcb-pipeline.json`（不入库、不虚报）；单测 `tests/test_pcb_pipeline.py` 9 项已通过。详见 [练习复盘](docs/skill-exercise-1210.md) 与 [映射表 8.6](docs/exam-rules-mapping.md) |
 | **主链路 PCB 工具端到端实机验证未完成** | 2026-12-10 晚自建可见 / 隐藏 CLI 会话重挂载练习工程时，`invoke` 均在 180s 超时（`UNKNOWN_OR_STILL_RUNNING`），画布 API 未激活，疑因该 online 工程已被用户窗口占用。底层铺铜 / 快照读取 API 的实机成功记录来自 12-10 官方 Skill 练习，且本轮 124 项单测全绿，但**新封装的端到端组合尚未实机跑通，不虚报**。复跑：`python run/verify-pcb-pipeline.py`（先关闭占用该工程的用户窗口），或授权复用已打开窗口 `--session <id>` |
+| **`pcb_Drc.check` 不等于「全链路 0 错误」** | `run_drc.js` 跑的是**设计规则**检查（间距 / 线宽 / 短路 / 开路），返回 `passed=true` 只说明这一类过了。「原理图↔PCB 网表一致性」是客户端另一套独立检查，2026-12-10 用户在练习工程 GUI 里实拍到 1 条「网表错误 / 导入更新：PCB与原理图网表不一致」。对应规则 `NET-005`（`[A]E`、关联一票否决）已定义但**未实装**，现升 P0；客户端已有 `sys_Tool.netlistComparison` 等 API 可用，详见 [映射表 8.7](docs/exam-rules-mapping.md) |
 | 不支持 SPICE 仿真 | 嘉立创EDA CLI 本身不支持，官方教程同样注明 |
 | 不支持电磁热仿真 | 同上，需导出后用外部工具（如 KiPI） |
 | 3D 光追渲染需手动 | CLI 不支持直接输出 3D 光追图片 |
