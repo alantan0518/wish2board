@@ -17,9 +17,40 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
+
+
+def _ensure_utf8_stdio() -> None:
+    """Windows GBK 控制台防崩（2026-12-19 评审反馈修复）。
+
+    Windows 默认控制台编码是 GBK（cp936），print ✅/❌/⛔ 会抛
+    UnicodeEncodeError → 进程退出码 1（评委第一步复现就翻车）。
+    对策：stdout/stderr 尽量重配为 UTF-8（errors=replace 兜底），
+    无法 reconfigure 的旧环境退回 ASCII 标记。
+    """
+    for stream_name in ("stdout", "stderr"):
+        stream = getattr(sys, stream_name, None)
+        if stream is None or not hasattr(stream, "reconfigure"):
+            continue
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (OSError, ValueError):
+            pass
+
+
+_ensure_utf8_stdio()
+
+# ANSI/Emoji 兼容层：_ensure_utf8_stdio 失败时（极端老环境）自动降 ASCII。
+_IS_UTF8 = (getattr(sys.stdout, "encoding", "") or "").lower().replace("-", "") \
+    in ("utf8", "utf16", "utf32") or os.environ.get("PYTHONIOENCODING", "").lower() \
+    .startswith("utf")
+OK_MARK = "✅" if _IS_UTF8 else "[OK]"
+BAD_MARK = "❌" if _IS_UTF8 else "[X]"
+BLOCK_MARK = "⛔" if _IS_UTF8 else "[BLOCK]"
+WARN_MARK = "⚠️" if _IS_UTF8 else "[WARN]"
 
 from . import __version__
 from .config import Config, rules_search_paths
@@ -115,7 +146,7 @@ def _cmd_doctor(cfg: Config) -> int:
     print("\n== 版本门槛核对 ==")
     ok, note = eda.version_ok(cfg.eda_min_version)
     print(f"  探测到版本：{detect.version}")
-    print(f"  {'✅' if ok else '❌'} {note}")
+    print(f"  {OK_MARK if ok else BAD_MARK} {note}")
     print("  门槛：CLI v4.1.70+ / Source API v4.1.83+ / 落盘等待 v4.1.106+ / 画布一致性 v4.1.118+")
 
     print("\n== 端点连通性（doctor）==")
@@ -128,7 +159,7 @@ def _cmd_doctor(cfg: Config) -> int:
             print(f"  bridgeVersion: {value.get('bridgeVersion')}")
             print(f"  versionMatch : {value.get('versionMatch')}")
             if not value.get("connected"):
-                print("\n  ⚠ connected=false：请先打开嘉立创EDA专业版，或运行 lceda-pro open")
+                print(f"\n  {WARN_MARK} connected=false：请先打开嘉立创EDA专业版，或运行 lceda-pro open")
     except Exception as exc:  # noqa: BLE001
         print(f"  doctor 调用失败：{exc}")
         print("  （客户端未运行时属正常现象，先打开专业版再试）")
@@ -157,7 +188,7 @@ def _cmd_doctor(cfg: Config) -> int:
     except Exception as exc:  # noqa: BLE001
         print(f"  命令发现失败：{exc}")
 
-    print("\n⚠ Windows 注意：PowerShell 无法捕获 lceda-pro 的 stdout")
+    print(f"\n{WARN_MARK} Windows 注意：PowerShell 无法捕获 lceda-pro 的 stdout")
     print("   （$x = & lceda-pro --help 会得到空值）。请用管道 | Out-String，")
     print("   或 Start-Process -Wait -RedirectStandardOutput；本项目内部走 subprocess 管道，不受影响。")
     return 0 if ok else 3
@@ -176,7 +207,7 @@ def _cmd_providers(cfg: Config) -> int:
             "内部名": name,
             "厂商": spec.vendor,
             "模型": spec.model or "（未配置）",
-            "API Key": "✅ 已配置" if has_key else "❌ 缺失",
+            "API Key": f"{OK_MARK} 已配置" if has_key else f"{BAD_MARK} 缺失",
             "工具调用": "支持" if spec.supports_tools else "不支持",
             "base_url": spec.base_url,
         })
@@ -185,13 +216,13 @@ def _cmd_providers(cfg: Config) -> int:
     for r in rows:
         print(f"{r['内部名']:<12}{r['厂商']:<22}{r['模型']:<22}{r['API Key']:<12}")
 
-    ready = [r["厂商"] for r in rows if r["API Key"].startswith("✅")]
+    ready = [r["厂商"] for r in rows if r["API Key"].startswith(OK_MARK)]
     print(f"\n可实测厂商：{len(ready)} 家" + (f"（{', '.join(ready)}）" if ready else ""))
     if len(ready) < 5:
         print("\n💡 官方规则：实测通过的厂商越多，兼容性加分越多（鼓励挑战十余家）。")
         print("   配置方式：设置环境变量 WISH2BOARD_<NAME>_API_KEY，")
         print("   或写入 ~/.wish2board/config.json 的 providers 字段。")
-        print("   ⚠ Key 只放环境变量或凭据存储，绝不写进工程文件或提交到 git。")
+        print(f"   {WARN_MARK} Key 只放环境变量或凭据存储，绝不写进工程文件或提交到 git。")
     return 0
 
 
@@ -200,12 +231,12 @@ def _cmd_providers(cfg: Config) -> int:
 def _cmd_check(cfg: Config, args: argparse.Namespace) -> int:
     path = Path(args.netlist)
     if not path.is_file():
-        print(f"❌ 网表文件不存在：{path}", file=sys.stderr)
+        print(f"{BAD_MARK} 网表文件不存在：{path}", file=sys.stderr)
         return 2
     try:
         netlist = load_netlist(path)
     except (OSError, json.JSONDecodeError) as exc:
-        print(f"❌ 网表解析失败：{exc}", file=sys.stderr)
+        print(f"{BAD_MARK} 网表解析失败：{exc}", file=sys.stderr)
         return 2
 
     only = [r.strip() for r in args.rules.split(",")] if args.rules else None
@@ -219,7 +250,7 @@ def _cmd_check(cfg: Config, args: argparse.Namespace) -> int:
     )
     result = controller.run(rules=only)
 
-    print(f"\n== 收敛结果 ==\n状态：{result.state}\n可导出：{'✅' if result.can_export else '⛔'}")
+    print(f"\n== 收敛结果 ==\n状态：{result.state}\n可导出：{OK_MARK if result.can_export else BLOCK_MARK}")
     print(result.message_cn)
 
     catalog = load_catalog(rules_search_paths(cfg))
@@ -272,7 +303,7 @@ def _cmd_run(cfg: Config, args: argparse.Namespace) -> int:
     eda = EDAClient(cfg)
     detect = eda.detect()
     if not detect.found:
-        print("❌ 未找到嘉立创EDA专业版 CLI，无法生成工程。", file=sys.stderr)
+        print(f"{BAD_MARK} 未找到嘉立创EDA专业版 CLI，无法生成工程。", file=sys.stderr)
         print(f"   {detect.note}", file=sys.stderr)
         print("   提示：可先用 `wish2board check <netlist.json>` 离线验证规则引擎。", file=sys.stderr)
         return 2
@@ -282,14 +313,14 @@ def _cmd_run(cfg: Config, args: argparse.Namespace) -> int:
     try:
         eda.check_path_safety(out_dir)
     except Exception as exc:  # noqa: BLE001
-        print(f"❌ {exc}", file=sys.stderr)
+        print(f"{BAD_MARK} {exc}", file=sys.stderr)
         return 2
 
     # 前置检查 3：Provider
     try:
         provider = select_provider(cfg, args.provider)
     except LLMError as exc:
-        print(f"❌ {exc}", file=sys.stderr)
+        print(f"{BAD_MARK} {exc}", file=sys.stderr)
         return 2
 
     print(f"EDA 客户端：{detect.edition} {detect.version}")
@@ -300,7 +331,7 @@ def _cmd_run(cfg: Config, args: argparse.Namespace) -> int:
     try:
         from .pipeline import run_wish  # 延迟导入：Phase 1 之后才有完整流水线
     except ImportError:
-        print("⚠ 端到端流水线（pipeline）尚未实装。")
+        print(f"{WARN_MARK} 端到端流水线（pipeline）尚未实装。")
         print("  当前进度：Phase 1 —— 已完成 Provider 抽象、Agent loop、eda/lib 工具层、")
         print("            规则引擎与收敛控制器；`wish2board check` 可离线验证校验链路。")
         print("  下一步：接入 stages 定义与 fixers 回写，打通 555 呼吸灯基准。")
@@ -327,20 +358,20 @@ def _cmd_draw(cfg: Config, args: argparse.Namespace) -> int:
     eda = EDAClient(cfg)
     detect = eda.detect()
     if not detect.found:
-        print("❌ 未找到嘉立创EDA专业版 CLI，无法画图。", file=sys.stderr)
+        print(f"{BAD_MARK} 未找到嘉立创EDA专业版 CLI，无法画图。", file=sys.stderr)
         return 2
 
     out_dir = Path(args.out) if args.out else cfg.workspace_dir / "draw"
     try:
         eda.check_path_safety(out_dir)
     except Exception as exc:  # noqa: BLE001
-        print(f"❌ {exc}", file=sys.stderr)
+        print(f"{BAD_MARK} {exc}", file=sys.stderr)
         return 2
 
     try:
         provider = select_provider(cfg, args.provider)
     except LLMError as exc:
-        print(f"❌ {exc}", file=sys.stderr)
+        print(f"{BAD_MARK} {exc}", file=sys.stderr)
         return 2
 
     print(f"EDA 客户端：{detect.edition} {detect.version}")

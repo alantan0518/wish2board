@@ -196,6 +196,9 @@ python -m wish2board check tests/fixtures/broken-board.json --project broken-dem
 pytest tests/ -q
 ```
 
+> **Windows 默认控制台（GBK）**：CLI 已内置 UTF-8 输出自动重配置，正常直接跑即可；
+> 若个别老环境仍显示乱码，先执行 `chcp 65001` 再运行，或设置 `PYTHONIOENCODING=utf-8`。
+
 <details>
 <summary><b>点击看预期输出</b></summary>
 
@@ -457,6 +460,10 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 ---
 
+## 立项目标对照（评审导航）
+
+立项书 v1 的证据路径与实际实现结构存在差异（`src/` 等目录为计划口径，实际为 `wish2board/`）。**逐条真实位置 + 完成度 + 缺口**见 **[docs/立项目标对照表.md](docs/立项目标对照表.md)**——包括规则数 42（设计）vs 16（实装）口径声明、增量改版未开始等如实标注。
+
 ## 已知限制（如实声明）
 
 | 限制 | 说明 |
@@ -469,6 +476,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 | **主链路 PCB 工具（eda_pour / 快照）端到端实机验证未完成** | 2026-12-10 晚自建可见 / 隐藏 CLI 会话重挂载练习工程时，`invoke` 均在 180s 超时（`UNKNOWN_OR_STILL_RUNNING`），画布 API 未激活；**根因已证实为该 online 工程被用户窗口占用**——用户关闭窗口后（12-10 10:46），同路径自建 headless 会话即重挂载成功、PCB 画布激活（15 网络），NET-005 闸门生产路径 `EdaWriter.compare_netlist` 实跑通过（见下一条）。`eda_pour` / `eda_collect_pcb_snapshot` 的端到端组合仍待在无占用状态下复跑 `python run/verify-pcb-pipeline.py`，不虚报 |
 | **`pcb_Drc.check` 不等于「全链路 0 错误」** | `run_drc.js` 跑的是**设计规则**检查（间距 / 线宽 / 短路 / 开路），返回 `passed=true` 只说明这一类过了。「原理图↔PCB 网表一致性」是客户端另一套独立检查，2026-12-10 用户在练习工程 GUI 里实拍到 1 条「网表错误 / 导入更新：PCB与原理图网表不一致」。对应规则 `NET-005`（`[A]E`、关联一票否决）**已实装为 `eda_import_changes` 内的硬闸门**：导入后立即 `sys_Tool.netlistComparison` 比对（不可用时降级本地 Protel2 双侧比），差异非 0 即返回失败并禁止进入布线；`eda_run_drc` 也新增 `scope: design_rules_only` + `netlist_consistent` 字段，把两类检查分开披露。**实机验证已通过**（12-10 10:48，生产路径 `EdaWriter.compare_netlist` 在练习工程上 2.3s 返回，交叉验证 API 口径正确；当时差异已收敛为 0，用户 GUI 那条属更早状态），拦截行为由单测锁定。详见 [映射表 8.7/8.8](docs/exam-rules-mapping.md) |
 | **run 链路新增两道实测关卡（12-10）** | ① `eda_finalize_schematic` 内置**跨会话持久化验证**（关会话重开回读导线/器件，`eda_verify_persist` 可单独复检；渲染层写入假成功会在此现形）；② `run_wish`/`run_draw` 的 `converged` 除 DRC/布线/产物外，还需 `persisted.ok=true` 与 NET-005 网表一致（`net_diff/component_diff/pin_diff` 全空）。`add_wire` 已切换为画布级 `sch_PrimitiveWire.create`（Source 版 headless 不持久化，实测定案）。已知限制：headless 重挂载后 `waitForDocumentReady` 可能长期 false，网表类读取（netCount）降为参考信号，判定以图元计数（Source 路径）为准 |
+| **规则数口径（立项书 42 vs 实装 16）** | 立项书 42 条为**设计目录口径**（`docs/exam-rules-mapping.md` 62 条全集中的可自动执行子集）；当前**实装 16 条**（原理图 14 + PCB 2），逐条映射与缺口见 `docs/立项目标对照表.md`。剩余 26 条（BOM/属性类为主）按优先级持续实装中 |
 | 不支持 SPICE 仿真 | 嘉立创EDA CLI 本身不支持，官方教程同样注明 |
 | 不支持电磁热仿真 | 同上，需导出后用外部工具（如 KiPI） |
 | 3D 光追渲染需手动 | CLI 不支持直接输出 3D 光追图片 |
