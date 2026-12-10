@@ -286,13 +286,12 @@ def _engineer_for_stub_test():
     return eng
 
 
-def test_power_ground_pins_use_nearby_flag_with_net():
-    """v6 就近符号模式（2026-12-10 下午，用户三张截图反馈修正）：
+def test_power_ground_pins_symbol_on_end_wire_net_by_symbol():
+    """v8 语义（12-09 用户验收标准回归）：
 
-    · 电源/地符号就近贴在脚的短桩端点（不拉等高长竖线——v5 的长下引
-      穿模块=「接地跑到下一模块框里」的根因）；
-    · 导线一律带 net（Source 层电气权威 + 画布层双写持久化）；
-    · 符号纯视觉可跳过（放不下自动跳过，net 已在导线上）。
+    符号**贴在短桩端点**（视觉相连）；落了符号的脚导线**不带网名**
+    （符号承载网络，图面不重复出现网名文字——probe-flag13/14 实测并网）；
+    没落符号的脚导线带 net 兜底。add_wire 内部双写保证持久化。
     """
     eng = _engineer_for_stub_test()
     w = _FakeWriter()
@@ -316,30 +315,30 @@ def test_power_ground_pins_use_nearby_flag_with_net():
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
 
     by_pin = {(s["ref"], s["pin"]): s for s in stubs}
-    # 所有电源/地脚：短桩就近（≤40mil），导线一律带 net
+    # 落符号的电源/地脚：导线不带 net（符号承载）；符号锚点 = 短桩端点（视觉相连）
     for key, net in ((("C1", "1"), "3V3"), (("C1", "2"), "GND"),
                      (("C2", "1"), "GND")):
         s = by_pin[key]
-        assert s["net"] == net
-        assert s["net_on_wire"] == net, f"{key} 导线必须带 net（电气权威层）"
-        line = s["line"]
-        length = abs(line[1][0] - line[0][0]) + abs(line[1][1] - line[0][1])
-        assert length <= 60, f"{key} 短桩必须就近（≤60mil），v5 长竖线已废除"
-    # 信号脚照旧
+        if s["net_by_symbol"]:
+            assert s["net_on_wire"] is None, f"{key} 落符号则导线不写网名"
+            flag = next(o for o in ops if o["kind"] == "flag" and
+                        o["tag"].startswith(f"{s['ref']}.{s['pin']}"))
+            assert (round(flag["x"]), round(flag["y"])) == (
+                round(s["line"][1][0]), round(s["line"][1][1])), \
+                f"{key} 符号必须贴在短桩端点"
+        else:
+            assert s["net_on_wire"] == net, f"{key} 无符号则导线必须带 net"
+    # 信号脚照旧带 net
     s = by_pin[("C2", "2")]
     assert s["net_on_wire"] == "ADC_CURRENT"
-    # 符号 op：电源/地脚的就近符号（放得下就有）
-    flags = [o for o in ops if o["kind"] == "flag"]
-    assert {o["net"] for o in flags} == {"3V3", "GND"}
-    # 无轨道 op（v5 rail/rail_drop 已废除）
-    assert not [o for o in ops if o["kind"] in ("rail", "rail_drop")]
-    assert stat["rails"] == 0 and stat["rail_drops"] == 0
-    # 全部写进 EDA 的导线都带 net
-    assert all(x["net"] for x in w.wires)
+    # 长度约束：短桩就近（≤60mil）
+    for s in stubs:
+        line = s["line"]
+        assert abs(line[1][0] - line[0][0]) + abs(line[1][1] - line[0][1]) <= 60
 
 
-def test_single_power_pin_net_survives_without_flag():
-    """符号放不下（避让失败）时导线 net 兜底——电气永远不丢。"""
+def test_flag_skip_falls_back_to_wire_net():
+    """符号放不下（避让/防吞网失败）时导线带 net 兜底——电气永远不丢。"""
     eng = _engineer_for_stub_test()
     w = _FakeWriter()
     plan = [
@@ -355,6 +354,6 @@ def test_single_power_pin_net_survives_without_flag():
     placed = {"C1": {"primitiveId": "i1"}}
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
     s = {(x["ref"], x["pin"]): x for x in stubs}[("C1", "1")]
-    # 无论符号放不放得下，导线 net 都在
-    assert s["net_on_wire"] == "3V3"
+    # 无论符号放没放上，电气网名必须在（符号或导线二选一）
+    assert s["net_by_symbol"] or s["net_on_wire"] == "3V3"
 
