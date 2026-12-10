@@ -1,0 +1,690 @@
+{
+  "items": [
+    {
+      "ref": "J1",
+      "primitiveId": "61f6b4755d9f5d7d",
+      "pins": [
+        {
+          "pinId": "61f6b4755d9f5d7d-e4",
+          "pinNumber": "A1B12",
+          "pinName": "GND",
+          "x": 85,
+          "y": 755,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e8",
+          "pinNumber": "A4B9",
+          "pinName": "VBUS",
+          "x": 85,
+          "y": 745,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e12",
+          "pinNumber": "B8",
+          "pinName": "SBU2",
+          "x": 85,
+          "y": 735,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e16",
+          "pinNumber": "A5",
+          "pinName": "CC1",
+          "x": 85,
+          "y": 725,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e20",
+          "pinNumber": "B7",
+          "pinName": "DN2",
+          "x": 85,
+          "y": 715,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e24",
+          "pinNumber": "A6",
+          "pinName": "DP1",
+          "x": 85,
+          "y": 705,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e28",
+          "pinNumber": "A7",
+          "pinName": "DN1",
+          "x": 85,
+          "y": 695,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e32",
+          "pinNumber": "B6",
+          "pinName": "DP2",
+          "x": 85,
+          "y": 685,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e36",
+          "pinNumber": "A8",
+          "pinName": "SBU1",
+          "x": 85,
+          "y": 675,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e40",
+          "pinNumber": "B5",
+          "pinName": "CC2",
+          "x": 85,
+          "y": 665,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e44",
+          "pinNumber": "B4A9",
+          "pinName": "VBUS",
+          "x": 85,
+          "y": 655,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e48",
+          "pinNumber": "B1A12",
+          "pinName": "GND",
+          "x": 85,
+          "y": 645,
+          "side": "left"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e52",
+          "pinNumber": "4",
+          "pinName": "EH",
+          "x": 155,
+          "y": 675,
+          "side": "right"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e56",
+          "pinNumber": "3",
+          "pinName": "EH",
+          "x": 155,
+          "y": 665,
+          "side": "right"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e60",
+          "pinNumber": "2",
+          "pinName": "EH",
+          "x": 155,
+          "y": 655,
+          "side": "right"
+        },
+        {
+          "pinId": "61f6b4755d9f5d7d-e64",
+          "pinNumber": "1",
+          "pinName": "EH",
+          "x": 155,
+          "y": 645,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "ref": "R1",
+      "primitiveId": "52e52d33193a48d0",
+      "pins": [
+        {
+          "pinId": "52e52d33193a48d0-e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 370,
+          "y": 760,
+          "side": "right"
+        },
+        {
+          "pinId": "52e52d33193a48d0-e8",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 330,
+          "y": 760,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "ref": "R2",
+      "primitiveId": "1da451c0dfed96de",
+      "pins": [
+        {
+          "pinId": "1da451c0dfed96de-e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 370,
+          "y": 640,
+          "side": "right"
+        },
+        {
+          "pinId": "1da451c0dfed96de-e8",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 330,
+          "y": 640,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "ref": "U1",
+      "primitiveId": "13831ee5a7cb02e0",
+      "pins": [
+        {
+          "pinId": "13831ee5a7cb02e0-e2",
+          "pinNumber": "1",
+          "pinName": "NC",
+          "x": 535,
+          "y": 705,
+          "side": "left"
+        },
+        {
+          "pinId": "13831ee5a7cb02e0-e6",
+          "pinNumber": "2",
+          "pinName": "PROG",
+          "x": 535,
+          "y": 695,
+          "side": "left"
+        },
+        {
+          "pinId": "13831ee5a7cb02e0-e10",
+          "pinNumber": "3",
+          "pinName": "GND",
+          "x": 535,
+          "y": 685,
+          "side": "left"
+        },
+        {
+          "pinId": "13831ee5a7cb02e0-e14",
+          "pinNumber": "4",
+          "pinName": "VCC",
+          "x": 535,
+          "y": 715,
+          "side": "left"
+        },
+        {
+          "pinId": "13831ee5a7cb02e0-e18",
+          "pinNumber": "5",
+          "pinName": "BAT",
+          "x": 625,
+          "y": 685,
+          "side": "right"
+        },
+        {
+          "pinId": "13831ee5a7cb02e0-e22",
+          "pinNumber": "6",
+          "pinName": "STDBY",
+          "x": 625,
+          "y": 695,
+          "side": "right"
+        },
+        {
+          "pinId": "13831ee5a7cb02e0-e26",
+          "pinNumber": "7",
+          "pinName": "CHRG",
+          "x": 625,
+          "y": 705,
+          "side": "right"
+        },
+        {
+          "pinId": "13831ee5a7cb02e0-e30",
+          "pinNumber": "8",
+          "pinName": "CE",
+          "x": 625,
+          "y": 715,
+          "side": "right"
+        },
+        {
+          "pinId": "13831ee5a7cb02e0-e34",
+          "pinNumber": "9",
+          "pinName": "EP",
+          "x": 580,
+          "y": 735,
+          "side": "top"
+        }
+      ]
+    },
+    {
+      "ref": "R3",
+      "primitiveId": "91a2c438151fc447",
+      "pins": [
+        {
+          "pinId": "91a2c438151fc447-e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 810,
+          "y": 760,
+          "side": "right"
+        },
+        {
+          "pinId": "91a2c438151fc447-e8",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 770,
+          "y": 760,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "ref": "C1",
+      "primitiveId": "3a3d78c8617d0de7",
+      "pins": [
+        {
+          "pinId": "3a3d78c8617d0de7-e4",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 770,
+          "y": 640,
+          "side": "left"
+        },
+        {
+          "pinId": "3a3d78c8617d0de7-e8",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 810,
+          "y": 640,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "ref": "C2",
+      "primitiveId": "ac526b8e363a1c4b",
+      "pins": [
+        {
+          "pinId": "ac526b8e363a1c4b-e4",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 770,
+          "y": 520,
+          "side": "left"
+        },
+        {
+          "pinId": "ac526b8e363a1c4b-e8",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 810,
+          "y": 520,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "ref": "D1",
+      "primitiveId": "0f78e9017aac2167",
+      "pins": [
+        {
+          "pinId": "0f78e9017aac2167-e3",
+          "pinNumber": "1",
+          "pinName": "-",
+          "x": 900,
+          "y": 760,
+          "side": "left"
+        },
+        {
+          "pinId": "0f78e9017aac2167-e7",
+          "pinNumber": "2",
+          "pinName": "+",
+          "x": 940,
+          "y": 760,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "ref": "R4",
+      "primitiveId": "136a4ebdada7c9a8",
+      "pins": [
+        {
+          "pinId": "136a4ebdada7c9a8-e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 1060,
+          "y": 760,
+          "side": "right"
+        },
+        {
+          "pinId": "136a4ebdada7c9a8-e8",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 1020,
+          "y": 760,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "ref": "D2",
+      "primitiveId": "6b788be2ab2bebf3",
+      "pins": [
+        {
+          "pinId": "6b788be2ab2bebf3-e3",
+          "pinNumber": "1",
+          "pinName": "-",
+          "x": 900,
+          "y": 640,
+          "side": "left"
+        },
+        {
+          "pinId": "6b788be2ab2bebf3-e7",
+          "pinNumber": "2",
+          "pinName": "+",
+          "x": 940,
+          "y": 640,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "ref": "R5",
+      "primitiveId": "e38766b182812d7c",
+      "pins": [
+        {
+          "pinId": "e38766b182812d7c-e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 1060,
+          "y": 640,
+          "side": "right"
+        },
+        {
+          "pinId": "e38766b182812d7c-e8",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 1020,
+          "y": 640,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "ref": "J2",
+      "primitiveId": "ecfbaac42e313770",
+      "pins": [
+        {
+          "pinId": "ecfbaac42e313770-e5",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 900,
+          "y": 525,
+          "side": "left"
+        },
+        {
+          "pinId": "ecfbaac42e313770-e9",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 900,
+          "y": 515,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "ref": "U2",
+      "primitiveId": "48b4ff17077e44ba",
+      "pins": [
+        {
+          "pinId": "48b4ff17077e44ba-e3",
+          "pinNumber": "8",
+          "pinName": "V+",
+          "x": 160,
+          "y": 450,
+          "side": "right"
+        },
+        {
+          "pinId": "48b4ff17077e44ba-e7",
+          "pinNumber": "7",
+          "pinName": "DIS",
+          "x": 160,
+          "y": 440,
+          "side": "right"
+        },
+        {
+          "pinId": "48b4ff17077e44ba-e11",
+          "pinNumber": "6",
+          "pinName": "THR",
+          "x": 160,
+          "y": 430,
+          "side": "right"
+        },
+        {
+          "pinId": "48b4ff17077e44ba-e15",
+          "pinNumber": "5",
+          "pinName": "CV",
+          "x": 160,
+          "y": 420,
+          "side": "right"
+        },
+        {
+          "pinId": "48b4ff17077e44ba-e19",
+          "pinNumber": "4",
+          "pinName": "RST#",
+          "x": 70,
+          "y": 420,
+          "side": "left"
+        },
+        {
+          "pinId": "48b4ff17077e44ba-e23",
+          "pinNumber": "3",
+          "pinName": "OUT",
+          "x": 70,
+          "y": 430,
+          "side": "left"
+        },
+        {
+          "pinId": "48b4ff17077e44ba-e27",
+          "pinNumber": "2",
+          "pinName": "TRI#",
+          "x": 70,
+          "y": 440,
+          "side": "left"
+        },
+        {
+          "pinId": "48b4ff17077e44ba-e31",
+          "pinNumber": "1",
+          "pinName": "GND",
+          "x": 70,
+          "y": 450,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "ref": "R6",
+      "primitiveId": "305873dd29a6c0bf",
+      "pins": [
+        {
+          "pinId": "305873dd29a6c0bf-e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 370,
+          "y": 500,
+          "side": "right"
+        },
+        {
+          "pinId": "305873dd29a6c0bf-e8",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 330,
+          "y": 500,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "ref": "R7",
+      "primitiveId": "a269a5100520e3ba",
+      "pins": [
+        {
+          "pinId": "a269a5100520e3ba-e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 370,
+          "y": 380,
+          "side": "right"
+        },
+        {
+          "pinId": "a269a5100520e3ba-e8",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 330,
+          "y": 380,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "ref": "C3",
+      "primitiveId": "23f9d77a1bc6518f",
+      "pins": [
+        {
+          "pinId": "23f9d77a1bc6518f-e4",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 330,
+          "y": 300,
+          "side": "left"
+        },
+        {
+          "pinId": "23f9d77a1bc6518f-e8",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 370,
+          "y": 300,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "ref": "C4",
+      "primitiveId": "c2b8d47d719a28bd",
+      "pins": [
+        {
+          "pinId": "c2b8d47d719a28bd-e1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 450,
+          "y": 500,
+          "side": "left"
+        },
+        {
+          "pinId": "c2b8d47d719a28bd-e7",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 490,
+          "y": 500,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "ref": "C5",
+      "primitiveId": "8ec409a85fb49398",
+      "pins": [
+        {
+          "pinId": "8ec409a85fb49398-e1",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 450,
+          "y": 380,
+          "side": "left"
+        },
+        {
+          "pinId": "8ec409a85fb49398-e7",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 490,
+          "y": 380,
+          "side": "right"
+        }
+      ]
+    },
+    {
+      "ref": "Q1",
+      "primitiveId": "bb8b7650ce758d3c",
+      "pins": [
+        {
+          "pinId": "bb8b7650ce758d3c-e0",
+          "pinNumber": "3",
+          "pinName": "C",
+          "x": 480,
+          "y": 320,
+          "side": "top"
+        },
+        {
+          "pinId": "bb8b7650ce758d3c-e4",
+          "pinNumber": "1",
+          "pinName": "B",
+          "x": 460,
+          "y": 300,
+          "side": "left"
+        },
+        {
+          "pinId": "bb8b7650ce758d3c-e8",
+          "pinNumber": "2",
+          "pinName": "E",
+          "x": 480,
+          "y": 280,
+          "side": "bottom"
+        }
+      ]
+    },
+    {
+      "ref": "R8",
+      "primitiveId": "002ecacff3d2d7d0",
+      "pins": [
+        {
+          "pinId": "002ecacff3d2d7d0-e4",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 610,
+          "y": 500,
+          "side": "right"
+        },
+        {
+          "pinId": "002ecacff3d2d7d0-e8",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 570,
+          "y": 500,
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "ref": "D3",
+      "primitiveId": "8c8d1838c41db203",
+      "pins": [
+        {
+          "pinId": "8c8d1838c41db203-e3",
+          "pinNumber": "1",
+          "pinName": "-",
+          "x": 570,
+          "y": 380,
+          "side": "left"
+        },
+        {
+          "pinId": "8c8d1838c41db203-e7",
+          "pinNumber": "2",
+          "pinName": "+",
+          "x": 610,
+          "y": 380,
+          "side": "right"
+        }
+      ]
+    }
+  ]
+}

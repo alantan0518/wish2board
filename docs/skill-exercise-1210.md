@@ -1,0 +1,113 @@
+# 报名练习补做：嘉立创EDA CLI Skill + 锂电池供电 555 呼吸灯板（Type-C 充电）
+
+> 日期：2026-12-10 ｜ 工程：`W2B-Skill-LiIon555-1210-B`（uuid `66a4ea5d22f84ba4a77598826bac7f7b`）
+> 证据目录：`docs/evidence/skill-exercise-1210/` ｜ 可复现脚本：`run/skill-exercise-1210.py` + `run/skill-exercise-1210-js/`
+
+## 一、之前做没做过
+
+| 项 | 之前 | 本次 |
+|---|---|---|
+| 安装并使用官方 `easyeda-cli-skill` | **没做过**（本机全盘无该目录；Wish2Board 是独立程序，官方 Skill 只是对标物） | 已安装到 `~/.claude/skills/easyeda-cli/` 与 `~/.workbuddy/skills/easyeda-cli/`，两个官方检测脚本均跑通 |
+| 555 呼吸灯板 | 做过 `docs/evidence/first-run-555/`、`rerun-555/`，但是 **Type-C 5V 直供**，无锂电池、无充电 IC | 本次是「锂电池供电 + Type-C 充电」的**不同电路** |
+| README 案例 B「Type-C 充电 555 呼吸灯」 | 只是规划条目（案例进度 1/3） | 用官方 Skill 独立脚本做出实物工程；**未走 Wish2Board 主链路 A/B/C 验收**，案例进度仍按 1/3 计 |
+
+## 二、Skill 安装与验证（官方 README 指定路径）
+
+```
+C:\Users\tan_k\.claude\skills\easyeda-cli\SKILL.md        ← 官方指定位置，SKILL.md 直接位于目录内
+C:\Users\tan_k\.workbuddy\skills\easyeda-cli\SKILL.md     ← 便于当前 Agent 加载
+```
+
+两个官方检测脚本都返回：
+
+```
+edition    : lceda-pro (mainland)
+installDir : C:/Program Files/lceda-pro
+version    : 4.1.128.eafc08c8
+on PATH    : true
+CLI usable : true
+```
+
+`docs/evidence/skill-exercise-1210/skill-检测输出.txt` 为原始存档。
+
+## 三、按 Skill 工作流执行（不是只装不用）
+
+| Skill 规则 | 本次落实 |
+|---|---|
+| 每次会话先跑检测脚本 | 两个平台各跑一次，记录版本 4.1.128 |
+| 从本机 `--help` 发现命令，不靠记忆 | `lceda-pro --help` 得到 activate/open/stop/doctor/session/mode/invoke/functions/doc/format；另查 `session --help`、`doc --help`、`invoke --help` |
+| 用 `doc api` 渐进确认签名 | `--search Source` / `SYS_FileSystem`（得到 `sys_FileSystem` callPath）/ `LIB_Device`（得到 `lib_Device`）/ `PCB_PrimitivePour`（得到 create、rebuildAllCopperRegions） |
+| 用 `invoke --code-file` 驱动 | 11 个独立 JS code-file，全部走 `lceda-pro invoke --session <自建 cli 会话> --args <JSON> --code-file` |
+| 每个响应检查 `ok`，Source 方法检查自身 `ok` 并回读 | 放件后 `sch_SourcePrimitiveComponent.get` 回读；失败抛错不静默继续 |
+| 写后等待正确屏障 | `waitForAllDocsConsistent` 后再读 DRC / 网表（`consistent.timeout=false`） |
+| 只写在允许目录、不臆造工程名 | 工程名明确为 `W2B-Skill-LiIon555-1210-B`；ONLINE 模式 `getProjectsPaths()` 被拒（「非半、全离线客户端环境无法调用本接口」），如实适配为 `dmt_Workspace` + `dmt_Project` 工程路径 |
+| 关闭自建会话 | 收尾用 `session close --session <id> --destroy`；**用户自己打开的窗口（origin:user）全程未碰** |
+
+**一处必须记录的适配**：headless 会话被 EDA 回收后 `invoke` 返回 `SESSION_NOT_FOUND`；驱动脚本加了 `ensure_session()` 自动复用/新建 cli 会话，并用 `ex-reopen.js` 重新 `openProject`（bare editor 冷启动时 `getCurrentProjectInfo()` 返回 undefined，不能靠工作区树遍历判就绪）。
+
+## 四、电路与真实工程判断
+
+**关键约束**：标准双极 NE555 最低工作电压 **4.5V**，单节锂电只有 **3.0~4.2V**，直接挂电池带不动。两条路：加升压，或用 CMOS 555。本次选 **ICM7555IPA（DIP-8，2~18V，`C3304074`）直挂电池**，理由：器件少、手焊友好、无升压损耗。若用 TP5400（`C2891434`，充电+升压 5V 二合一）也能驱动 NE555，但多一颗 ESOP-8 芯片与升压损耗。
+
+| 模块 | 器件 | 作用 |
+|---|---|---|
+| ① Type-C 输入 | J1 `C165948`、R1/R2 `C269696` 5.1k | 5V 取电；CC1/CC2 各下拉 5.1k（**漏了 C-to-C 线不给电**） |
+| ② 锂电充电 | U1 TP4056 `C17702041`、R3 `C5123581` PROG 10k、C1/C2 `C46867109` 10µF、D1/D2 `C2889166` 状态灯、R4/R5 `C5123583` 1k、J2 `C49009989` PH2.0 电池座 | VBUS → 充电 → VBAT；CHRG/STDBY 灌电流点灯；EP 散热焊盘接地 |
+| ③ 呼吸灯 | U2 ICM7555IPA、R6/R7 `C2912579` 100k、C3 10µF、C4 `C56174830` 100nF、C5 `C55554442` 10nF、Q1 `C2931710` MMBT3904、R8 1k、D3 LED | 555 无稳态在 TIMING 节点产生 1/3~2/3 VBAT 的三角波，**经 NPN 射随器缓冲**后驱动 LED 渐亮渐暗 |
+
+> 为什么加 Q1：555 输出脚是方波，直接接 LED 只会闪不会呼吸。真正渐亮渐暗要靠 2/6 脚定时电容上的充放电电压，但该节点高阻、带不动 LED，所以用射随器做缓冲。这是本电路能「呼吸」而不是「闪烁」的关键。
+
+**BOM 全部实查**：21 颗器件、每颗有真实立创编号（`BOM.csv`）。放件脚本加了两道闸：第一关键词用**精确 C 编号**（`lib_Device.search` 支持按编号命中单颗），以及**引脚数硬校验**——首轮模糊搜索曾把「1k」匹配成 4P 接线端子 `KF2EDGV-3.81-4P`、把「10nF」匹配成 4 脚滤波器，靠脚数当场剔除并换料，B 版重建后 21/21 全部正确。
+
+## 五、结果（全部回读验证，不靠 `ok:true`）
+
+| 指标 | 结果 |
+|---|---|
+| 原理图器件 / 网名短桩 / NC X | 21 颗 / 62 根 / 8 个 |
+| 电源地专属符号 | **34 颗全部落地，0 跳过**；符号承载网名，落符号的脚导线不重复写网名 |
+| 网表闭环硬审计 | **15 个网络，端点数逐个与预期一致；0 个 `$1N` 匿名网名；0 缺失 / 0 多出 → PASS** |
+| 原理图 DRC | 致命 0 / 错误 0 / **警告 1**：`warn:ATTRMATCHCODE`（U1/C4/C5/Q1 的库属性匹配码，属器件库自带，主项目排针也报同款，改属性无效） |
+| 器件重叠 | checked=21，**0 对** |
+| 转 PCB / 板框 / 布局 | `importChanges(force)` + `autoLayout`：21 颗全部成功；板框 layer 11 折线已画 |
+| 自动布线 | `routabitity=1`、211 条走线、18 过孔、**0 飞线**、0 出框、0 错误 |
+| PCB DRC（布线后） | `passed=true`，**0 错误** |
+| GND 铺铜 | 顶层 + 底层各一块，`rebuildAllCopperRegions` 重建 2 个区域，保存成功 |
+| PCB DRC（铺铜后） | `passed=true`，**0 错误** |
+
+产物：`原理图-全幅.png` / `.svg`、`netlist-protel2.txt`、`BOM.csv`、各阶段 JSON（`placed/pins/wire/verify/pcb/pour/drc-after-pour`）。
+
+## 六、对昨天映射表的重要修正（P0 有答案了）
+
+`docs/exam-rules-mapping.md` 第 2 节原写「第 7 步泪滴 + 铺铜**完全缺失**，全库检索 `pour`/`teardrop`/`copper` 零命中」。本次按 Skill 的 discover-first 规则查本机 4.1.128 客户端 API 后，结论要分层：
+
+| 能力 | 客户端 API（4.1.128） | 说明 |
+|---|---|---|
+| **铺铜** | **有**：`pcb_PrimitivePour.create` / `rebuildAllCopperRegions` / `rebuildCopperRegionsByLayer` / `PCB_PrimitivePoured` / `EPCB_PrimitivePourFillMethod` | 本次已直接用 `invoke` 调用成功；考试要求的「重建铺铜」对应 `rebuildAllCopperRegions` |
+| **泪滴** | **无**：`doc api --search teardrop` → `total: 0` | 客户端未提供该能力，不是 Wish2Board 没封装 |
+
+所以「零命中」指的是 **Wish2Board 代码库未封装**，不是客户端没有。映射表已在对应章节补注这一点。
+
+## 七、如实披露的未完成项
+
+1. **泪滴未做**：客户端 4.1.128 `doc api --search teardrop` 返回 0，无 API 可调。考试「添加圆弧或线条泪滴」这 1 分拿不到，不硬造。
+2. **原理图 DRC 仍有 1 条 `ATTRMATCHCODE` 警告**：库属性警告，非设计错误；未强行凑 0。
+3. **考试级细节未做**：设计规则配置（6/8/20mil、`PWR_Class`、24/12mil 过孔）、指定坐标与锁定、70×40mm 圆角板框、字符丝印 Arial≥45mil、接口提示丝印、开尔文/USB 差分约束。本次练习按「快速上手示例」定位，只走通完整链路，未对齐考试评分表逐项。
+4. **`sch_Document.save()` 返回 `false`**：但网表 Protel2 回读 21.5KB、15 个网络分组完整、DRC 与重叠检查均读到真实数据，说明 Source 写入已生效；`false` 更可能是「无待保存变更」而非失败。未谎报保存成功。
+5. **首轮 A 版工程 `W2B-Skill-LiIon555-1210` 作废**（4 颗料被模糊搜索选错），工作区里仍留着该废弃工程，未删除。
+6. 本次是**官方 Skill 独立驱动脚本**的产物，**不等于** Wish2Board 主链路 A/B/C 验收案例完成；案例进度仍按 1/3 计。
+
+## 八、复现
+
+```bash
+# 前提：已安装 easyeda-cli Skill、已打开嘉立创EDA专业版桌面客户端（ONLINE 可）
+python run/skill-exercise-1210.py setup     # 建工程（幂等，已有 setup.json 则只重新挂载）
+python run/skill-exercise-1210.py place     # 立创实查 + 试放 + 引脚数校验
+python run/skill-exercise-1210.py pins      # 读引脚几何
+python run/skill-exercise-1210.py wire      # 网名短桩 + 电源地符号 + NC X
+python run/skill-exercise-1210.py verify    # 屏障 + DRC + 网表 + 重叠
+python run/skill-exercise-1210.py image     # 导出 PNG/SVG
+python run/skill-exercise-1210.py pcb       # 转 PCB + 板框 + 布局 + 布线 + DRC
+python run/skill-exercise-1210.py pour      # 顶/底层 GND 铺铜 + 重建 + 复跑 DRC
+```
+
+脚本只依赖 `lceda-pro` CLI 与 Python 标准库，**不 import wish2board 包**；`pcb` 阶段复用了仓库里已实测的 `wish2board/tools/js/` 画布脚本作为 code-file。

@@ -10,7 +10,10 @@ dist/
 
 # 运行产物（check/run 每次重新生成，不入库；样例报告以后放 docs/）
 report/
-run/
+run/*
+# 例外：官方 Skill 练习的可复现示例脚本（固化产物，不是每次重生成的运行产物）
+!run/skill-exercise-1210.py
+!run/skill-exercise-1210-js/
 debug.log
 
 # 编辑器

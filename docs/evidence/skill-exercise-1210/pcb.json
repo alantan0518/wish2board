@@ -1,0 +1,96 @@
+{
+  "steps": [
+    {
+      "step": "1 确保 PCB 存在",
+      "ok": true,
+      "value": {
+        "pcbUuid": "841b15f0733f41d2",
+        "pcbName": "PCB1",
+        "boardName": "Board1",
+        "created": false
+      }
+    },
+    {
+      "step": "1b 激活 PCB 文档",
+      "ok": true,
+      "value": {
+        "tabId": "841b15f0733f41d2@66a4ea5d22f84ba4a77598826bac7f7b",
+        "ready": true
+      }
+    },
+    {
+      "step": "2 导入原理图变更 + 自动布局",
+      "ok": true,
+      "value": {
+        "imported": true,
+        "layout": {
+          "success": true,
+          "totalComponentsCount": 0,
+          "successComponentsCount": 21,
+          "failedComponents": [],
+          "duration": 3867
+        }
+      }
+    },
+    {
+      "step": "3 画板框",
+      "ok": true,
+      "value": {
+        "pid": "5163cab29644859f",
+        "layer": 11,
+        "replaced": 0,
+        "compBBox": {
+          "minX": 11.80391958999948,
+          "minY": -1465.2821374035561,
+          "maxX": 1456.6340068827863,
+          "maxY": -670.0493986357731
+        },
+        "rect": {
+          "X": -38,
+          "Y": -620,
+          "W": 1545,
+          "H": 895,
+          "unit": "mil",
+          "xRange": [
+            -38,
+            1507
+          ],
+          "yRange": [
+            -1515,
+            -620
+          ]
+        }
+      }
+    },
+    {
+      "step": "4 自动布线",
+      "ok": true,
+      "value": {
+        "jobId": "autoroute-1",
+        "state": "completed",
+        "routabitity": 1,
+        "trackCount": 211,
+        "viaCount": 18,
+        "ratlineCount": 0,
+        "outsideCount": 0,
+        "errorCount": 0,
+        "keyLogs": [
+          "[2026-12-10 09:05:18] [info]: PCB Score: 967.371312",
+          "[2026-12-10 09:05:18] [info]: Window best score: 967.371312; converged: yes",
+          "[2026-12-10 09:05:18] [info]: PCB Score: 822.383795",
+          "[2026-12-10 09:05:19] [info]: PCB Score: 904.834079",
+          "[2026-12-10 09:05:19] [info]: PCB Score: 967.959940",
+          "[2026-12-10 09:05:19] [info]: PCB Score: 967.532723"
+        ]
+      }
+    },
+    {
+      "step": "5 PCB DRC",
+      "ok": true,
+      "value": {
+        "passed": true,
+        "errors": []
+      }
+    }
+  ]
+}

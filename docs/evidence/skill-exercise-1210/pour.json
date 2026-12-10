@@ -1,0 +1,25 @@
+{
+  "rectUsed": {
+    "X": -30,
+    "Y": -628,
+    "W": 1529,
+    "H": 879
+  },
+  "layers": [
+    {
+      "layer": 1,
+      "ok": true,
+      "primitiveId": "4cd40f6ba766eed1"
+    },
+    {
+      "layer": 2,
+      "ok": true,
+      "primitiveId": "bcafc969b0f5b20d"
+    }
+  ],
+  "errors": [],
+  "polygon": true,
+  "rebuilt": 2,
+  "saved": true,
+  "pourBorders": 2
+}

@@ -8,7 +8,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)]()
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-61%20passed-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-115%20passed-brightgreen)]()
 
 </div>
 
@@ -436,6 +436,10 @@ wish2board/
 
 本项目**复用**官方 [`easyeda-cli-skill`](https://github.com/easyeda/easyeda-cli-skill)（Apache-2.0）的
 CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发现），并保留其许可证与版权声明。
+**2026-12-10 已实际安装并完整跑通该 Skill**（两处安装路径、两个官方检测脚本均验证通过，
+按 discover-first 用 `invoke --code-file` 独立做出一块「锂电池 + Type-C 充电 555 呼吸灯」板，
+并据实机探测补了映射表第 8 节）—— 不只是「参考其知识」。
+复盘见 [`docs/skill-exercise-1210.md`](docs/skill-exercise-1210.md)。
 在此之上做的是**不同层次**的事：
 
 | 维度 | 官方 easyeda-cli-skill | Wish2Board |
@@ -461,6 +465,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 | 规则实装 16 / 62 | 已实装为可执行校验器的 16 条：`wish2board/rules/engine.py` 的 14 条网表侧 `@rule` + `wish2board/rules/pcb.py` 的 2 条 PCB 侧 `@pcb_rule`。其余 46 条（41 条未实现 + 5 条工具形态）在规则目录 [`rules/`](rules/)（`规则库v1.md` + `rules_v1.yaml`）中，按路线图逐步实现。报告里会**如实标注执行了多少条**。注意 PCB 侧 2 条虽已实现并有单测，但需 PCB 数据快照，当前主链路尚未接入 |
 | 电源/地符号 26 颗放不下 | 75 个电源/地脚中 49 颗落符号、26 颗因 MCU/Type-C 同侧 10mil 引脚间距物理上排不下（符号占 20~26mil），这些脚退回「导线带网名」，电气等价。要全部落符号需 A3 幅面或分页，而 `createSchematicPage` 仍未打通 |
 | 原理图 A4 单页已近容量极限 | 6 分区 / 39 器件 / 128 短桩已接近 A4 单页上限，再加器件必然拥挤 |
+| 铺铜能力只在练习脚本里打通 | 客户端 4.1.128 有 `pcb_PrimitivePour.create` / `rebuildAllCopperRegions`，2026-12-10 官方 Skill 练习已实跑顶/底层 GND 铺铜且**铺铜后 DRC 0 错误**；但 `wish2board/tools/js/` 未封装、`pipeline.py` 无 `eda_pour` 工具，**主链路仍不会铺铜**。客户端 `doc api --search teardrop` 返回 `total:0`，**无泪滴 API**。详见 [练习复盘](docs/skill-exercise-1210.md) 与 [映射表第 8 节](docs/exam-rules-mapping.md) |
 | 不支持 SPICE 仿真 | 嘉立创EDA CLI 本身不支持，官方教程同样注明 |
 | 不支持电磁热仿真 | 同上，需导出后用外部工具（如 KiPI） |
 | 3D 光追渲染需手动 | CLI 不支持直接输出 3D 光追图片 |
@@ -481,16 +486,24 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 | 4b | `draw` 命令：Agent 自主画工程化原理图（12-09 一天从 Phase 5 推到 **Phase 14**） | ✅ **已完成** |
 | 4c | 依初级证书考试说明补 J 类 2 条 `[A]` 规则：设计目录 **62 条 / `[A]` 42 条 / 16 条校验器**（口径勘误后与立项书一致） | ✅ **已完成** |
 | 4d | 把考试说明 100 分评分表逐项固化成 [规则 / 工具链差距映射表](docs/exam-rules-mapping.md)（含 PCB 后半段缺口与优先级） | ✅ **已完成** |
-| 5 | 案例 C + 增量改版 ECO + 兼容性矩阵（现 2 家，目标 ≥5 家） | ⬜ |
-| 6 | 演示视频 + 文档 + 提交（截止 2027-02-12） | ⬜ |
+| 4e | 安装并使用官方 `easyeda-cli-skill`，独立做出「锂电池 + Type-C 充电 555 呼吸灯」板；实机探明**客户端铺铜 API 可用 / 泪滴 API 不存在**，据此补 [映射表第 8 节](docs/exam-rules-mapping.md) | ✅ **已完成**（2026-12-10） |
+| 5 | 把 `pcb_PrimitivePour` 铺铜能力封装进主链路（`eda_pour` 工具）+ 补 PCB 数据快照采集 | ⬜ **下一步** |
+| 6 | 案例 C + 增量改版 ECO + 兼容性矩阵（现 2 家，目标 ≥5 家） | ⬜ |
+| 7 | 演示视频 + 文档 + 提交（截止 2027-02-12） | ⬜ |
 
-> **案例进度说明（2026-12-09）**：A/B/C 三个验收案例仍是 **1/3**。12-09 做的 USB 简易电流表
-> 属于 `draw` 命令的产物（原理图质量攻坚，Phase 5–14），**不计入 A/B/C 验收案例**。
+> **案例进度说明（2026-12-10 更新）**：A/B/C 三个验收案例仍是 **1/3**。
+> 12-09 做的 USB 简易电流表属于 `draw` 命令产物（原理图质量攻坚，Phase 5–14）；
+> 12-10 用官方 Skill 独立脚本做的「Type-C 充电 555 呼吸灯」虽然**电路主题正好是案例 B**，
+> 但该脚本不经过 Wish2Board 主链路、不走 A/B/C 统一验收项，**同样不计入案例进度**。
+> 换句话说：目前验证的是「底层能力能跑通」，不是「Agent 端到端交付了 3 个案例」。
+> 复盘见 [`docs/skill-exercise-1210.md`](docs/skill-exercise-1210.md)。
 
 > 真实进度与翻车记录见 [`docs/cli-capability-probe.md`](docs/cli-capability-probe.md)
 > 与 [`docs/first-run-555-retro.md`](docs/first-run-555-retro.md)。
 > 考试要求与现有能力的逐项对照见
-> [`docs/exam-rules-mapping.md`](docs/exam-rules-mapping.md)（100 分评分表 → 62 条规则 / 32 个工具）。
+> [`docs/exam-rules-mapping.md`](docs/exam-rules-mapping.md)（100 分评分表 → 62 条规则 / 32 个工具，
+> 第 8 节为 12-10 客户端 API 实机探测）。
+> 12-10 官方 Skill 练习的可复现脚本：`run/skill-exercise-1210.py` + `run/skill-exercise-1210-js/`。
 
 ---
 

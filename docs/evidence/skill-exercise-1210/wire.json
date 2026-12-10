@@ -1,0 +1,86 @@
+{
+  "stat": {
+    "wires": 62,
+    "flags": 34,
+    "flagsSkipped": 0,
+    "nc": 8,
+    "ncFailed": 0,
+    "errors": [],
+    "saved": false
+  },
+  "netEndpoints": {
+    "GND": 19,
+    "VBUS": 7,
+    "CC1": 2,
+    "CC2": 2,
+    "PROG": 2,
+    "VBAT": 8,
+    "STDBY": 2,
+    "CHRG": 2,
+    "LED_CHRG_A": 2,
+    "LED_STDBY_A": 2,
+    "DISCH": 3,
+    "TIMING": 5,
+    "CV": 2,
+    "LED_DRV": 2,
+    "LED_A": 2
+  },
+  "nc": [
+    {
+      "pid": "61f6b4755d9f5d7d",
+      "pinId": "61f6b4755d9f5d7d-e12",
+      "ref": "J1",
+      "pinNumber": "B8",
+      "pinName": "SBU2"
+    },
+    {
+      "pid": "61f6b4755d9f5d7d",
+      "pinId": "61f6b4755d9f5d7d-e20",
+      "ref": "J1",
+      "pinNumber": "B7",
+      "pinName": "DN2"
+    },
+    {
+      "pid": "61f6b4755d9f5d7d",
+      "pinId": "61f6b4755d9f5d7d-e24",
+      "ref": "J1",
+      "pinNumber": "A6",
+      "pinName": "DP1"
+    },
+    {
+      "pid": "61f6b4755d9f5d7d",
+      "pinId": "61f6b4755d9f5d7d-e28",
+      "ref": "J1",
+      "pinNumber": "A7",
+      "pinName": "DN1"
+    },
+    {
+      "pid": "61f6b4755d9f5d7d",
+      "pinId": "61f6b4755d9f5d7d-e32",
+      "ref": "J1",
+      "pinNumber": "B6",
+      "pinName": "DP2"
+    },
+    {
+      "pid": "61f6b4755d9f5d7d",
+      "pinId": "61f6b4755d9f5d7d-e36",
+      "ref": "J1",
+      "pinNumber": "A8",
+      "pinName": "SBU1"
+    },
+    {
+      "pid": "13831ee5a7cb02e0",
+      "pinId": "13831ee5a7cb02e0-e2",
+      "ref": "U1",
+      "pinNumber": "1",
+      "pinName": "NC"
+    },
+    {
+      "pid": "48b4ff17077e44ba",
+      "pinId": "48b4ff17077e44ba-e23",
+      "ref": "U2",
+      "pinNumber": "3",
+      "pinName": "OUT"
+    }
+  ]
+}

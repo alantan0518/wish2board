@@ -1,0 +1,17 @@
+EasyEDA Pro CLI detection
+OS: windows (x64)
+Found 1 installation(s)
+
+  edition    : lceda-pro (mainland)
+  installDir : C:/Program Files/lceda-pro
+  executable : C:/Program Files/lceda-pro/lceda-pro.exe
+  version    : 4.1.128.eafc08c8
+  buildId    : v41.2.1-jlc-sa-win-x64.6
+  on PATH    : true
+  CLI usable : true
+  source     : path
+
+Selected: on PATH
+  lceda-pro  ->  C:/Program Files/lceda-pro/lceda-pro.exe
+
+[safe-delete][SAFE_DELETE_INVALID_PATH] embedded drive prefix is not allowed
