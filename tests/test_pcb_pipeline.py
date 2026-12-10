@@ -296,11 +296,36 @@ def test_import_changes_gate_passes_when_consistent():
 
 def test_netlist_compare_js_calls_real_api_and_falls_back():
     js = (JS_DIR / "netlist_compare.js").read_text(encoding="utf-8")
-    assert "sys_Tool.netlistComparison" in js
+    # 主路径 = 本地 Protel2 双侧解析（sys_Tool 在 4.1.128 无法跨 sch/PCB 比对）
     assert "sch_Netlist.getNetlist('Protel2')" in js
     assert "pcb_Net.getNetlist('Protel2')" in js
+    assert "parseProtel2" in js, "必须有本地解析器"
+    assert "pinDiff" in js, "要比对每网引脚端点，不止网名"
+    assert "sysToolReference" in js, "sys_Tool 仅作参考信号"
     assert "netDiff" in js and "componentDiff" in js
-    assert "降级" in js or "local-prot" in js
+
+
+def test_import_changes_gate_blocks_on_pin_diff():
+    """引脚级差异（网名相同但端点不同）也必须拦截——这是 uuid 比对抓不到的。"""
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d)
+        cfg = MagicMock()
+        cfg.component_whitelist = p / "wl.json"
+        cfg.rules_path = None
+        session = _session_for_import()
+        session.page_uuid = "page-1"
+        session.ensure_session.return_value = _w_for_import(None, {
+            "ok": True, "method": "local-protel2",
+            "netDiff": [], "componentDiff": [],
+            "pinDiff": [{"object": "GND", "sch": ["U1-3"], "pcb": ["U1-3", "U1-9"]}],
+            "warnings": [],
+        })
+        tools, gates = build_tools(cfg, MagicMock(), MagicMock(), session, p, on_ask=None)
+        res = tools["eda_import_changes"].run()
+        assert res["ok"] is False
+        assert res["gate"] == "NET-005"
+        assert res["pin_diff"] == [{"object": "GND", "sch": ["U1-3"], "pcb": ["U1-3", "U1-9"]}]
+        assert gates["last_netlist_compare"] == {}
 
 
 # 本地轻量近似断言（避免为两个数值引入 numpy 依赖）

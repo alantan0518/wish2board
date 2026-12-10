@@ -956,12 +956,16 @@ def build_tools(
 
         # ===== NET-005 硬闸门：导入后、布线前，原理图↔PCB 网表一致性必须复核 =====
         # 设计规则 DRC（pcb_Drc.check）查几何/间距，查不出「网名写错/脚没接/NC 漏打/
-        # 逻辑接错」；网表一致性是另一套独立检查（客户端 sys_Tool.netlistComparison）。
+        # 逻辑接错」；网表一致性是另一套独立检查（本地解析两侧 Protel2 网表比对：
+        # 网名集合 + 每网引脚端点 + 器件集合；sys_Tool.netlistComparison 在 4.1.128
+        # 上无法跨 sch/PCB 比对，仅作参考信号）。
         # 差异非 0 时禁止进入布线，绝不因「设计规则 DRC 已 0」而放行。
-        cmp = w.compare_netlist(session.schematic_uuid, session.pcb_uuid)
+        cmp = w.compare_netlist(session.schematic_uuid, session.pcb_uuid,
+                                page_uuid=getattr(session, "page_uuid", None))
         net_diff = cmp.get("netDiff") or []
         comp_diff = cmp.get("componentDiff") or []
-        cmp_ok = bool(cmp.get("ok")) and not net_diff and not comp_diff
+        pin_diff = cmp.get("pinDiff") or []
+        cmp_ok = bool(cmp.get("ok")) and not net_diff and not comp_diff and not pin_diff
         if not cmp_ok:
             return {
                 "ok": False,
@@ -971,6 +975,7 @@ def build_tools(
                 "netlist_method": cmp.get("method"),
                 "net_diff": net_diff,
                 "component_diff": comp_diff,
+                "pin_diff": pin_diff,
                 "warnings": cmp.get("warnings") or [],
                 "gate": "NET-005",
                 "detail": ("导入与自动布局已完成，但原理图↔PCB 网表不一致，硬闸门拦截："
@@ -984,12 +989,14 @@ def build_tools(
             "method": cmp.get("method"),
             "net_diff": net_diff,
             "component_diff": comp_diff,
+            "pin_diff": pin_diff,
             "ts": time.time(),
         })
         return {"ok": True, "imported": res.get("imported", False),
                 "layout": res.get("layout"),
                 "netlist_consistent": True,
                 "netlist_method": cmp.get("method"),
+                "net_counts": cmp.get("netCount"),
                 "warnings": cmp.get("warnings") or [],
                 "detail": "原理图变更已导入 PCB 并自动布局（force 全量），"
                           "且原理图↔PCB 网表一致性复核通过（NET-005，差异 0）；"

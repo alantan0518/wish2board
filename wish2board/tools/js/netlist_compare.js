@@ -1,103 +1,108 @@
 // eda.netlist_compare —— 原理图↔PCB 网表一致性比对（NET-005 硬闸门数据源）。
-// args: { schematicUuid, pcbUuid }
-// 返回: { ok, netDiff, componentDiff, items, method, warnings }
+// args: { schematicUuid, pcbUuid, pageUuid? }
+// 返回: { ok, netDiff, componentDiff, pinDiff, items, method, warnings }
 // 铁律：网表一致性是「导入后的另一套检查」，不在 pcb_Drc.check() 返回值里；
 // 差异非 0 必须如实返回，由 Python 侧硬闸门拦截，绝不因为「设计规则 DRC 已 0」而放行。
 //
-// 实现说明（2026-12-10，本机 4.1.128 doc api 实查）：
-//   - 首选 sys_Tool.netlistComparison(netlist1, netlist2)（beta）：入参为两个文档
-//     uuid，返回 Array<ISYS_ToolNetlistComparisonItem>：
-//       { type: "Net"|"Component", object, netlist1Name[], netlist2Name[] }
-//   - 若 sys_Tool 不存在 / 抛异常，降级本地比对：分别读
-//     sch_Netlist.getNetlist('Protel2') 与 pcb_Net.getNetlist('Protel2')，
-//     解析 [ 段标题拿到网络名 / 器件，做对称差；仍查不到的字段如实留 warnings。
-//   - getNetlist('Protel2') 必须显式传 'Protel2'；默认 'JLCEDA' 无顶层 nets 字段、
-//     无法按网络分组比对；传枚举成员名会抛 INVALID_PARAM。
+// 数据源口径（2026-12-10 实测定案）：
+//   主路径 = 本地解析两侧 Protel2 网表文本（sch_Netlist.getNetlist('Protel2') 与
+//   pcb_Net.getNetlist('Protel2')），比对：网名集合、每网引脚端点、器件集合。
+//   原因：sys_Tool.netlistComparison(uuid1, uuid2) 在 4.1.128 上无法跨 sch/PCB 比对——
+//   第二源按 PCB uuid 解析得 0 网（15 条假差异 net2=[]）；文本入参被当 uuid 解析。
+//   该 API 的返回值只作参考信号（sysToolReference），不参与闸门判定。
+// 注意：读 sch 网表前需激活原理图页（pageUuid）；读 pcb 网表前激活 PCB。
 const a = __CLI__.args || {};
-const SCH = a.schematicUuid;
-const PCB = a.pcbUuid;
-if (!SCH || !PCB) throw new Error('netlist_compare 需要 schematicUuid 与 pcbUuid');
+if (!a.schematicUuid || !a.pcbUuid) throw new Error('netlist_compare 需要 schematicUuid 与 pcbUuid');
 
 function toArr(v) { return Array.isArray(v) ? v : []; }
 
-// ---- 解析 Protel2 文本：收集网络名集合 ----
-function netNames(text) {
-  if (!text) return [];
-  const out = [];
-  // Protel2 有多个「[ ... ]」分组，网络段以「(」起始行内嵌网名；稳妥起见按
-  // 每行「^[A-Za-z_$][A-Za-z0-9_$]*$」仅在一个「(」之后的上下文里收集过于脆弱，
-  // 这里用：GROUP 段之间，找到网络行的公共特征。真机网表里网络段形如：
-  //   (
-  //   GND
-  //   U1-8
-  //   )
-  // 用括号配对 + 首行做网络名是更稳的方式，但跨设备字段不一致；
-  // 因此采用「行内只含标识符、且下一行以 refdes-pin 形式」的启发式不值得硬编码。
-  // 实际比对交给首选 sys_Tool.netlistComparison；本解析仅作降级「粗略集合」并对齐口径。
-  const lines = text.split(/\r?\n/);
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i].trim();
-    if (/^\($/.test(l)) {
-      // 下一个非空、非「(」、非「)」、非字段名「NAME/DESIGNATOR/...」的行 = 网络名（启发式）
-      for (let j = i + 1; j < lines.length && j <= i + 3; j++) {
-        const cand = lines[j].trim();
-        if (!cand) continue;
-        if (/^\)$/.test(cand)) break;
-        if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(cand)) { out.push(cand); }
-        break;
-      }
+// ---- Protel2 解析（网络 -> 引脚端点列表；器件集合） ----
+function parseProtel2(text) {
+  const nets = {};
+  const comps = new Set();
+  let cur = null;
+  const lines = (text || '').split(/\r?\n/);
+  for (const l of lines) {
+    const t = l.trim();
+    if (t === '(') { cur = 'PENDING'; continue; }
+    if (t === ')') { cur = null; continue; }
+    if (cur === 'PENDING') {
+      if (t && !t.startsWith('[')) { cur = t; nets[cur] = nets[cur] || []; }
+      continue;
+    }
+    if (cur) {
+      const m = t.match(/^(\S+?)-(\S+)\s/);
+      if (m) { nets[cur].push(m[1] + '-' + m[2]); comps.add(m[1]); }
     }
   }
-  return out;
-}
-
-const out = { ok: false, netDiff: [], componentDiff: [], items: [], method: '', warnings: [] };
-
-// 首选：官方网表对比（有差异返回列表，无差异返回空数组）
-try {
-  const diff = await eda.sys_Tool.netlistComparison(SCH, PCB);
-  out.method = 'sys_Tool.netlistComparison';
-  out.ok = true;
-  const items = toArr(diff);
-  out.items = items;
-  out.netDiff = items.filter(it => it.type === 'Net').map(it => ({
-    object: it.object,
-    sch: toArr(it.netlist1Name),
-    pcb: toArr(it.netlist2Name),
-  }));
-  out.componentDiff = items.filter(it => it.type === 'Component').map(it => ({
-    object: it.object,
-    sch: toArr(it.netlist1Name),
-    pcb: toArr(it.netlist2Name),
-  }));
-  return out;
-} catch (e) {
-  out.warnings.push('sys_Tool.netlistComparison 不可用: ' +
-    String(e && e.message || e).slice(0, 200));
-}
-
-// 降级：分别读两侧 Protel2 网表做对称差（网络名可比；器件 refdes 单独再比）
-try {
-  const schText = await eda.sch_Netlist.getNetlist('Protel2');
-  const pcbText = await eda.pcb_Net.getNetlist('Protel2');
-  out.method = 'local-prot-prot2';
-  out.ok = true;
-  const schNets = new Set(netNames(schText));
-  const pcbNets = new Set(netNames(pcbText));
-  const onlySch = [...schNets].filter(n => !pcbNets.has(n));
-  const onlyPcb = [...pcbNets].filter(n => !schNets.has(n));
-  out.netDiff = [
-    ...onlySch.map(n => ({ object: n, sch: [n], pcb: [] })),
-    ...onlyPcb.map(n => ({ object: n, sch: [], pcb: [n] })),
-  ];
-  if (!onlySch.length && !onlyPcb.length && schNets.size !== pcbNets.size) {
-    out.warnings.push('本地 Protel2 网络集合长度一致但元素不同，见 netDiff');
+  // 器件段：DESIGNATOR 后到 FOOTPRINT 前的每行
+  let dcur = false;
+  for (const l of lines) {
+    const t = l.trim();
+    if (t === 'DESIGNATOR') { dcur = true; continue; }
+    if (dcur) { if (t === 'FOOTPRINT' || t === 'PARTTYPE') dcur = false; else if (t) comps.add(t); }
   }
-  if (!schText) out.warnings.push('原理图 Protel2 网表为空（先保存并等待画布一致）');
-  if (!pcbText) out.warnings.push('PCB Protel2 网表为空（可能未导入 / 游离 PCB）');
-  return out;
-} catch (e) {
-  out.ok = false;
-  out.warnings.push('本地 Protel2 比对失败: ' + String(e && e.message || e).slice(0, 200));
-  return out;
+  return { nets, comps: [...comps] };
 }
+
+const out = { ok: false, netDiff: [], componentDiff: [], pinDiff: [],
+              items: [], method: 'local-protel2', warnings: [] };
+
+// ---- ① 激活原理图页（读 sch 网表前置），失败时尝试不激活直读 ----
+if (a.pageUuid) {
+  try {
+    const tab = await eda.dmt_EditorControl.openDocument(a.pageUuid);
+    for (let i = 0; i < 3; i++) {
+      if (await eda.dmt_EditorControl.waitForDocumentReady(tab, 20000) === true) break;
+    }
+  } catch (e) { out.warnings.push('激活原理图页失败: ' + String(e && e.message || e).slice(0, 150)); }
+}
+let schText = '';
+try { schText = await eda.sch_Netlist.getNetlist('Protel2') || ''; }
+catch (e) { out.warnings.push('读 sch 网表失败: ' + String(e && e.message || e).slice(0, 150)); }
+
+// ---- ② 激活 PCB（读 pcb 网表前置） ----
+try {
+  const tab2 = await eda.dmt_EditorControl.openDocument(a.pcbUuid);
+  for (let i = 0; i < 3; i++) {
+    if (await eda.dmt_EditorControl.waitForDocumentReady(tab2, 20000) === true) break;
+  }
+} catch (e) { out.warnings.push('激活 PCB 失败: ' + String(e && e.message || e).slice(0, 150)); }
+let pcbText = '';
+try { pcbText = await eda.pcb_Net.getNetlist('Protel2') || ''; }
+catch (e) { out.warnings.push('读 pcb 网表失败: ' + String(e && e.message || e).slice(0, 150)); }
+
+if (!schText) out.warnings.push('原理图 Protel2 网表为空（先保存并等待画布一致）');
+if (!pcbText) out.warnings.push('PCB Protel2 网表为空（可能未导入 / 游离 PCB）');
+
+// ---- ③ 本地比对（主路径） ----
+const S = parseProtel2(schText);
+const P = parseProtel2(pcbText);
+const sNames = Object.keys(S.nets).sort();
+const pNames = Object.keys(P.nets).sort();
+out.netDiff = [
+  ...sNames.filter(n => !pNames.includes(n)).map(n => ({ object: n, sch: [n], pcb: [] })),
+  ...pNames.filter(n => !sNames.includes(n)).map(n => ({ object: n, sch: [], pcb: [n] })),
+];
+out.componentDiff = [
+  ...S.comps.filter(c => !P.comps.includes(c)).map(c => ({ object: c, sch: [c], pcb: [] })),
+  ...P.comps.filter(c => !S.comps.includes(c)).map(c => ({ object: c, sch: [], pcb: [c] })),
+];
+for (const n of sNames.filter(n => pNames.includes(n))) {
+  const s = [...S.nets[n]].sort();
+  const p = [...P.nets[n]].sort();
+  if (JSON.stringify(s) !== JSON.stringify(p)) {
+    out.pinDiff.push({ object: n, sch: s, pcb: p });
+  }
+}
+out.netCount = { sch: sNames.length, pcb: pNames.length };
+out.ok = true;
+
+// ---- ④ sys_Tool 参考信号（不参与闸门判定） ----
+try {
+  const d = await eda.sys_Tool.netlistComparison(a.schematicUuid, a.pcbUuid);
+  out.sysToolReference = { count: toArr(d).length,
+    note: '4.1.128 上跨 sch/PCB uuid 比对不可用（第二源解析 PCB 得 0 网），仅记录不判定' };
+} catch (e) { /* 参考信号缺失不影响主判定 */ }
+
+return out;

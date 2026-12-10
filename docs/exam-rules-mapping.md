@@ -441,14 +441,13 @@ Arial≥45mil 丝印、开尔文与 USB 差分约束；客户端仍无泪滴 API
 所以本表此前写的「铺铜后 DRC 0 错误」应更正为「**设计规则** DRC 0 错误」；
 GUI 另报的 1 条网表错误属实，不能说全链路 0 错误。
 
-**客户端已具备实装 `NET-005` 的能力**（本机 4.1.128 `doc api` 实查）：
+**`NET-005` 数据源能力（本机 4.1.128 实测定案，12-10 11:30 更新）**：
 
-| 能力 | API | 说明 |
+| 能力 | API | 实测结论 |
 |---|---|---|
-| 网表对比 | `sys_Tool.netlistComparison(netlist1, netlist2)`（beta） | 返回 `Array<ISYS_ToolNetlistComparisonItem>`；差异项含 `type: "Net"｜"Component"` / `object` / `netlist1Name[]` / `netlist2Name[]` |
-| 读原理图网表 | `sch_Netlist.getNetlist('Protel2')`（或 `sch_ManufactureData.getNetlistFile`） | remarks 明确：默认 `JLCEDA` 格式无顶层 `nets` 字段，按网络分组**必须显式传 `Protel2`**；传枚举成员名会抛 `INVALID_PARAM` |
-| 读 PCB 网表 | `pcb_Net.getNetlist('Protel2')` | 与上者同枚举，可直接比文本或按网名分组比 |
-| 重新导入 | `pcb_Document.importChanges(uuid, true)` | force 全量导入；修复同步后再复跑 DRC |
+| ~~网表对比~~ | `sys_Tool.netlistComparison(uuid1, uuid2)` | ⚠️ **无法跨 sch/PCB 比对**：第二源按 PCB uuid 解析得 0 网（15 条假差异 `net2=[]`、网名带引号显示）；文本入参被当 uuid。**仅作参考信号，不作闸门判据** |
+| ✅ 主路径 | `sch_Netlist.getNetlist('Protel2')` + `pcb_Net.getNetlist('Protel2')` + 本地解析比对 | 网名集合 + **每网引脚端点** + 器件集合三层比对；已在修好的练习工程实测 `consistent: true`（15=15 网、0 引脚差异、0 器件差异） |
+| 重新导入 | `pcb_Document.importChanges(uuid, true)` | ✅ force 全量导入真实生效（PCB 网表 21666 字符已更新，含 LED_DRV 全部网络） |
 
 **对应规则库**：`NET-005 原理图↔PCB 网表一致` 早已在 62 条目录里（`[A]E`，关联 #27 与
 一票否决「原理图网络与 PDF 不一致」），但一直标为**未实装**、被排在第 6 节 P2。
@@ -509,3 +508,27 @@ DRC 查几何与间距，查不出「网名写错 / 脚没接 / NC 漏打 / 逻�
    未覆盖图形层丢失），**闸门对此类缺陷存在盲区**。
 补救：闸门之外必须加「**持久化验证**」——保存后重开工程回读网表，
 确认导线/网络仍在，才算完整闭环（待实装）。
+
+
+### 8.9 同步终态与闸门口径修正（2026-12-10 11:30）
+
+修复后的原理图已同步进 PCB 并全链路验证：
+
+| 步骤 | 结果 |
+|---|---|
+| `importChanges(force)` | ✅ 真实生效（PCB 网表更新为 21666 字符，含 LED_DRV 全部网络） |
+| 铺铜重建 | ✅ 2 块 GND 覆铜（rebuildAllCopperRegions） |
+| PCB DRC（详细模式） | ✅ **0 违规**（比修复前还干净） |
+| 布线统计 | 210 走线 / 18 过孔 / 2 覆铜完好 |
+| **NET-005 本地比对** | ✅ **`consistent: true`**：15=15 网络、0 网名差异、**0 引脚端点差异**、0 器件差异 |
+
+**闸门口径修正（重要）**：`netlistComparison(schUuid, pcbUuid)` 在 4.1.128 上是
+**假差异源**——第二源按 PCB uuid 解析得 0 网（15 条 `net2=[]` 差异、网名带引号显示）；
+自比 `(sch,sch)=0`、`(pcb,pcb)=0` 正常，文本入参被当 uuid。主链路闸门
+（`wish2board/tools/js/netlist_compare.js`）已改为主路径 = **本地解析两侧 Protel2
+网表**（网名 + 每网引脚端点 + 器件三层比对），`sys_Tool` 仅作参考信号；
+闸门判定新增 `pinDiff`（引脚级差异也拦截，单测覆盖）。全量 128 passed + 1 skipped。
+
+> 一次翻车两次教训：10:48 用 `netlistComparison=0` 判「一致」是假阴性（当时 sch 侧
+> 无导线网名可比）；11:30 用它判「15 差异」也是假阳性（API 口径缺陷）。**两次都错
+> 在信了同一个 API——本地解析两侧网表文本才是可复核的真相源。**
