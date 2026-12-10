@@ -51,7 +51,7 @@
 | 2 | 工程命名不符 | 第 1 页 / 第 6 页 | 无 |
 | 3 | 器件放到底层 / 器件重叠 / 器件超出板外 | 第 4 页 / 第 8 页 | `ASM-001`（校验器已实装，未接入链路） |
 | 4 | 改变板框大小（70×40mm） | 第 6 页 / 第 8 页 | `ASM-001`（校验板框尺寸/圆角/原点/锁定） |
-| 5 | 原理图网络与提供的 PDF 不一致 | 第 6 页 / 第 8 页 | `NET-005`（**规则未实装**）；原理图侧靠 `NET-001/002/004` 间接保障 |
+| 5 | 原理图网络与提供的 PDF 不一致 | 第 6 页 / 第 8 页 | `NET-005`（**已实装**：`eda_import_changes` 内网表一致性硬闸门，见 8.7/8.8）；原理图侧仍靠 `NET-001/002/004` 间接保障 |
 | 6 | PCB DRC 检查未完全通过 | 第 5 页 / 第 6 页 / 第 8 页 | `eda_run_drc`（`pcb_Drc.check` 已实装，**但历史工程 PCB DRC 尚未清零**：Type-C 封装库轮廓线） |
 | 7 | 添加泪滴后未重建铺铜，导致 DRC 错误 | 第 6 页 | 无工具/规则；但 2026-12-10 实机探测已分层探明：**客户端 4.1.128 有铺铜 + 重建 API、无泪滴 API**（见第 8 节）。本机客户端没有泪滴能力，这条红线的前提不会被触发；但考试在**网页端**评分，网页端泪滴能力未验证，不能据此推断可跳过 |
 
@@ -65,7 +65,7 @@
 |---|---|---|---|---|
 | 1 | 用立创商城和嘉立创 EDA 提供的元器件画原理图 | `select` / `schematic` 阶段：`search_components` → `eda_place_component` → `eda_get_pin_table` → `eda_wire`；`draw` 命令另有 `eda_engineer_schematic` | **已覆盖** | 立创编号实查已强制（白名单拦截幻觉）；但「按 BOM 位号逐一核对」「明细表姓名」「U3 属性显示」「H1 符号改名」无工具 |
 | 2 | 检查原理图 DRC 报错，**为 0 后**才继续 | `eda_finalize_schematic` → `sch_drc.js`；阶段链硬闸门「`sch_drc.passed=false` 不得进入 PCB」 | **已覆盖** | 硬闸门已代码化，是本仓库最扎实的一环 |
-| 3 | 更换 / 转换原理图到 PCB | `eda_create_pcb` + `eda_import_changes`（顺序锁死：导入布局 → 板框 → 布线 → DRC） | **部分** | 导入动作已做，但**导入后未校验原理图↔PCB 网表一致性**（`NET-005` 未实装）；2026-12-10 用户 GUI 实拍到 1 条「网表错误：PCB与原理图网表不一致」，见 8.7 |
+| 3 | 更换 / 转换原理图到 PCB | `eda_create_pcb` + `eda_import_changes`（顺序锁死：导入布局 → 板框 → 布线 → DRC，**导入后含 `NET-005` 网表一致性硬闸门**） | **已覆盖** | 导入动作 + 网表一致性复核都做了；差异非 0 会拦截并禁止布线，见 8.7/8.8 |
 | 4 | 画 PCB 板 | `eda_set_board_outline`（`set_board_outline.js`） | **部分** | 只会按**元件包围盒 + margin 外扩**画直角矩形（`createPolygon(['R',X,Y,W,H,0,0])`，`fillet=0`）。**无指定尺寸 70×40mm、无圆角 3mm、无原点左下角、无锁定**；与考试要求不兼容 |
 | 5 | 把元器件布局在板子适当的位置 | `eda_import_changes` 内的 `autoLayout`（`auto_layout_route.js`） | **部分** | 自动布局，**无指定坐标 / 旋转 / 锁定、无功能模块约束、无接口提示丝印、无「全顶层」保证** |
 | 6 | 布线，遵循设计规则 | `eda_autoroute`（`auto_route.js`，调 `startAutoRouting`） | **部分** | 引擎自己布，**无 6mil 间距 / 8mil 信号 / PWR 20mil 规则 / `PWR_Class` 网络类 / 24-12mil 过孔 / 载流计算 / USB 差分约束 / 开尔文走线** |
@@ -198,7 +198,7 @@
 | 24 | 字符丝印 Arial、字高 ≥45 mil | 1 | 无规则 | 无对应 | 纯属性可程序化，候选新规则 |
 | 25 | 空白处加姓名 / 客户编号 / 项目名 | 1 | 无规则 | 无对应 | 无丝印写入工具 |
 | 26 | 字符在顶层丝印层、整齐、朝向 ≤2 | 2 | 无规则 | 无对应 | 候选新规则 |
-| 27 | PCB 整体设计（不合理处一处扣 1 分；设计错误 0 分） | 15 | `ASM-001` / `NET-005` / `DFM-005` / `TST-001` | 部分 | **单项最高分**。`ASM-001` 覆盖顶层/重叠/出板；`NET-005`（原理图↔PCB 网表一致，**客户端已有 `sys_Tool.netlistComparison` 可查，见 8.7**）、`DFM-005`（板边工艺边距）、`TST-001`（测试点）均未实装；直角锐角、断头线、穿焊盘、线宽>焊盘、过孔打焊盘、丝印压焊盘/重叠**全无规则** |
+| 27 | PCB 整体设计（不合理处一处扣 1 分；设计错误 0 分） | 15 | `ASM-001` / `NET-005` / `DFM-005` / `TST-001` | 部分 | **单项最高分**。`ASM-001` 覆盖顶层/重叠/出板；`NET-005`（原理图↔PCB 网表一致，**已实装，见 8.8**）；`DFM-005`（板边工艺边距）、`TST-001`（测试点）未实装；直角锐角、断头线、穿焊盘、线宽>焊盘、过孔打焊盘、丝印压焊盘/重叠**全无规则** |
 
 小计：1+1+5+1+2+2+3+2+4+3+2+4+1+1+4+4+2+2+5+2+2+1+2+1+1+2+15 = **75 分**。
 合计 25 + 75 = **100 分**，与 PDF 第 8 页「合计 100 分」一致。
@@ -286,7 +286,7 @@
 |---|---|---|---|
 | **P0** | 探 `lceda-pro` 的**铺铜 / 泪滴 / 设计规则配置 / 丝印** API 是否可用 | 第 7 步能否落地的前提；考试明写「加泪滴后不重建铺铜 → DRC 错误 → 0 分」 | **已于 2026-12-10 探明**：铺铜 API 可用且实跑成功、泪滴 API 不存在；设计规则配置与丝印 API 仍待探。详见第 8 节 |
 | **P0** | 补 **PCB 数据快照采集**（设计规则 / 走线 / 器件包围盒 / 板框 / 坐标锁定），把 `PCB-001`、`ASM-001` 接进 `run_rule_scan` | 2 条校验器已写好但没数据喂，等于没生效 | ✅ 12-10 晚已完成：`eda_collect_pcb_snapshot` + `normalize_pcb_raw()` + `scan_all()` 接线，见 8.6 |
-| **P0** | 实装 **`NET-005` 原理图↔PCB 网表一致性硬闸门**：`eda_import_changes` 后、`eda_autoroute` 前比对两侧网表，差异非 0 禁止布线；报告分开披露「设计规则 DRC」与「网表一致性」 | 用户 2026-12-10 GUI 实拍 1 条「网表错误 / 导入更新」；关联 #27 与一票否决「原理图网络与 PDF 不一致」；`doc api` 已确认 `sys_Tool.netlistComparison` / `sch_Netlist.getNetlist('Protel2')` / `pcb_Net.getNetlist('Protel2')` 可用 | 规则库有条目、未实装；**已具备实装条件**，详见 8.7 |
+| ~~**P0**~~ | **`NET-005` 网表一致性硬闸门已实装**：`eda_import_changes` 导入后立即比对两侧网表，差异非 0 禁止进入布线；报告分开披露「设计规则 DRC」与「网表一致性」 | 用户 2026-12-10 GUI 实拍 1 条「网表错误 / 导入更新」；关联 #27 与一票否决 | ✅ **已完成**（2026-12-10，见 8.8） |
 | **P1** | 板框生成侧支持**指定尺寸 + 圆角 + 原点 + 锁定** | 现在按包围盒外扩，与考试 70×40 / 3mm / 左下原点 / 锁定完全不兼容，直接触发 0 分 | `set_board_outline.js` 需扩展 |
 | **P1** | 布局支持**指定坐标 / 旋转 / 锁定 / 全顶层** | 8 分坐标项 + 15 分整体设计项的前提 | `auto_layout_route.js` 无约束输入 |
 | **P1** | 布线前**写入设计规则**（6/8/20mil、PWR_Class、24-12mil） | 8 分设计规则 + 11 分电源走线 | `auto_route.js` 直接 `startAutoRouting`，无规则传参 |
@@ -412,7 +412,7 @@
 审查报告「已执行 N 条」按实际扫描范围写 14 或 16，绝不虚报执行或「通过」。
 `converge` 阶段允许在 DRC 清零后复跑完整规则扫描。
 
-**测试与验证**：新增 `tests/test_pcb_pipeline.py` 9 项，全量 `124 passed + 1 skipped`。
+**测试与验证**：新增 `tests/test_pcb_pipeline.py` 12 项（含 NET-005 硬闸门 3 项），全量 `127 passed + 1 skipped`。
 端到端实机验证脚本 `run/verify-pcb-pipeline.py`（+ `run/verify-pcb-pipeline-js/`）。
 **截至本次提交，实机 E2E 未完成**：自建可见 / 隐藏 CLI 会话重挂载该 online 工程时
 `invoke` 180s 超时（`UNKNOWN_OR_STILL_RUNNING`），画布 API 未激活，疑因工程已被用户窗口占用。
@@ -461,3 +461,26 @@ GUI 另报的 1 条网表错误属实，不能说全链路 0 错误。
 DRC 查几何与间距，查不出「网名写错 / 脚没接 / NC 漏打 / 逻辑接错」。
 所以必须是「原理图 DRC 清零 + 功能闭环 → 导入变更 → **网表一致性复核** → 布局布线
 → 设计规则 DRC 清零」，两步都过才叫画好一块 PCB。
+
+### 8.8 NET-005 硬闸门已实装（2026-12-10）
+
+按用户要求（「把 NET-005 硬闸门写进 eda_import_changes 之后」），8.7 里标为
+「待实装」的网表一致性闸门已落地代码：
+
+| 改动 | 内容 |
+|---|---|
+| `wish2board/tools/js/netlist_compare.js`（新） | 首选 `sys_Tool.netlistComparison(schematicUuid, pcbUuid)`（beta）拿官方差异清单；不可用时降级：分别读 `sch_Netlist.getNetlist('Protel2')` 与 `pcb_Net.getNetlist('Protel2')` 做网络名对称差。返回 `{ok, netDiff, componentDiff, items, method, warnings}` |
+| `tools/write.py::EdaWriter.compare_netlist()`（新） | 只读调用 `netlist_compare.js`，`wait_canvas_consistent()` 后再比对 |
+| `pipeline.py::_eda_import_changes` | 导入 + 自动布局后**立即**比对；`netDiff`/`componentDiff` 任一非空即 `ok=False`、`gate="NET-005"`，禁止进入 `eda_set_board_outline`/`eda_autoroute`，并把差异清单返回给 LLM 定位 |
+| `pipeline.py::_eda_run_drc` | 返回新增 `scope="design_rules_only"` 与 `netlist_consistent` 字段，把「设计规则 DRC」与「网表一致性」两类检查**分开披露**，DRC 通过不再被误读成全绿 |
+| 共享状态 | `gates["last_netlist_compare"]`；`build_tools` docstring 与 pcb 阶段 instruction 同步说明闸门 |
+| 单测 | `tests/test_pcb_pipeline.py` 新增 3 项：差异拦截、一致放行、JS 真调 API + 降级兜底；全量 **127 passed + 1 skipped** |
+
+**硬闸门语义**：差异非 0 = 导入那一刻「原理图网表 vs PCB网表」不一致。
+根因多半是原理图侧漏接/网名写错/NC 漏打，或 `save_schematic` 未真正持久化
+（练习工程曾出现 `sch_Document.save()` 返回 `false`）。修正路径是回原理图改图，
+再重新 `eda_import_changes`，直到 `netlist_consistent=true`。
+
+**仍未实机端到端验证**：该闸门的 JS 逻辑有单测覆盖，但「在真实 GUI 工程上
+比对出差异并拦截」的实机跑通，仍受 8.6 所述的客户端工程重挂载超时阻塞，
+与 `eda_pour`/快照采集共用同一个待办，不虚报为已跑通。

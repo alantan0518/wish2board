@@ -226,6 +226,83 @@ def test_write_review_report_executed_rules_tracks_snapshot():
         assert "已执行 16 条" in text16
 
 
+# ---------- 4. NET-005 网表一致性硬闸门（eda_import_changes） ----------
+
+def _w_for_import(gates, cmp_result):
+    """构造 eda_import_changes 会遇到的 writer mock：导入 + 网表比对。"""
+    w = MagicMock()
+    w.pcb_sync_route.return_value = {"imported": True, "layout": "done"}
+    w.compare_netlist.return_value = cmp_result
+    return w
+
+
+def _session_for_import():
+    s = MagicMock()
+    s.project_uuid = "proj-1"
+    s.schematic_uuid = "sch-1"
+    s.pcb_uuid = "pcb-1"
+    s.placed = []
+    s.wires = 0
+    s.no_connect_pins = []
+    s.last_sch_drc = {}
+    s.require_project.return_value = "proj-1"
+    s.ensure_session.return_value = MagicMock()
+    return s
+
+
+def test_import_changes_gate_blocks_on_net_diff():
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d)
+        cfg = MagicMock()
+        cfg.component_whitelist = p / "wl.json"
+        cfg.rules_path = None
+        session = _session_for_import()
+        w = _w_for_import(None, {
+            "ok": True, "method": "sys_Tool.netlistComparison",
+            "netDiff": [{"object": "VBUS", "sch": ["VBUS"], "pcb": []}],
+            "componentDiff": [],
+            "warnings": [],
+        })
+        session.ensure_session.return_value = w
+        tools, gates = build_tools(cfg, MagicMock(), MagicMock(), session, p, on_ask=None)
+        res = tools["eda_import_changes"].run()
+        assert res["ok"] is False
+        assert res["netlist_consistent"] is False
+        assert res["gate"] == "NET-005"
+        assert res["net_diff"] == [{"object": "VBUS", "sch": ["VBUS"], "pcb": []}]
+        assert "禁止" in res["detail"] and "网表不一致" in res["detail"]
+        # 差异未清零，不得记入共享状态（视为「未通过」）
+        assert gates["last_netlist_compare"] == {}
+
+
+def test_import_changes_gate_passes_when_consistent():
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d)
+        cfg = MagicMock()
+        cfg.component_whitelist = p / "wl.json"
+        cfg.rules_path = None
+        session = _session_for_import()
+        session.ensure_session.return_value = _w_for_import(None, {
+            "ok": True, "method": "sys_Tool.netlistComparison",
+            "netDiff": [], "componentDiff": [], "warnings": [],
+        })
+        tools, gates = build_tools(cfg, MagicMock(), MagicMock(), session, p, on_ask=None)
+        res = tools["eda_import_changes"].run()
+        assert res["ok"] is True
+        assert res["netlist_consistent"] is True
+        assert res["netlist_method"] == "sys_Tool.netlistComparison"
+        assert gates["last_netlist_compare"]["net_diff"] == []
+
+
+def test_netlist_compare_js_calls_real_api_and_falls_back():
+    js = (JS_DIR / "netlist_compare.js").read_text(encoding="utf-8")
+    assert "sys_Tool.netlistComparison" in js
+    assert "sch_Netlist.getNetlist('Protel2')" in js
+    assert "pcb_Net.getNetlist('Protel2')" in js
+    assert "netDiff" in js and "componentDiff" in js
+    assert "降级" in js or "local-prot" in js
+
+
 # 本地轻量近似断言（避免为两个数值引入 numpy 依赖）
 def pytest_approx(expected: float, rel: float = 1e-4):
     class _Approx:

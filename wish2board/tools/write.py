@@ -230,6 +230,18 @@ class EdaWriter:
         self.wait_canvas_consistent()
         return self._run("collect_pcb_snapshot", None, timeout_ms=180000)
 
+    def compare_netlist(self, schematic_uuid: str, pcb_uuid: str) -> dict[str, Any]:
+        """原理图↔PCB 网表一致性比对（NET-005 硬闸门数据源，2026-12-10）。
+
+        只读。首选 sys_Tool.netlistComparison；不可用时降级本地 Protel2 双侧比。
+        返回的 netDiff / componentDiff 非空即「不一致」，由 pipeline 硬闸门拦截。
+        """
+        self.wait_canvas_consistent()
+        return self._run("netlist_compare", {
+            "schematicUuid": schematic_uuid,
+            "pcbUuid": pcb_uuid,
+        }, timeout_ms=120000)
+
     def export_manufacture(self, kind: str) -> dict[str, Any]:
         return self._run("export_manufacture", {"kind": kind}, timeout_ms=180000)
 

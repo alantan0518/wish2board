@@ -108,6 +108,8 @@ STAGES: list[Stage] = [
         instruction=(
             "第 6 步·PCB：eda_create_pcb 确保 PCB 存在（幂等），"
             "eda_import_changes 把原理图变更导入 PCB 并自动布局，"
+            "且【强制】在导入后做 NET-005 网表一致性复核：差异非 0 会返回失败、"
+            "严禁继续画板框或布线，必须先回原理图修网名/接线/NC 并重新导入。"
             "然后【必须】eda_set_board_outline 画板框（新建的 PCB 没有板框，"
             "缺板框时布线引擎会拒绝工作、所有引脚都布不通），"
             "再 eda_autoroute 自动布线，接着【必须】eda_pour 铺顶/底层 GND 铜并重建覆铜区域，"
@@ -280,6 +282,8 @@ def build_tools(
     last_drc: dict[str, Any] = {}           # 最后一次 eda_run_drc 真实结果（硬闸门数据源）
     last_route: dict[str, Any] = {}         # 最后一次 eda_autoroute 真实结果（布线率）
     last_pour: dict[str, Any] = {}          # 最后一次 eda_pour 真实结果（铺铜回读）
+    # NET-005 网表一致性复核：eda_import_changes 导入后立即写入（差异清单 / 方法）。
+    last_netlist_compare: dict[str, Any] = {}  # {"method", "net_diff", "component_diff", "ts"}
     # PCB 数据快照：只有 eda_collect_pcb_snapshot 实读后才有值。
     # run_rule_scan 用它决定要不要跑 PCB-001 / ASM-001 —— 没数据就不执行、也不虚报。
     last_pcb_snapshot: dict[str, Any] = {}  # {"data": dict, "raw": dict, "path": str, "ts": float}
@@ -949,15 +953,54 @@ def build_tools(
         w.save_schematic()                       # 网表键稳定前置
         w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
         res = w.pcb_sync_route(session.schematic_uuid)
+
+        # ===== NET-005 硬闸门：导入后、布线前，原理图↔PCB 网表一致性必须复核 =====
+        # 设计规则 DRC（pcb_Drc.check）查几何/间距，查不出「网名写错/脚没接/NC 漏打/
+        # 逻辑接错」；网表一致性是另一套独立检查（客户端 sys_Tool.netlistComparison）。
+        # 差异非 0 时禁止进入布线，绝不因「设计规则 DRC 已 0」而放行。
+        cmp = w.compare_netlist(session.schematic_uuid, session.pcb_uuid)
+        net_diff = cmp.get("netDiff") or []
+        comp_diff = cmp.get("componentDiff") or []
+        cmp_ok = bool(cmp.get("ok")) and not net_diff and not comp_diff
+        if not cmp_ok:
+            return {
+                "ok": False,
+                "imported": res.get("imported", False),
+                "layout": res.get("layout"),
+                "netlist_consistent": False,
+                "netlist_method": cmp.get("method"),
+                "net_diff": net_diff,
+                "component_diff": comp_diff,
+                "warnings": cmp.get("warnings") or [],
+                "gate": "NET-005",
+                "detail": ("导入与自动布局已完成，但原理图↔PCB 网表不一致，硬闸门拦截："
+                           "禁止进入 eda_set_board_outline / eda_autoroute。"
+                           "先在原理图侧定位差异（网名写错/脚没接/NC 漏打/未保存持久化），"
+                           "修正后重新 eda_import_changes 直至差异为 0。"
+                           "注意：设计规则 DRC 通过不等于网表一致，二者分开对待。"),
+            }
+        last_netlist_compare.clear()
+        last_netlist_compare.update({
+            "method": cmp.get("method"),
+            "net_diff": net_diff,
+            "component_diff": comp_diff,
+            "ts": time.time(),
+        })
         return {"ok": True, "imported": res.get("imported", False),
                 "layout": res.get("layout"),
-                "detail": "原理图变更已导入 PCB 并自动布局（force 全量）；"
+                "netlist_consistent": True,
+                "netlist_method": cmp.get("method"),
+                "warnings": cmp.get("warnings") or [],
+                "detail": "原理图变更已导入 PCB 并自动布局（force 全量），"
+                          "且原理图↔PCB 网表一致性复核通过（NET-005，差异 0）；"
                           "下一步必须 eda_set_board_outline 画板框，否则布线引擎拒绝"}
 
     tools["eda_import_changes"] = ToolDef(
         name="eda_import_changes",
         description=(
-            "把原理图变更导入 PCB 并自动布局（自动先保存原理图并激活 PCB 文档）。"
+            "把原理图变更导入 PCB 并自动布局（自动先保存原理图并激活 PCB 文档），"
+            "并在导入后立即做 NET-005「原理图↔PCB 网表一致性」硬闸门复核："
+            "差异非 0 会返回失败并禁止进入布线，直到两侧网表一致。"
             "不含布线——布线前必须先调 eda_set_board_outline 画板框。"
         ),
         parameters={"type": "object", "properties": {}},
@@ -1027,10 +1070,17 @@ def build_tools(
         last_drc.clear()
         last_drc.update({"passed": bool(res.get("passed")), "error_count": len(errors),
                          "ts": time.time()})
+        # 网关层披露：pcb_Drc.check 只查设计规则（几何/间距），
+        # 网表一致性是另一套检查（见 eda_import_changes 的 NET-005 闸门）。
+        nc = last_netlist_compare
         return {"ok": True, "passed": bool(res.get("passed")),
                 "error_count": len(errors),
                 "errors": errors[:20],
-                "note": "passed=true 才算 DRC 清零；严禁把 error_count>0 报告为通过"}
+                "scope": "design_rules_only",
+                "netlist_consistent": bool(nc.get("method")) and not nc.get("net_diff")
+                                   and not nc.get("component_diff"),
+                "note": ("passed=true 只代表【设计规则】DRC 清零，不含网表一致性；"
+                         "严禁把 error_count>0 报告为通过。")}
 
     tools["eda_run_drc"] = ToolDef(
         name="eda_run_drc",
@@ -1409,6 +1459,7 @@ def build_tools(
 
     gates = {"last_drc": last_drc, "last_route": last_route, "last_scan": last_scan,
              "last_pour": last_pour, "last_pcb_snapshot": last_pcb_snapshot,
+             "last_netlist_compare": last_netlist_compare,
              "verify_outputs": _verify_outputs, "last_engineer": engineer_state}
     return tools, gates
 
