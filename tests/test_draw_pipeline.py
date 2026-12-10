@@ -315,26 +315,28 @@ def test_power_ground_pins_symbol_on_end_wire_net_by_symbol():
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
 
     by_pin = {(s["ref"], s["pin"]): s for s in stubs}
-    # 落符号的电源/地脚：导线不带 net（符号承载）；符号锚点 = 短桩端点（视觉相连）
+    # v10c 语义：导线一律带 net（Source 层网表权威、不渲染文字）；
+    # 符号纯视觉贴脚（画布层双写不带 net）
     for key, net in ((("C1", "1"), "3V3"), (("C1", "2"), "GND"),
                      (("C2", "1"), "GND")):
         s = by_pin[key]
+        assert s["net_on_wire"] == net, f"{key} 导线必须带 net（网表权威层）"
         if s["net_by_symbol"]:
-            assert s["net_on_wire"] is None, f"{key} 落符号则导线不写网名"
+            # 符号贴在折线终点（视觉相连）
             flag = next(o for o in ops if o["kind"] == "flag" and
-                        o["tag"].startswith(f"{s['ref']}.{s['pin']}"))
+                        o["tag"].startswith(f"{s['ref']}.{s['pin']}/"))
+            end = s["line"][-1]
             assert (round(flag["x"]), round(flag["y"])) == (
-                round(s["line"][1][0]), round(s["line"][1][1])), \
-                f"{key} 符号必须贴在短桩端点"
-        else:
-            assert s["net_on_wire"] == net, f"{key} 无符号则导线必须带 net"
+                round(end[0]), round(end[1])), f"{key} 符号必须贴折线终点"
     # 信号脚照旧带 net
     s = by_pin[("C2", "2")]
     assert s["net_on_wire"] == "ADC_CURRENT"
-    # 长度约束：短桩就近（≤60mil）
+    # 长度约束：折线总长就近（L 形两段合计 ≤60mil；点统一转 list）
     for s in stubs:
-        line = s["line"]
-        assert abs(line[1][0] - line[0][0]) + abs(line[1][1] - line[0][1]) <= 60
+        line = [[p[0], p[1]] for p in s["line"]]
+        total = sum(abs(line[i + 1][0] - line[i][0]) + abs(line[i + 1][1] - line[i][1])
+                    for i in range(len(line) - 1))
+        assert total <= 60, f"{s['ref']}.{s['pin']} 折线总长 {total}mil 超 60"
 
 
 def test_flag_skip_falls_back_to_wire_net():
@@ -354,6 +356,6 @@ def test_flag_skip_falls_back_to_wire_net():
     placed = {"C1": {"primitiveId": "i1"}}
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
     s = {(x["ref"], x["pin"]): x for x in stubs}[("C1", "1")]
-    # 无论符号放没放上，电气网名必须在（符号或导线二选一）
-    assert s["net_by_symbol"] or s["net_on_wire"] == "3V3"
+    # v10c：导线一律带 net——电气永远在导线上，符号纯视觉
+    assert s["net_on_wire"] == "3V3"
 

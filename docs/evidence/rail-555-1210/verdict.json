@@ -23,12 +23,12 @@
   "overlap_count": 0,
   "overlap_checked": 21,
   "overlap_pairs": [],
-  "project": "W2B-Rail555-1210-153120",
-  "projectUuid": "8fc55713c5f04aa59032c3d78c518ed3",
-  "session": "2ee6f2af-513e-4e86-af8b-8a3ce30ac274",
+  "project": "W2B-Rail555-1210-155851",
+  "projectUuid": "663b8ba925df4c2288a94800c50a7e2e",
+  "session": "2420bffe-d594-4adb-88b7-6aa9c02f9abd",
   "components": 21,
   "stubs": 62,
-  "decorate_ops": 62,
+  "decorate_ops": 59,
   "decorate_failed": 0,
   "nc_x": 8,
   "nc_pins": [
@@ -53,16 +53,16 @@
   ],
   "power_flags": 15,
   "ground_flags": 19,
-  "symbols": 26,
+  "symbols": 23,
   "symbols_skipped": 8,
   "rails": 0,
   "rail_drops": 0,
-  "net_by_symbol": 26,
+  "net_by_symbol": 0,
   "flag_skipped": [
-    "J1.A4B9/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
-    "J1.2/GND 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
-    "J1.3/GND 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
-    "J1.4/GND 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.J1.PA1B12/GND/GND 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.J1.PB1A12/GND/GND 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.J1.PA4B9/VBUS/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.J1.PB4A9/VBUS/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
     "U1.8/VBUS 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
     "U1.9/GND 符号避让失败（top 侧），跳过（net 已在导线上，电气无影响）",
     "U2.1/GND 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
@@ -71,12 +71,12 @@
   "interface_nets": 6,
   "unresolved_pins": [],
   "region": {
-    "total": 152,
+    "total": 175,
     "stats": {
       "Text": 4,
       "Rectangle": 3,
-      "NetFlag": 26,
-      "NetLabel": 36,
+      "NetFlag": 23,
+      "NetLabel": 62,
       "Wire": 62,
       "Component": 21
     },
@@ -109,7 +109,7 @@
   "pins_without_net": [],
   "total_pins": 70,
   "files": [
-    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-153120.png",
-    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-153120.svg"
+    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-155851.png",
+    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-155851.svg"
   ]
 }

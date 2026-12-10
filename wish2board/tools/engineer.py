@@ -460,13 +460,16 @@ class SchematicEngineer:
             pre[item["ref"]] = [p for p in (self._resolve(tables[item["ref"]], k)
                                             for k in item["pin_nets"]) if p]
 
-        # ---- 第 1 遍：短桩几何（电源/地脚走 L 形错行，v9）----
-        # v9 根因定案（12-10 15:25 截图 + 吞网循环）：散件 pin1/pin2 同 y
-        #（左右脚），电源符号放 pin 行内必然与信号短桩同直行 → 吞网/视觉混乱。
-        # 电源/地脚短桩改为 L 形：先水平出 20mil，再垂直错 20mil（电源向上、
-        # 地向下），符号锚在 L 形终点——与 pin 行内的信号短桩完全隔离。
+        # ---- 第 1 遍：短桩几何（电源/地脚入簇，信号脚照旧）----
+        # v10 定案（15:38 截图重叠根因）：同器件同侧同网密集脚（Type-C 4×GND
+        # 10mil 间距）各拉 L 形必然压叠（两档 ±20mil 挤对）。密集簇改**器件本地
+        # 总线杆**（1.pdf 画法）：一根竖杆 + 水平短接线 + 杆端**单符号**——
+        # 同网合并无害（吞网只在跨网端点重合时发生，v8 定案）。
+        # 单脚簇保留 v9 L 形。杆 x 偏移取 30/50/70（避开信号短桩长度 20/40，
+        # 防端点落在杆上）。
         L_HOR = 20
         L_VER = 20
+        pg_raw: list[dict] = []
         geo: list[dict] = []
         for item in plan:
             ref = item["ref"]
@@ -482,19 +485,11 @@ class SchematicEngineer:
                 kind = ("Power" if net in POWER_NETS else
                         "Ground" if net in GROUND_NETS else None)
                 if kind:
-                    # 电源/地脚：L 形（水平 20 + 垂直 ±20），符号锚在终点
-                    sgn = -1 if sd == "left" else 1
-                    vdir = 1 if kind == "Power" else -1     # 电源向上、地向下
-                    ex = _g(px + sgn * L_HOR)
-                    ey = _g(py + vdir * L_VER)
+                    # v10：电源/地脚先入簇（第 1b 步统一画总线杆/L 形）
                     stat["power" if kind == "Power" else "ground"] += 1
-                    geo.append({"ref": ref, "logical": logical, "net": net, "kind": kind,
-                                "pin": str(p.get("pinNumber")), "side": sd,
-                                "px": px, "py": py, "ex": ex, "ey": ey,
-                                "knee": (_g(px + sgn * L_HOR), py)})
-                    flag_reqs.append({"gi": len(geo) - 1, "ref": ref,
-                                      "logical": logical, "net": net, "kind": kind,
-                                      "side": sd, "ex": ex, "ey": ey})
+                    pg_raw.append({"ref": ref, "logical": logical, "net": net,
+                                   "kind": kind, "side": sd, "pin": str(p.get("pinNumber")),
+                                   "px": px, "py": py})
                     continue
                 # 信号脚：照旧水平/垂直短桩 + 阶梯错位
                 ys = sorted(float(q["y"]) for q in pre[ref]
@@ -512,6 +507,70 @@ class SchematicEngineer:
                             "pin": str(p.get("pinNumber")), "side": sd,
                             "px": px, "py": py, "ex": ex, "ey": ey})
 
+        # ---- 第 1b 步：簇化 + 总线杆/L 形几何（v10）----
+        # 簇键 = (ref, side, net)；≥2 脚 → 总线杆；单脚 → L 形（v9）。
+        # 杆：x = 器件脚 x 极值 + 偏移（left 侧再往左、right 侧再往右），
+        #      竖杆从 y_min-20 到 y_max+20，杆端（上=电源/下=地）放单符号。
+        # 各脚水平短接线到杆（长度 = |px - pole_x|），栅格对齐。
+        # 杆偏移量按簇计数错开（30/50/70），避开信号短桩（≤40mil）。
+        from collections import defaultdict as _dd
+        clusters: dict[tuple, list[dict]] = _dd(list)
+        pole_tap_group: dict[int, list[int]] = {}   # tap gi -> [杆 gi]
+        for item in pg_raw:
+            clusters[(item["ref"], item["side"], item["net"])].append(item)
+
+        pole_offsets = [30, 50, 70, 90]
+        used_pole_x: dict[tuple, list[int]] = _dd(list)
+        for (ref, sd, net), feet in clusters.items():
+            kind = feet[0]["kind"]
+            entry = next(it for it in plan if it["ref"] == ref)
+            if len(feet) >= 2:
+                # 总线杆：偏移取该器件未占用的第一档
+                taken_x = used_pole_x[(ref, sd)]
+                off = pole_offsets[len(taken_x) % len(pole_offsets)]
+                used_pole_x[(ref, sd)].append(off)
+                xs = [f["px"] for f in feet]
+                if sd == "left":
+                    pole_x = _g(min(xs) - off)
+                else:
+                    pole_x = _g(max(xs) + off)
+                ys = [f["py"] for f in feet]
+                # 杆端（符号锚点）：电源向上 20、地向下 20
+                if kind == "Power":
+                    flag_y = _g(max(ys) + 20)
+                else:
+                    flag_y = _g(min(ys) - 20)
+                # v10b：每脚独立折线（脚 → 杆 x → 杆端符号锚点）——多条折线
+                # 通过**符号锚点**并网（12-09 语义推广：符号=汇合点；画布 T 型
+                # 只在端点重合时并组，杆身多线分段不可靠——v10 教训）
+                for f in feet:
+                    gi = len(geo)
+                    geo.append({"ref": ref, "logical": f["logical"], "net": net,
+                                "kind": kind, "pin": f["pin"], "side": sd,
+                                "px": f["px"], "py": f["py"],
+                                "ex": pole_x, "ey": flag_y,
+                                "knee": (pole_x, f["py"]),
+                                "shared_flag": (pole_x, flag_y)})
+                    flag_reqs.append({"gi": gi, "ref": ref,
+                                      "logical": f"{ref}.P{f['pin']}/{net}",
+                                      "net": net, "kind": kind, "side": sd,
+                                      "ex": pole_x, "ey": flag_y,
+                                      "shared_flag": (pole_x, flag_y)})
+            else:
+                # 单脚：v9 L 形
+                f = feet[0]
+                sgn = -1 if sd == "left" else 1
+                vdir = 1 if kind == "Power" else -1
+                ex = _g(f["px"] + sgn * L_HOR)
+                ey = _g(f["py"] + vdir * L_VER)
+                geo.append({"ref": ref, "logical": f["logical"], "net": net,
+                            "kind": kind, "pin": f["pin"], "side": sd,
+                            "px": f["px"], "py": f["py"], "ex": ex, "ey": ey,
+                            "knee": (_g(f["px"] + sgn * L_HOR), f["py"])})
+                flag_reqs.append({"gi": len(geo) - 1, "ref": ref,
+                                  "logical": f["logical"], "net": net, "kind": kind,
+                                  "side": sd, "ex": ex, "ey": ey})
+
         # ---- 第 2 遍：符号避让落位（12-09 验收画法回归 + 防吞网保险）----
         # 符号锚点 = 短桩端点（视觉相连——用户 12-09 验收、15:25 截图再确认：
         # 符号必须贴脚）。吞网防护（12-10 定案）：符号锚点不得与**其它脚**的
@@ -528,13 +587,16 @@ class SchematicEngineer:
             wire_ends.add((round(g["ex"]), round(g["ey"])))
         landed: dict[int, bool] = {}
         for req in flag_reqs:
-            # v9 L 形终点符号：Power 向上（rot0）、Ground 向下（rot0）——
-            # 延伸方向即 L 形垂直段方向，视觉自然
+            # v9 L 形终点符号：Power 向上（rot0）、Ground 向下（rot0）
             rot = 0
             g = geo[req["gi"]]
             fx, fy = g["ex"], g["ey"]      # 符号贴在短桩端点（视觉相连）
             mine = {(round(g["ex"]), round(g["ey"])), (round(g["px"]), round(g["py"]))}
             hit = None
+            if (round(fx), round(fy)) in anchors and req.get("shared_flag"):
+                # v10b 同簇折线共享杆端符号：第一颗已落，标记本脚 landed 即可
+                landed[req["gi"]] = True
+                continue
             if (round(fx), round(fy)) not in anchors:
                 r = flag_rect(req["kind"], rot, fx, fy)
                 if not (r[0] < 30 or r[1] < 30 or r[2] > SHEET_W - 30 or r[3] > SHEET_H - 30):
@@ -564,21 +626,24 @@ class SchematicEngineer:
         # 没落符号的脚：导线带 net（电气兜底）。
         # add_wire 内部双写：Source 层（netlist 权威）+ 画布层（持久化）。
         _pguuid = getattr(self.s, "page_uuid", None)
+        # v10c 定案：导线一律带 net（Source 层=网表权威+不渲染文字）；
+        # 画布层双写不带 net（持久化+无文字渲染）；符号纯视觉贴脚。
+        #（实验证据：v9 图面 GND 文字全部来自符号本体 9 颗=9 处；
+        #  Source net 不渲染文字、画布 net 才渲染——v6 实测 25 处。）
         for i, g in enumerate(geo):
-            by_symbol = bool(landed.get(i))
-            use_net = None if by_symbol else g["net"]
+            use_net = g["net"]
             if g.get("knee"):
-                # L 形两段折线（电源/地脚）
+                # L 形/杆簇折线（脚 → 杆 x → 杆端符号）
                 line = [[g["px"], g["py"]], g["knee"], [g["ex"], g["ey"]]]
             else:
                 line = [[g["px"], g["py"]], [g["ex"], g["ey"]]]
             w.add_wire(self.s.project_uuid, self.s.schematic_name, self.s.page_name,
                        line, net=use_net, page_uuid=_pguuid)
-            if by_symbol:
-                stat["net_by_symbol"] += 1
             stubs.append({"ref": g["ref"], "pin": g["pin"], "net": g["net"],
-                          "net_on_wire": use_net, "net_by_symbol": by_symbol,
-                          "line": [[g["px"], g["py"]], [g["ex"], g["ey"]]]})
+                          "net_on_wire": use_net, "net_by_symbol": bool(landed.get(i)),
+                          "line": [[g["px"], g["py"]]]
+                                  + ([list(g["knee"])] if g.get("knee") else [])
+                                  + [[g["ex"], g["ey"]]]})
 
         # 未使用引脚一律打 X（用户标准）
         for ref, ps in tables.items():
