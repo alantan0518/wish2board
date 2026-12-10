@@ -17,6 +17,8 @@ run/*
 # 例外：主链路 PCB 工具端到端实机验证脚本（可复现，不是每次重生成的运行产物）
 !run/verify-pcb-pipeline.py
 !run/verify-pcb-pipeline-js/
+# 例外：NET-005 网表一致性硬闸门实机验证脚本（可复现）
+!run/verify-net005-1210.py
 debug.log
 
 # 编辑器

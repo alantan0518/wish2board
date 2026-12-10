@@ -484,3 +484,16 @@ DRC 查几何与间距，查不出「网名写错 / 脚没接 / NC 漏打 / 逻�
 **仍未实机端到端验证**：该闸门的 JS 逻辑有单测覆盖，但「在真实 GUI 工程上
 比对出差异并拦截」的实机跑通，仍受 8.6 所述的客户端工程重挂载超时阻塞，
 与 `eda_pour`/快照采集共用同一个待办，不虚报为已跑通。
+
+**实机验证补充（2026-12-10 10:48，用户关闭工程后自建 headless 会话）**：
+`run/verify-net005-1210.py` 用生产路径（`EdaWriter.compare_netlist` → `netlist_compare.js`）
+在练习工程上实跑：工程重挂载成功（首次 `openProject` false、重试 true——冷启动
+首调返回 false 的既有行为）、PCB 画布激活（15 网络）、`sys_Tool.netlistComparison`
+2.3s 返回 `netDiff=0 / componentDiff=0`。
+交叉验证排除了 API 口径错误：`netlistComparison(sch,sch)=0`、`(pcb,pcb)=0`
+（自身对比基准正常，非恒 0 假阳性）、`(sch,pcb)=0` 为真实结果；页级 uuid 报
+「文档未找到」，证明该 API 只认原理图/PCB 文档级 uuid。
+即：**闸门在真实工程上实跑通过、API 口径正确**；当时差异为 0 的解释是
+用户 GUI 实拍的那条不一致发生在更早状态（疑为 `save()` 未持久化那次），
+工程现已收敛一致。闸门对「有差异」的拦截行为由 3 项单测锁定
+（差异非 0 → `ok=False` + `gate="NET-005"` + 禁止布线）。
