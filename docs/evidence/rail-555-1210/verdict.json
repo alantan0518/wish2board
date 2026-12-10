@@ -23,12 +23,12 @@
   "overlap_count": 0,
   "overlap_checked": 21,
   "overlap_pairs": [],
-  "project": "W2B-Rail555-1210-143652",
-  "projectUuid": "bd47c8203a684c4881bf7c7205b49eee",
-  "session": "7728e081-1fef-4c85-94bf-e99caee1a72e",
+  "project": "W2B-Rail555-1210-151858",
+  "projectUuid": "18991a941aa2422c8956f1f9f9804346",
+  "session": "3266e470-1a67-4738-8e34-1d535263534b",
   "components": 21,
   "stubs": 62,
-  "decorate_ops": 62,
+  "decorate_ops": 52,
   "decorate_failed": 0,
   "nc_x": 8,
   "nc_pins": [
@@ -51,22 +51,41 @@
     "U1.1",
     "U2.3"
   ],
-  "power_flags": 7,
+  "power_flags": 15,
   "ground_flags": 19,
-  "symbols": 26,
-  "symbols_skipped": 0,
-  "rails": 4,
-  "rail_drops": 26,
+  "symbols": 16,
+  "symbols_skipped": 18,
+  "rails": 0,
+  "rail_drops": 0,
   "net_by_symbol": 0,
-  "flag_skipped": [],
+  "flag_skipped": [
+    "J1.A1B12/GND 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.A4B9/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.B4A9/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.B1A12/GND 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.1/GND 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.3/GND 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.4/GND 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
+    "R1.2/GND 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
+    "R2.2/GND 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
+    "U1.9/GND 符号避让失败（top 侧），跳过（net 已在导线上，电气无影响）",
+    "C1.1/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "R4.1/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "R5.1/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "U2.1/GND 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "U2.4/VBAT 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "C4.1/VBAT 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "C4.2/GND 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
+    "C5.2/GND 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）"
+  ],
   "interface_nets": 6,
   "unresolved_pins": [],
   "region": {
-    "total": 178,
+    "total": 168,
     "stats": {
       "Text": 4,
       "Rectangle": 3,
-      "NetFlag": 26,
+      "NetFlag": 16,
       "NetLabel": 62,
       "Wire": 62,
       "Component": 21
@@ -100,7 +119,7 @@
   "pins_without_net": [],
   "total_pins": 70,
   "files": [
-    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-143652.png",
-    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-143652.svg"
+    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-151858.png",
+    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-151858.svg"
   ]
 }

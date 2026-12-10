@@ -431,78 +431,37 @@ class SchematicEngineer:
         return _g(px + length), py
 
     def _draw_stubs(self, plan, placed, tables, w, modules):
-        # 对外网名只用于统计与「对端文字说明」，不再画菱形装饰多边形。
-        # 菱形是 sch_SourcePrimitivePolygon，纯图形、不进网表、不承载电气，
-        # 用户 2026-12-09 指出「好像没什么用」——确实没有，已移除。
-        #
-        # 2026-12-10 模块电源轨模式（用户对照 1.pdf 提出的升级）：
-        # 电源/地脚不再每脚独立短桩+符号，改为每模块共用轨道——
-        #   · GND 轨：模块框外下方 30mil 一条横轨，模块内全部 GND 脚垂直下引；
-        #   · 电源轨：按网名分组，模块内同网电源脚引到就近横轨；
-        #   · 轨与下引线都显式带 net（PoC 实测：符号网名不沿轨传播，
-        #     轨不带 net 会让并组后的脚从网络断开——rail-poc-v1 教训）；
-        #   · 符号只在每条轨的端点放一颗（视觉标注，轨端单符号）。
-        # 信号脚保持网名短桩（模块间靠同名网络对接）。
+        # v6 定版（2026-12-10 下午，用户三张截图反馈修正）：
+        #   · 电源/地符号**就近**贴在脚的短桩端点（12-09 验证过的画法），
+        #     不再拉等高长竖线（v5 的 165mil 长下引穿模块=截图①「接地跑到
+        #     下一个模块框里」+ 截图②③「线混乱」的直接根因）；
+        #   · 短桩与符号的避让几何完全复用 v0（flag_rect 包围盒查占）；
+        #   · **导线一律带 net（12-10 定案）**：电气由 Source 层权威承载
+        #     （add_wire 双写：Source 带净名进网表 + 画布层持久化）。
+        #     符号纯视觉、可放弃（放不下就跳过，net 已在导线上，电气零影响）；
+        #   · 模块化观感由分区框 + 分组布局承载（1.pdf 的本义），
+        #     电源/地「集中」体现在同模块符号成排就近，不拉长线。
         port_nets = sorted({n for m in modules for n in (m.get("ports") or [])})
         stubs: list[dict] = []
         ops: list[dict] = []
         used: set[tuple[str, str]] = set()
         unresolved: list[str] = []
+        side_seq: dict[str, int] = {}
+        anchors: set[tuple[int, int]] = set()
+        flag_reqs: list[dict] = []
         stat = {"power": 0, "ground": 0, "flags": 0, "flag_skipped": 0,
                 "ports": len(port_nets), "nc_x": 0, "net_by_symbol": 0,
                 "rails": 0, "rail_drops": 0,
                 "unresolved": unresolved, "nc_pins": []}
 
-        # ---- 第 0 步：电源/地脚分类（等高符号排模式，12-10 v5 定案）----
-        # 画布 create 的自动并组会吞线（T 型端点重合 → 全组并网，v2-v4 实测三网短路），
-        # 而 Source 版 add_wire 不持久化（8.6 定案）——导线轨死路。
-        # 破局：放弃物理横轨，用「等高 NetFlag 排」：
-        #   · GND 脚垂直下引到模块框外下方 15mil 等高线，端头 Ground 符号；
-        #   · 电源脚上引到框内顶部每网一行等高线，端头 Power 符号；
-        #   · 导线不带 net；符号承载网名（probe-flag13/14 实测符号网并入同一网络）；
-        #   · 一排等高符号 = 1.pdf 的「模块地轨」观感，且零并组风险。
-        # 信号脚照旧网名短桩。
-        pg_pins: list[dict] = []      # 电源/地脚（走等高符号排）
-        seen_pw_rows: dict[tuple[int, str], int] = {}  # 电源网行号（框外上方向上错行）
-        for item in plan:
-            mi = item.get("module_index", -1)
-            x0, y0, bw, bh = item.get("box") or (40, 540, 320, 220)
-            for logical, net in item["pin_nets"].items():
-                p = self._resolve(tables[item["ref"]], logical)
-                if p is None:
-                    continue
-                if net in POWER_NETS or net in GROUND_NETS:
-                    px, py = float(p["x"]), float(p["y"])
-                    if net in GROUND_NETS:
-                        ry = _g(y0 - 15)
-                        kind = "Ground"
-                        rot = 0            # Ground rot0 = 向下延伸（下引端头朝外）
-                    else:
-                        # 电源排：框外上方（每网一行，向上 15mil 错行）；
-                        # 出图框则该脚退回信号短桩画法（net 带在导线上，电气等价）。
-                        row = seen_pw_rows.get((mi, net))
-                        if row is None:
-                            row = len([k for k in seen_pw_rows if k[0] == mi])
-                            seen_pw_rows[(mi, net)] = row
-                        ry = _g(y0 + bh + 15 + row * 15)
-                        if ry > SHEET_H - 4:
-                            continue    # 出框：该脚不加排，走信号短桩
-                        kind = "Power"
-                        rot = 0            # Power rot0 = 向上延伸
-                    pg_pins.append({
-                        "ref": item["ref"], "pin": str(p.get("pinNumber")),
-                        "net": net, "kind": kind, "px": px, "py": py,
-                        "ry": ry, "rot": rot, "mi": mi,
-                    })
-        pg_keys: set[tuple[str, str]] = {(g["ref"], g["pin"]) for g in pg_pins}
-
-        # ---- 第 1 步：信号短桩（非电源地网，照旧逻辑）----
-        side_seq: dict[str, int] = {}
-        geo: list[dict] = []
+        # 同侧引脚分布 → 阶梯错位档位（v0 原样）
         pre: dict[str, list[dict]] = {}
         for item in plan:
             pre[item["ref"]] = [p for p in (self._resolve(tables[item["ref"]], k)
                                             for k in item["pin_nets"]) if p]
+
+        # ---- 第 1 遍：短桩几何 ----
+        geo: list[dict] = []
         for item in plan:
             ref = item["ref"]
             room = item.get("stub_room") or (STUB_LEN, STUB_LEN)
@@ -512,8 +471,6 @@ class SchematicEngineer:
                     unresolved.append(f"{ref}.{logical}")
                     continue
                 used.add((ref, str(p.get("pinNumber"))))
-                if (ref, str(p.get("pinNumber"))) in pg_keys:
-                    continue    # 电源/地脚走等高符号排，不画独立短桩
                 px, py = float(p["x"]), float(p["y"])
                 sd = str(p.get("side") or "right").lower()
                 ys = sorted(float(q["y"]) for q in pre[ref]
@@ -527,41 +484,81 @@ class SchematicEngineer:
                 length = limit if steps == 1 else min(
                     max(STUB_LEN, limit - STUB_STEP * k), limit)
                 ex, ey = self._stub_end(px, py, str(p.get("side")), length=length)
-                geo.append({"ref": ref, "logical": logical, "net": net, "kind": None,
+                kind = ("Power" if net in POWER_NETS else
+                        "Ground" if net in GROUND_NETS else None)
+                if kind == "Power":
+                    stat["power"] += 1
+                elif kind == "Ground":
+                    stat["ground"] += 1
+                geo.append({"ref": ref, "logical": logical, "net": net, "kind": kind,
                             "pin": str(p.get("pinNumber")), "side": sd,
                             "px": px, "py": py, "ex": ex, "ey": ey})
+                if kind:
+                    flag_reqs.append({"gi": len(geo) - 1, "ref": ref,
+                                      "logical": logical, "net": net, "kind": kind,
+                                      "side": sd, "ex": ex, "ey": ey})
 
-        # ---- 第 2 步：写信号短桩导线（带 net）----
-        _pguuid = getattr(self.s, "page_uuid", None)
+        # ---- 第 2 遍：符号避让落位（12-10 v7 定案）----
+        # 吞网根因（v6 实测）：符号锚点落在带 net 导线端点上时，网表生成会把
+        # 导线网并入符号网（FLAGTONET：D1.2 LED_CHRG_A 被吞成 VBUS）。
+        # v7 方案：符号锚点放在短桩端点**沿引出方向再延伸 25mil** 的空白处
+        #（离开导线区，不锚在任何导线上——NetFlag 本身就是网络定义点，
+        #  不需要导线承载）。避让规则：包围盒不与器件/已落符号相交、不出框。
+        # 视觉：符号仍在电源/地脚的外侧方向，就近但隔一格，清晰不吞网。
+        FLAG_EXT = 25
+        taken: list[tuple[float, float, float, float]] = []
+        for it in plan:
+            hw, hh = SYMBOL_BBOX.get(it["lcsc"], (0.0, 0.0))
+            if hw and hh:
+                taken.append((it["x"] - hw, it["y"] - hh, it["x"] + hw, it["y"] + hh))
+        landed: dict[int, bool] = {}
+        for req in flag_reqs:
+            rot = FLAG_ROT.get(req["side"], FLAG_ROT["right"])[req["kind"]]
+            # v7：锚点 = 短桩端点沿引出方向再延伸 25mil（离开导线区防吞网）
+            g = geo[req["gi"]]
+            dx, dy = 0, 0
+            sd = req["side"]
+            if sd == "left":
+                dx = -FLAG_EXT
+            elif sd == "right":
+                dx = FLAG_EXT
+            elif sd == "top":
+                dy = FLAG_EXT
+            else:
+                dy = -FLAG_EXT
+            fx, fy = _g(g["ex"] + dx), _g(g["ey"] + dy)
+            hit = None
+            if (round(fx), round(fy)) not in anchors:
+                r = flag_rect(req["kind"], rot, fx, fy)
+                if not (r[0] < 30 or r[1] < 30 or r[2] > SHEET_W - 30 or r[3] > SHEET_H - 30):
+                    if not any(not (r[2] <= t[0] or t[2] <= r[0]
+                                    or r[3] <= t[1] or t[3] <= r[1]) for t in taken):
+                        hit = (fx, fy, r)
+            if hit is None:
+                stat["flag_skipped"] += 1
+                self.log.setdefault("flag_skipped", []).append(
+                    f"{req['ref']}.{req['logical']}/{req['net']} 符号避让失败"
+                    f"（{req['side']} 侧），跳过（net 已在导线上，电气无影响）")
+                continue
+            fx, fy, r = hit
+            anchors.add((round(fx), round(fy)))
+            taken.append(r)
+            landed[req["gi"]] = True
+            ops.append({"kind": "flag", "tag": f"{req['ref']}.{req['logical']}/{req['net']}",
+                        "flagType": req["kind"], "net": req["net"], "x": fx, "y": fy,
+                        "rotation": rot})
+            stat["flags"] += 1
+
+        # ---- 第 3 遍：写导线（一律带 net；add_wire 双写：Source 电气 + 画布持久化）----
         for g in geo:
             w.add_wire(self.s.project_uuid, self.s.schematic_name, self.s.page_name,
                        [[g["px"], g["py"]], [g["ex"], g["ey"]]], net=g["net"],
-                       page_uuid=_pguuid)
+                       page_uuid=getattr(self.s, "page_uuid", None))
             stubs.append({"ref": g["ref"], "pin": g["pin"], "net": g["net"],
-                          "net_on_wire": g["net"], "net_by_symbol": False,
+                          "net_on_wire": g["net"], "net_by_symbol": bool(landed.get(id(g))),
                           "line": [[g["px"], g["py"]], [g["ex"], g["ey"]]]})
 
-        # ---- 第 3 步：等高符号排（下引导线不带 net + 端头 NetFlag）----
-        # 电气由符号承载（12-09 probe-flag13/14：符号网与导线同名网并成同一网络；
-        # v5 定案：导线不带 net，避免画布并组吞线与网名文字渲染）。
-        for g in pg_pins:
-            # 下引导线（垂直，Source 层带 net——电气/网表权威；画布层双写不带 net）
-            w.add_wire(self.s.project_uuid, self.s.schematic_name, self.s.page_name,
-                       [[g["px"], g["py"]], [g["px"], g["ry"]]], net=g["net"],
-                       page_uuid=getattr(self.s, "page_uuid", None))
-            # 端头符号
-            ops.append({"kind": "flag", "tag": f"排符/{g['ref']}.{g['pin']}/{g['net']}",
-                        "flagType": g["kind"], "net": g["net"],
-                        "x": g["px"], "y": g["ry"], "rotation": g["rot"]})
-            stat["flags"] += 1
-            stat["power" if g["kind"] == "Power" else "ground"] += 1
-            stubs.append({"ref": g["ref"], "pin": g["pin"], "net": g["net"],
-                          "net_on_wire": g["net"], "net_by_symbol": True,
-                          "line": [[g["px"], g["py"]], [g["px"], g["ry"]]]})
-        stat["rails"] = len({(g["mi"], g["net"]) for g in pg_pins})      # 等高排数
-        stat["rail_drops"] = len(pg_pins)
-
-        # 未使用引脚一律打 X（用户标准：不用的脚要 X 覆盖）
+        # 未使用引脚一律打 X（用户标准）
         for ref, ps in tables.items():
             for p in ps:
                 if (ref, str(p.get("pinNumber"))) in used:

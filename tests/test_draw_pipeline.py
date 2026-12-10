@@ -286,23 +286,20 @@ def _engineer_for_stub_test():
     return eng
 
 
-def test_power_ground_pins_use_aligned_flag_row():
-    """等高符号排模式（2026-12-10 v5，对照 1.pdf 模块化画法定案）：
+def test_power_ground_pins_use_nearby_flag_with_net():
+    """v6 就近符号模式（2026-12-10 下午，用户三张截图反馈修正）：
 
-    画布 create 自动并组会吞线（T 型端点重合 → 全组并网短路），Source 版
-    add_wire 不持久化——导线轨死路。定案画法：
-      · 电源/地脚下引到模块等高线（GND 框外下方 / 电源框内顶按网分行）；
-      · 导线不带 net，端头 NetFlag 承载网名（probe-flag13/14 实测并网）；
-      · 一排等高符号 = 1.pdf 的模块地轨观感，零并组风险。
+    · 电源/地符号就近贴在脚的短桩端点（不拉等高长竖线——v5 的长下引
+      穿模块=「接地跑到下一模块框里」的根因）；
+    · 导线一律带 net（Source 层电气权威 + 画布层双写持久化）；
+    · 符号纯视觉可跳过（放不下自动跳过，net 已在导线上）。
     """
     eng = _engineer_for_stub_test()
     w = _FakeWriter()
     plan = [
         {"ref": "C1", "lcsc": "C56174830", "x": 200, "y": 600,
-         "module_index": 0, "box": (100, 500, 320, 220),
          "stub_room": (40, 40), "pin_nets": {"1": "3V3", "2": "GND"}},
         {"ref": "C2", "lcsc": "C56174830", "x": 400, "y": 600,
-         "module_index": 0, "box": (100, 500, 320, 220),
          "stub_room": (40, 40), "pin_nets": {"1": "GND", "2": "ADC_CURRENT"}},
     ]
     tables = {
@@ -319,39 +316,34 @@ def test_power_ground_pins_use_aligned_flag_row():
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
 
     by_pin = {(s["ref"], s["pin"]): s for s in stubs}
-    # 电源/地脚（C1.1 3V3、C1.2 GND、C2.1 GND）走符号排：导线不带 net，符号承载
-    for key, net in ((("C1", "1"), "3V3"), (("C1", "2"), "GND"), (("C2", "1"), "GND")):
+    # 所有电源/地脚：短桩就近（≤40mil），导线一律带 net
+    for key, net in ((("C1", "1"), "3V3"), (("C1", "2"), "GND"),
+                     (("C2", "1"), "GND")):
         s = by_pin[key]
         assert s["net"] == net
-        assert s["net_by_symbol"] is True, f"{key} 应走符号排"
-        assert s["net_on_wire"] == net, f"{key} Source 层下引应带 net（电气权威层）"
-    # GND 排等高：C1.2 与 C2.1 的下引终点 y 相同
-    assert by_pin[("C1", "2")]["line"][1][1] == by_pin[("C2", "1")]["line"][1][1]
-    # 3V3 是电源网 → 框内顶行（y 比脚高）
-    assert by_pin[("C1", "1")]["line"][1][1] > 600
-    # GND → 框外下方（y0-15=485，栅格化到 480）
-    assert by_pin[("C1", "2")]["line"][1][1] == 480
-    # 信号脚 C2.2：短桩带网名
+        assert s["net_on_wire"] == net, f"{key} 导线必须带 net（电气权威层）"
+        line = s["line"]
+        length = abs(line[1][0] - line[0][0]) + abs(line[1][1] - line[0][1])
+        assert length <= 60, f"{key} 短桩必须就近（≤60mil），v5 长竖线已废除"
+    # 信号脚照旧
     s = by_pin[("C2", "2")]
-    assert s["net_by_symbol"] is False and s["net_on_wire"] == "ADC_CURRENT"
-    # flag op：3 个排符号
+    assert s["net_on_wire"] == "ADC_CURRENT"
+    # 符号 op：电源/地脚的就近符号（放得下就有）
     flags = [o for o in ops if o["kind"] == "flag"]
-    assert len(flags) == 3
     assert {o["net"] for o in flags} == {"3V3", "GND"}
-    # 下引导线 Source 层带 net（画布层双写不带 net——那在 add_wire.js 内部）
-    assert all(x["net"] for x in w.wires if x["line"][0][0] == x["line"][1][0])
-    assert stat["flags"] == 3
-    # 排统计：2 排（GND/3V3）、3 下引
-    assert stat["rails"] == 2 and stat["rail_drops"] == 3
+    # 无轨道 op（v5 rail/rail_drop 已废除）
+    assert not [o for o in ops if o["kind"] in ("rail", "rail_drop")]
+    assert stat["rails"] == 0 and stat["rail_drops"] == 0
+    # 全部写进 EDA 的导线都带 net
+    assert all(x["net"] for x in w.wires)
 
 
-def test_single_power_pin_also_uses_flag_row():
-    """单脚电源网同样走符号排（不再有「单脚退短桩」分支——统一画法）。"""
+def test_single_power_pin_net_survives_without_flag():
+    """符号放不下（避让失败）时导线 net 兜底——电气永远不丢。"""
     eng = _engineer_for_stub_test()
     w = _FakeWriter()
     plan = [
         {"ref": "C1", "lcsc": "C56174830", "x": 200, "y": 600,
-         "module_index": 0, "box": (100, 500, 320, 220),
          "stub_room": (40, 40), "pin_nets": {"1": "3V3"}},
     ]
     tables = {
@@ -363,6 +355,6 @@ def test_single_power_pin_also_uses_flag_row():
     placed = {"C1": {"primitiveId": "i1"}}
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
     s = {(x["ref"], x["pin"]): x for x in stubs}[("C1", "1")]
-    assert s["net_by_symbol"] is True and s["net_on_wire"] == "3V3"
-    assert stat["flags"] == 1 and stat["rail_drops"] == 1
+    # 无论符号放不放得下，导线 net 都在
+    assert s["net_on_wire"] == "3V3"
 
