@@ -8,7 +8,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)]()
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-115%20passed-brightgreen)]()
+[![Tests](https://img.shields.io/badge/tests-124%20passed-brightgreen)]()
 
 </div>
 
@@ -461,11 +461,11 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 | 限制 | 说明 |
 |---|---|
-| **端到端链路已实装，但未收敛到零缺陷** | 32 个工具零占位、**115 项测试通过（+1 skipped）**；DeepSeek 真 LLM 已跑通 555 全链路（336.3s / 94 次调用 / 布线 routabitity=1、111 条走线）。剩余问题如实列在 `docs/cli-capability-probe.md` 与 `docs/first-run-555-retro.md`：Type-C 封装库轮廓线导致 DRC 未清零、USB-001/TST-003 规则误报、`component_stock` 恒 null、3 个测试案例只完成 1 个 |
-| 规则实装 16 / 62 | 已实装为可执行校验器的 16 条：`wish2board/rules/engine.py` 的 14 条网表侧 `@rule` + `wish2board/rules/pcb.py` 的 2 条 PCB 侧 `@pcb_rule`。其余 46 条（41 条未实现 + 5 条工具形态）在规则目录 [`rules/`](rules/)（`规则库v1.md` + `rules_v1.yaml`）中，按路线图逐步实现。报告里会**如实标注执行了多少条**。注意 PCB 侧 2 条虽已实现并有单测，但需 PCB 数据快照，当前主链路尚未接入 |
+| **端到端链路已实装，但未收敛到零缺陷** | 34 个工具零占位、**124 项测试通过（+1 skipped）**；DeepSeek 真 LLM 已跑通 555 全链路（336.3s / 94 次调用 / 布线 routabitity=1、111 条走线）。剩余问题如实列在 `docs/cli-capability-probe.md` 与 `docs/first-run-555-retro.md`：Type-C 封装库轮廓线导致 DRC 未清零、USB-001/TST-003 规则误报、`component_stock` 恒 null、3 个测试案例只完成 1 个 |
+| 规则实装 16 / 62 | 已实装为可执行校验器的 16 条：`wish2board/rules/engine.py` 的 14 条网表侧 `@rule` + `wish2board/rules/pcb.py` 的 2 条 PCB 侧 `@pcb_rule`。其余 46 条（41 条未实现 + 5 条工具形态）在规则目录 [`rules/`](rules/)（`规则库v1.md` + `rules_v1.yaml`）中，按路线图逐步实现。报告里会**如实标注执行了多少条**。PCB 侧 2 条现已由 `eda_collect_pcb_snapshot` 采集真实快照喂给 `run_rule_scan`：无快照时只跑 14 条网表侧规则并标注 `pcb_rules_executed=false`，有快照时才跑满 16 条，绝不虚报 |
 | 电源/地符号 26 颗放不下 | 75 个电源/地脚中 49 颗落符号、26 颗因 MCU/Type-C 同侧 10mil 引脚间距物理上排不下（符号占 20~26mil），这些脚退回「导线带网名」，电气等价。要全部落符号需 A3 幅面或分页，而 `createSchematicPage` 仍未打通 |
 | 原理图 A4 单页已近容量极限 | 6 分区 / 39 器件 / 128 短桩已接近 A4 单页上限，再加器件必然拥挤 |
-| 铺铜能力只在练习脚本里打通 | 客户端 4.1.128 有 `pcb_PrimitivePour.create` / `rebuildAllCopperRegions`，2026-12-10 官方 Skill 练习已实跑顶/底层 GND 铺铜且**铺铜后 DRC 0 错误**；但 `wish2board/tools/js/` 未封装、`pipeline.py` 无 `eda_pour` 工具，**主链路仍不会铺铜**。客户端 `doc api --search teardrop` 返回 `total:0`，**无泪滴 API**。详见 [练习复盘](docs/skill-exercise-1210.md) 与 [映射表第 8 节](docs/exam-rules-mapping.md) |
+| 铺铜与 PCB 规则已接入主链路 | 12-10 晚已把 `pcb_PrimitivePour` 封装为 `eda_pour`、新增 `eda_collect_pcb_snapshot` 采集真实 PCB 快照，`run_rule_scan` 接到 `scan_all`（无快照 14 条 / 有快照 16 条，如实披露）。客户端 **无泪滴 API**（`doc api --search teardrop` → `total:0`）。端到端实机验证脚本 `run/verify-pcb-pipeline.py`，结果如实落在运行产物 `run/verify-pcb-pipeline.json`（不入库、不虚报）；单测 `tests/test_pcb_pipeline.py` 9 项已通过。详见 [练习复盘](docs/skill-exercise-1210.md) 与 [映射表 8.6](docs/exam-rules-mapping.md) |
 | 不支持 SPICE 仿真 | 嘉立创EDA CLI 本身不支持，官方教程同样注明 |
 | 不支持电磁热仿真 | 同上，需导出后用外部工具（如 KiPI） |
 | 3D 光追渲染需手动 | CLI 不支持直接输出 3D 光追图片 |
@@ -480,14 +480,14 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 |---|---|---|
 | 0 | 跑通官方 555 练习，摸清 CLI 真实边界 | ✅ 已完成 |
 | 1 | 独立 Agent 内核：Provider 抽象 + agent loop + 规则引擎 + 收敛控制器 | ✅ **已完成** |
-| 2 | `eda.*` 回写动作 + `lib.*` 实查接通 + 8 阶段流水线（32 工具零占位） | ✅ **已完成** |
+| 2 | `eda.*` 回写动作 + `lib.*` 实查接通 + 8 阶段流水线（现 34 工具零占位） | ✅ **已完成** |
 | 3 | 板框/自动布线打通（翻车 #10 闭环）+ 验收硬闸门代码化 | ✅ **已完成** |
 | 4 | 案例 A（555）跑通 + 架构可视化；案例 B/C 待做（**1/3**） | 🔄 进行中 |
 | 4b | `draw` 命令：Agent 自主画工程化原理图（12-09 一天从 Phase 5 推到 **Phase 14**） | ✅ **已完成** |
 | 4c | 依初级证书考试说明补 J 类 2 条 `[A]` 规则：设计目录 **62 条 / `[A]` 42 条 / 16 条校验器**（口径勘误后与立项书一致） | ✅ **已完成** |
 | 4d | 把考试说明 100 分评分表逐项固化成 [规则 / 工具链差距映射表](docs/exam-rules-mapping.md)（含 PCB 后半段缺口与优先级） | ✅ **已完成** |
 | 4e | 安装并使用官方 `easyeda-cli-skill`，独立做出「锂电池 + Type-C 充电 555 呼吸灯」板；实机探明**客户端铺铜 API 可用 / 泪滴 API 不存在**，据此补 [映射表第 8 节](docs/exam-rules-mapping.md) | ✅ **已完成**（2026-12-10） |
-| 5 | 把 `pcb_PrimitivePour` 铺铜能力封装进主链路（`eda_pour` 工具）+ 补 PCB 数据快照采集 | ⬜ **下一步** |
+| 5 | 把 `pcb_PrimitivePour` 铺铜封装成 `eda_pour`、新增 `eda_collect_pcb_snapshot` 采集真实 PCB 快照，并把 `run_rule_scan` 接到 `scan_all`（14 / 16 条如实披露） | ✅ **已完成**（2026-12-10） |
 | 6 | 案例 C + 增量改版 ECO + 兼容性矩阵（现 2 家，目标 ≥5 家） | ⬜ |
 | 7 | 演示视频 + 文档 + 提交（截止 2027-02-12） | ⬜ |
 
@@ -501,9 +501,10 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 > 真实进度与翻车记录见 [`docs/cli-capability-probe.md`](docs/cli-capability-probe.md)
 > 与 [`docs/first-run-555-retro.md`](docs/first-run-555-retro.md)。
 > 考试要求与现有能力的逐项对照见
-> [`docs/exam-rules-mapping.md`](docs/exam-rules-mapping.md)（100 分评分表 → 62 条规则 / 32 个工具，
+> [`docs/exam-rules-mapping.md`](docs/exam-rules-mapping.md)（100 分评分表 → 62 条规则 / 34 个工具，
 > 第 8 节为 12-10 客户端 API 实机探测）。
 > 12-10 官方 Skill 练习的可复现脚本：`run/skill-exercise-1210.py` + `run/skill-exercise-1210-js/`。
+> 主链路 PCB 工具端到端实机验证：`run/verify-pcb-pipeline.py` + `run/verify-pcb-pipeline-js/`。
 
 ---
 
@@ -511,7 +512,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 ```bash
 pip install -e ".[dev]"
-pytest tests/ -q              # 115 项测试（+1 skipped）
+pytest tests/ -q              # 124 项测试（+1 skipped）
 pytest tests/test_rules.py -v # 只看规则引擎
 ```
 

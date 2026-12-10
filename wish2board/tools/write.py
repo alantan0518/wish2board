@@ -209,6 +209,27 @@ class EdaWriter:
         self.wait_canvas_consistent()
         return self._run("run_drc", None, timeout_ms=120000)
 
+    def pour(self, net: str = "GND", layers: list[int] | None = None,
+             inset: float = 8, rect: dict[str, Any] | None = None) -> dict[str, Any]:
+        """顶层/底层铺铜 + 重建覆铜区域（2026-12-10 封装进主链路）。
+
+        JS 内部从 layer 11 板框实读矩形并回读覆铜边框自验；失败会 throw，
+        由 Python 侧转成 ok=false，不谎报铺铜成功。
+        """
+        args: dict[str, Any] = {"net": net, "layers": layers or [1, 2], "inset": inset}
+        if rect:
+            args["rect"] = rect
+        return self._run("pour", args, timeout_ms=180000, barrier=True)
+
+    def collect_pcb_snapshot(self) -> dict[str, Any]:
+        """实读 PCB 设计规则 / 走线 / 器件 / 过孔 / 覆铜 / 板框，返回归一化前原始读数。
+
+        只读，不改工程；读不到的字段在 JS 里记 warnings 并留 null，
+        由 rules.pcb.normalize_pcb_raw() 换算成 PcbSnapshot 可解析的字典。
+        """
+        self.wait_canvas_consistent()
+        return self._run("collect_pcb_snapshot", None, timeout_ms=180000)
+
     def export_manufacture(self, kind: str) -> dict[str, Any]:
         return self._run("export_manufacture", {"kind": kind}, timeout_ms=180000)
 

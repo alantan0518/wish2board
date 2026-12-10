@@ -194,6 +194,108 @@ def parse_pcb(data: dict[str, Any]) -> PcbSnapshot:
     )
 
 
+MIL_TO_MM = 0.0254
+MM_TO_MIL = 1.0 / 0.0254
+
+
+def normalize_pcb_raw(raw: dict[str, Any], power_nets: list[str] | None = None) -> dict[str, Any]:
+    """把 collect_pcb_snapshot.js 的原始读数归一化成 parse_pcb() 可吃的字典。
+
+    单位与坐标约定（必须与 PcbSnapshot 的判据一致）：
+      · 设计规则 mm → mil（1 mil = 0.0254 mm）
+      · 图元尺寸/坐标 mil → mm
+      · 坐标整体平移到【板框左下角 (0,0)】：板框 R 模式 (X,Y) 是左上角/顶边，
+        底边 = Y - H，故 x_mm=(x_mil-X)*0.0254、y_mm=(y_mil-(Y-H))*0.0254
+      · 层号 1=top，其余=bottom
+
+    读不到的字段一律留 None / 空，绝不臆造 —— PCB-001 会把 None 判为「未设置」，
+    这是对真实工程状态的如实反映，不是采集失败。
+    """
+    dr = raw.get("design_rules") or {}
+
+    def to_mil(v: Any) -> float | None:
+        return None if v is None else float(v) * MM_TO_MIL
+
+    net_classes = raw.get("net_classes") or []
+    pwr_class = next(
+        (c for c in net_classes if str(c.get("name", "")).upper() == "PWR_CLASS"), None
+    )
+    design_rules = {
+        "clearance_mil": to_mil(dr.get("clearance_mm")),
+        "min_width_mil": to_mil(dr.get("min_width_mm")),
+        "default_width_mil": to_mil(dr.get("default_width_mm")),
+        # 客户端 4.1.128 无「PWR 导线规则」这一层配置对象（Physics.Track 是全局线宽表），如实留空
+        "power_rule_name": "",
+        "power_rule_width_mil": None,
+        "power_rule_min_width_mil": None,
+        "power_class_name": str(pwr_class.get("name", "")) if pwr_class else "",
+        "power_class_nets": ([str(n) for n in (pwr_class.get("nets") or [])]
+                             if pwr_class else []),
+        "via_outer_mil": to_mil(dr.get("via_outer_mm")),
+        "via_inner_mil": to_mil(dr.get("via_inner_mm")),
+    }
+
+    tracks = [
+        {"net": str(t.get("net") or ""),
+         "width_mil": float(t.get("width_mil") or 0),
+         "layer": int(t.get("layer") or 1)}
+        for t in (raw.get("tracks") or [])
+        if t.get("width_mil") is not None
+    ]
+
+    ob = raw.get("outline") or {}
+    has_outline = bool(ob) and float(ob.get("w_mil") or 0) > 0
+    ox = float(ob.get("x_mil") or 0.0)
+    bottom = float(ob.get("y_mil") or 0.0) - float(ob.get("h_mil") or 0.0)
+    outline = None
+    if has_outline:
+        outline = {
+            "w_mm": float(ob["w_mil"]) * MIL_TO_MM,
+            "h_mm": float(ob["h_mil"]) * MIL_TO_MM,
+            "fillet_mm": float(ob.get("fillet_mil") or 0) * MIL_TO_MM,
+            "origin": "bottom-left",
+            "locked": bool(ob.get("locked", False)),
+        }
+
+    parts = []
+    for p in (raw.get("parts") or []):
+        x = float(p.get("x_mil") or 0.0)
+        y = float(p.get("y_mil") or 0.0)
+        parts.append({
+            "refdes": str(p.get("refdes") or ""),
+            "layer": "top" if int(p.get("layer") or 0) == 1 else "bottom",
+            "x_mm": (x - ox) * MIL_TO_MM,
+            "y_mm": (y - bottom) * MIL_TO_MM,
+            "w_mm": float(p.get("w_mil") or 0) * MIL_TO_MM,
+            "h_mm": float(p.get("h_mil") or 0) * MIL_TO_MM,
+            "rotation_deg": float(p.get("rotation_deg") or 0),
+            "locked": bool(p.get("locked", False)),
+        })
+
+    return {
+        "design_rules": design_rules,
+        "tracks": tracks,
+        "parts": parts,
+        "outline": outline,
+        # 主链路不预设考试指定坐标 / 70×40 板框，避免拿考试规格误判自动布局的板子
+        "required_positions": {},
+        "power_nets": [str(n) for n in (power_nets or [])],
+        "expected_outline": None,
+        "params": {},
+        # 审计元数据：parse_pcb 会忽略未知键，落盘后供人工复核「数据从哪来」
+        "meta": {
+            "rule_config_name": raw.get("rule_config_name") or "",
+            "counts": raw.get("counts") or {},
+            "warnings": raw.get("warnings") or [],
+            "all_nets": raw.get("all_nets") or [],
+            "pours": raw.get("pours") or [],
+            "vias": raw.get("vias") or [],
+            "net_classes": net_classes,
+            "source": "lceda-pro invoke / collect_pcb_snapshot.js（真数据，非仿真）",
+        },
+    }
+
+
 # ================= 注册表 =================
 
 PcbRuleFn = Callable[[PcbSnapshot], list[Violation]]

@@ -26,7 +26,8 @@ from .agent import AgentLoop, ConfirmInterrupt, Stage, ToolDef, Trace
 from .cases import CASE_USB_AMMETER, expand_modules, get_case
 from .config import Config, rules_search_paths
 from .provider import Provider
-from .rules import RULES, parse_netlist
+from .rules import (PCB_RULES, RULES, normalize_pcb_raw, parse_netlist,
+                    parse_pcb, registered_total, scan_all)
 from .rules.report import design_catalog_total, load_catalog, render, write_report
 from .tools import ComponentLibrary, EDAClient
 from .tools.engineer import SchematicEngineer
@@ -105,25 +106,35 @@ STAGES: list[Stage] = [
     Stage(
         name="pcb",
         instruction=(
-            "第 6 步·PCB：eda_create_pcb 确保 PCB 存在（工程创建时已自动初始化，此调用幂等），"
+            "第 6 步·PCB：eda_create_pcb 确保 PCB 存在（幂等），"
             "eda_import_changes 把原理图变更导入 PCB 并自动布局，"
             "然后【必须】eda_set_board_outline 画板框（新建的 PCB 没有板框，"
             "缺板框时布线引擎会拒绝工作、所有引脚都布不通），"
-            "再 eda_autoroute 自动布线，最后 eda_run_drc 跑设计规则检查。"
-            "调用顺序不可颠倒：导入布局 → 板框 → 布线 → DRC。"
+            "再 eda_autoroute 自动布线，接着【必须】eda_pour 铺顶/底层 GND 铜并重建覆铜区域，"
+            "然后 eda_run_drc 跑设计规则检查，最后 eda_collect_pcb_snapshot 采集 PCB 真实数据快照。"
+            "调用顺序不可颠倒：导入布局 → 板框 → 布线 → 铺铜 → DRC → 采集快照。"
+            "铺铜返回 ok=false 时如实记录、不得谎报；采集快照是让 PCB-001 / ASM-001 "
+            "两条规则能真正执行的唯一数据来源。"
         ),
         allowed_tools=["eda_create_pcb", "eda_import_changes", "eda_set_board_outline",
-                       "eda_autoroute", "eda_run_drc", "ask_user"],
+                       "eda_autoroute", "eda_pour", "eda_run_drc",
+                       "eda_collect_pcb_snapshot", "ask_user"],
     ),
     Stage(
         name="converge",
         instruction=(
             "第 7 步·收敛：DRC 有错就按根因聚类修复后重跑，最多 8 轮。"
             "可用手段：apply_fix（规则级修复计划）+ 重跑 eda_run_drc。"
+            "DRC 清零后【必须】调用 run_rule_scan 复跑一次完整规则扫描："
+            "此时已有 PCB 数据快照，会执行 16 条校验器（14 条网表侧 + PCB-001 / ASM-001）。"
+            "读返回的 rules_executed / pcb_rules_executed / summary；"
+            "若仍是 14 条说明快照没采集成功，先 eda_collect_pcb_snapshot 再复跑。"
+            "E 级未解决的阻断项要如实写进验收报告，不得假装通过。"
             "同一根因重复尝试仍不收敛时，停止自动修复并 escalate_to_user 如实升级 —— "
             "严禁谎报 DRC 已清零。DRC 清零或用户拍板后才能进入导出。"
         ),
-        allowed_tools=["eda_run_drc", "apply_fix", "escalate_to_user", "ask_user"],
+        allowed_tools=["eda_run_drc", "eda_collect_pcb_snapshot", "run_rule_scan",
+                       "apply_fix", "escalate_to_user", "ask_user"],
     ),
     Stage(
         name="export",
@@ -248,7 +259,7 @@ def build_tools(
     out_dir: Path,
     on_ask: Callable[[str, list[str]], str] | None = None,
 ) -> tuple[dict[str, ToolDef], dict[str, Any]]:
-    """构造全部 29 个工具（Phase 2：无占位；+eda_set_board_outline 翻车 #10 产物）。
+    """构造全部 34 个工具（Phase 2 无占位；+board_outline / +pour / +collect_pcb_snapshot）。
 
     状态持有：`session` 保管会话/工程/坐标；`lib` 保管实查白名单；
     闭包变量保管架构中间产物（blocks/links/layout）与网表缓存。
@@ -268,6 +279,10 @@ def build_tools(
     fix_plan: dict[str, Any] = {}           # apply_fix 产出的确定性修复计划
     last_drc: dict[str, Any] = {}           # 最后一次 eda_run_drc 真实结果（硬闸门数据源）
     last_route: dict[str, Any] = {}         # 最后一次 eda_autoroute 真实结果（布线率）
+    last_pour: dict[str, Any] = {}          # 最后一次 eda_pour 真实结果（铺铜回读）
+    # PCB 数据快照：只有 eda_collect_pcb_snapshot 实读后才有值。
+    # run_rule_scan 用它决定要不要跑 PCB-001 / ASM-001 —— 没数据就不执行、也不虚报。
+    last_pcb_snapshot: dict[str, Any] = {}  # {"data": dict, "raw": dict, "path": str, "ts": float}
     # 翻车 #11：实查通过但 EDA 来源库缺失的编号（DEVICE_NOT_FOUND），后续选型自动剔除
     unplaceable: set[str] = set()
 
@@ -541,7 +556,13 @@ def build_tools(
     # ================= 规则校验（确定性，不走 LLM）=================
 
     def _run_rule_scan(netlist_json: str = "") -> dict[str, Any]:
-        from .rules import scan, summary
+        """网表侧 14 条 +（有真实 PCB 快照时）PCB 侧 2 条，一次跑完。
+
+        诚实性硬约束：PCB 快照只能来自 eda_collect_pcb_snapshot 的实读结果。
+        没有快照就只跑 14 条，并明确返回 pcb_rules_executed=false ——
+        绝不把 PCB-001 / ASM-001 算作「已执行」，也不给它们记通过。
+        """
+        from .rules import summary
         # LLM 直接传原文时也回填缓存，供后续 write_review_report / apply_fix 复用
         if netlist_json:
             _cache_netlist(netlist_json)
@@ -550,17 +571,46 @@ def build_tools(
             return {"ok": False, "error": "没有网表：先调用 eda_export_netlist，"
                                           "或把网表 JSON 原文作为 netlist_json 传入"}
         netlist = parse_netlist(data)
-        violations = scan(netlist)
+
+        snapshot = None
+        if last_pcb_snapshot.get("data"):
+            snapshot = parse_pcb(last_pcb_snapshot["data"])
+        violations = scan_all(netlist, snapshot)
+
+        pcb_executed = snapshot is not None
+        s = summary(violations)
+        s["registered_rules"] = len(RULES)                 # 兼容旧口径：网表侧注册表条数
+        s["registered_rules_total"] = registered_total()   # 16 = 14 网表侧 + 2 PCB 侧
+        s["rules_executed"] = len(RULES) + (len(PCB_RULES) if pcb_executed else 0)
+        s["pcb_rules_executed"] = pcb_executed
+        s["pcb_rule_ids"] = list(PCB_RULES) if pcb_executed else []
+        s["pcb_snapshot_path"] = last_pcb_snapshot.get("path") if pcb_executed else None
+        s["pcb_snapshot_counts"] = (
+            (last_pcb_snapshot.get("data") or {}).get("meta", {}).get("counts") or {}
+        ) if pcb_executed else {}
         last_scan.clear()
-        last_scan.update({"summary": summary(violations),
-                          "violations": [v.as_dict() for v in violations]})
-        return {"ok": True, **last_scan}
+        last_scan.update({"summary": s, "violations": [v.as_dict() for v in violations]})
+
+        note = (
+            "已执行 16 条校验器：14 条网表侧 + PCB-001 / ASM-001（PCB 数据来自真实画布采集）"
+            if pcb_executed else
+            "仅执行 14 条网表侧校验器：尚未采集 PCB 数据快照，PCB-001 / ASM-001 未执行、"
+            "也不计入通过。PCB 完成后先调 eda_collect_pcb_snapshot，再跑一次本工具。"
+        )
+        return {"ok": True, **last_scan,
+                "rules_executed": s["rules_executed"],
+                "pcb_rules_executed": pcb_executed,
+                "pcb_snapshot_path": s["pcb_snapshot_path"],
+                "note": note}
 
     tools["run_rule_scan"] = ToolDef(
         name="run_rule_scan",
         description=(
             "对网表跑规则引擎（确定性代码，不走 LLM），返回结构化命中列表。"
             "netlist_json 传 eda_export_netlist 返回的 JSON 原文；不传则用最近一次导出的缓存。"
+            "若已调用 eda_collect_pcb_snapshot 采集到【真实 PCB 数据】，会额外执行 "
+            "PCB-001 / ASM-001 两条（共 16 条），返回 rules_executed / pcb_rules_executed / "
+            "pcb_snapshot_path；没有快照时只跑 14 条并如实标注 PCB 侧未执行，严禁虚报。"
         ),
         parameters={
             "type": "object",
@@ -575,16 +625,20 @@ def build_tools(
         if not data:
             return {"ok": False, "error": "没有网表：先调用 eda_export_netlist"}
         netlist = parse_netlist(data)
-        from .rules import scan
-        violations = scan(netlist)
+        snapshot = (parse_pcb(last_pcb_snapshot["data"])
+                    if last_pcb_snapshot.get("data") else None)
+        violations = scan_all(netlist, snapshot)
+        executed = len(RULES) + (len(PCB_RULES) if snapshot is not None else 0)
         catalog = load_catalog(rules_search_paths(cfg))
         content = render(netlist, violations,
                          catalog_total=design_catalog_total(rules_search_paths(cfg))
                                        or len(catalog) or len(RULES),
-                         project_name=project or session.project_name or "project")
+                         project_name=project or session.project_name or "project",
+                         executed_rules=executed)
         path = write_report(content, out_dir / "report",
                             stem=f"netlist-review-{project or session.project_name or 'project'}")
-        return {"ok": True, "path": str(path)}
+        return {"ok": True, "path": str(path), "rules_executed": executed,
+                "pcb_rules_executed": snapshot is not None}
 
     tools["write_review_report"] = ToolDef(
         name="write_review_report",
@@ -985,6 +1039,94 @@ def build_tools(
         handler=_eda_run_drc,
     )
 
+    def _eda_pour(net: str = "GND", layers: list[int] | None = None,
+                  inset_mil: float = 8) -> dict[str, Any]:
+        """铺铜：板框矩形由 JS 从 layer 11 折线实读，LLM 不传坐标。"""
+        session.require_project()
+        w = session.ensure_session()
+        w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
+        try:
+            res = w.pour(net=net, layers=layers, inset=inset_mil)
+        except Exception as exc:  # noqa: BLE001 —— 业务失败转 ok=false，不中断整条链路
+            last_pour.clear()
+            last_pour.update({"ok": False, "ts": time.time(), "error": str(exc)[:400]})
+            return {"ok": False, "error": f"铺铜失败：{str(exc)[:400]}",
+                    "note": "前置：必须已有板框。失败原因要在验收报告里如实记录，"
+                            "不得谎报已铺铜；铺铜未成功时后续 DRC 结论不可当作最终验收"}
+        last_pour.clear()
+        last_pour.update({"ok": True, "ts": time.time(), **res})
+        return {"ok": True, **res,
+                "note": "覆铜边框按层创建并 rebuildAllCopperRegions 重建，"
+                        "回读数量/网名/层号自验通过；下一步必须 eda_run_drc 复检"}
+
+    tools["eda_pour"] = ToolDef(
+        name="eda_pour",
+        description=(
+            "PCB 铺铜（默认顶层+底层 GND）：自动从 layer 11 板框实读矩形并内缩，"
+            "幂等清理旧覆铜边框，逐层 create 后 rebuildAllCopperRegions 重建、保存、"
+            "再回读覆铜边框自验。必须在 eda_set_board_outline 与 eda_autoroute 之后、"
+            "eda_run_drc 之前调用。失败返回 ok=false 并给出原因，严禁谎报已铺铜。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "net": {"type": "string", "description": "铺铜网络名，默认 GND"},
+                "layers": {"type": "array", "items": {"type": "integer"},
+                           "description": "层号列表，默认 [1,2]（1=顶层 / 2=底层）"},
+                "inset_mil": {"type": "number", "description": "相对板框内缩边距（mil），默认 8"},
+            },
+        },
+        handler=_eda_pour,
+    )
+
+    def _eda_collect_pcb_snapshot() -> dict[str, Any]:
+        """从画布实读 PCB 数据，归一化后落盘并缓存，供 run_rule_scan 喂 PCB 侧规则。"""
+        session.require_project()
+        w = session.ensure_session()
+        w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
+        raw = w.collect_pcb_snapshot()
+        if not isinstance(raw, dict):
+            return {"ok": False, "error": "PCB 快照采集返回非字典，拒绝写入缓存"}
+
+        # 电源网从最近一次网表推导（与网表侧规则同一判据），不从 PCB 侧猜
+        power_nets: list[str] = []
+        cached = last_netlist.get("data") or {}
+        if cached:
+            try:
+                nl = parse_netlist(cached)
+                power_nets = [n for n in nl.all_nets() if nl.is_power_net(n)]
+            except Exception:  # noqa: BLE001
+                power_nets = []
+
+        norm = normalize_pcb_raw(raw, power_nets=power_nets)
+        path = out_dir / "pcb-snapshot.json"
+        path.write_text(json.dumps(norm, ensure_ascii=False, indent=2), encoding="utf-8")
+        last_pcb_snapshot.clear()
+        last_pcb_snapshot.update({"data": norm, "raw": raw, "path": str(path),
+                                  "ts": time.time()})
+        meta = norm.get("meta") or {}
+        return {"ok": True, "path": str(path),
+                "counts": meta.get("counts") or {},
+                "warnings": meta.get("warnings") or [],
+                "power_nets": power_nets,
+                "design_rules": norm["design_rules"],
+                "pcb_rules_ready": True,
+                "note": "快照来自 lceda-pro 画布实读（非仿真）。调用 run_rule_scan 即可执行 "
+                        "16 条校验器（14 网表侧 + PCB-001 / ASM-001）；读不到的设计规则字段"
+                        "保持 null，规则会如实判为「未设置」而不是放水通过"}
+
+    tools["eda_collect_pcb_snapshot"] = ToolDef(
+        name="eda_collect_pcb_snapshot",
+        description=(
+            "只读采集 PCB 真实数据并落盘 pcb-snapshot.json：设计规则配置、网络类、"
+            "全部走线（网名/线宽/层）、器件（位号/层位/坐标/包围盒/锁定）、过孔、覆铜、板框。"
+            "数据来自 lceda-pro 画布实读，读不到的字段如实留空并给 warnings，绝不臆造。"
+            "采集后再调用 run_rule_scan，才会额外执行 PCB-001 / ASM-001 两条校验器。"
+        ),
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_collect_pcb_snapshot,
+    )
+
     def _make_export(kind: str):
         def handler() -> dict[str, Any]:
             return session.save_file_artifact(kind)
@@ -1047,7 +1189,8 @@ def build_tools(
     def _write_acceptance(summary_cn: str, drc_passed: bool,
                           known_issues: list[str] | None = None) -> dict[str, Any]:
         issues = list(known_issues or [])
-        blocking = (last_scan.get("summary") or {}).get("blocking", 0)
+        scan_summary = last_scan.get("summary") or {}
+        blocking = scan_summary.get("blocking", 0)
 
         # ---- 硬闸门代码化（首跑复盘：can_export 不得信 LLM 传参）----
         # ① DRC：以代码记录的 eda_run_drc 真实结果为准；从未跑过 DRC = 不通过
@@ -1088,6 +1231,8 @@ def build_tools(
             f"- 绘制连线：{session.wires} 根",
             f"- 自动布线：{'收敛 routabitity=' + str(last_route.get('routabitity')) if route_ok else '未收敛/未执行'}"
             f"（走线 {last_route.get('trackCount', 0)} 条，残留飞线 {last_route.get('ratlineCount', '?')}）",
+            f"- 规则扫描：执行 {scan_summary.get('rules_executed', len(RULES))} 条校验器"
+            f"（PCB 侧 {'已执行 PCB-001 / ASM-001' if scan_summary.get('pcb_rules_executed') else '未执行——未采集 PCB 数据快照'}）",
             f"- 规则扫描 E 级阻断：{blocking} 项",
             f"- DRC：{'通过' if real_drc_passed else '未通过'}（代码实测记录，非 LLM 上报）",
             f"- 原理图 DRC：{'通过' if sch_drc_ok else '未通过'}"
@@ -1263,6 +1408,7 @@ def build_tools(
     )
 
     gates = {"last_drc": last_drc, "last_route": last_route, "last_scan": last_scan,
+             "last_pour": last_pour, "last_pcb_snapshot": last_pcb_snapshot,
              "verify_outputs": _verify_outputs, "last_engineer": engineer_state}
     return tools, gates
 

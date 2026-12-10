@@ -85,7 +85,9 @@ CLI usable : true
 | **铺铜** | **有**：`pcb_PrimitivePour.create` / `rebuildAllCopperRegions` / `rebuildCopperRegionsByLayer` / `PCB_PrimitivePoured` / `EPCB_PrimitivePourFillMethod` | 本次已直接用 `invoke` 调用成功；考试要求的「重建铺铜」对应 `rebuildAllCopperRegions` |
 | **泪滴** | **无**：`doc api --search teardrop` → `total: 0` | 客户端未提供该能力，不是 Wish2Board 没封装 |
 
-所以「零命中」指的是 **Wish2Board 代码库未封装**，不是客户端没有。映射表已在对应章节补注这一点。
+所以「零命中」指的是 **Wish2Board 代码库（截至本次练习当时）未封装**，不是客户端没有。映射表已在对应章节补注这一点。
+
+> **后续进展（2026-12-10 晚）**：当晚已把铺铜封装进主链路（`eda_pour` / `pour.js`），并补了 `eda_collect_pcb_snapshot` 与 `run_rule_scan` 接线。本节「代码库未封装」只描述练习当时的状态；现状见 [映射表 8.6](exam-rules-mapping.md)。
 
 ## 七、如实披露的未完成项
 

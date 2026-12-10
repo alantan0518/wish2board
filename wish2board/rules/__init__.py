@@ -33,6 +33,7 @@ from .pcb import (
     PcbSnapshot,
     PlacedPart,
     Track,
+    normalize_pcb_raw,
     parse_pcb,
     scan_pcb,
 )
@@ -59,6 +60,7 @@ __all__ = [
     "Track",
     "PlacedPart",
     "BoardOutline",
+    "normalize_pcb_raw",
     "parse_pcb",
     "scan_pcb",
 ]

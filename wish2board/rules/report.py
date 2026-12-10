@@ -75,12 +75,17 @@ def render(
     converge: dict[str, Any] | None = None,
     provider_label: str = "",
     project_name: str = "",
+    executed_rules: int | None = None,
 ) -> str:
-    """渲染 Markdown 报告全文。"""
+    """渲染 Markdown 报告全文。
+
+    executed_rules：本次【实际执行】的校验器条数（14 条网表侧，或 16 条含 PCB 侧）。
+    不传时退回 len(RULES)=14，避免老调用点把没跑的 PCB 规则算进「已执行」。
+    """
     stats = netlist.stats()
     s = summary(violations)
     now = _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    impl = len(RULES)
+    impl = executed_rules if executed_rules is not None else len(RULES)
 
     lines: list[str] = []
     lines.append(f"# 网表审查报告{('：' + project_name) if project_name else ''}")
