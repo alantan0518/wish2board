@@ -119,14 +119,26 @@ class EdaWriter:
 
     # ---------- 连线 ----------
     def add_wire(self, project_id: str, schematic_name: str, page_name: str,
-                 line: list, net: str | None = None) -> dict[str, Any]:
-        return self._run("add_wire", {
+                 line: list, net: str | None = None,
+                 page_uuid: str | None = None) -> dict[str, Any]:
+        """连线（画布级 sch_PrimitiveWire.create，2026-12-10 持久化定案后切换）。
+
+        原 sch_SourcePrimitiveWire.add 在 headless 会话写入不持久化
+        （同会话读在、重开即丢，save/persist/consistent 全假成功）。
+        画布级 create 需图页激活：page_uuid 必传（或调用方已激活原理图页）。
+        坐标 mil 1:1；line 为 [[x1,y1],[x2,y2],...] 折线点列。
+        """
+        args: dict[str, Any] = {
             "projectId": project_id,
             "schematicName": schematic_name,
             "pageName": page_name,
             "line": line,
-            "net": net,
-        }, barrier=True)
+        }
+        if net:
+            args["net"] = net
+        if page_uuid:
+            args["pageUuid"] = page_uuid
+        return self._run("add_wire", args, barrier=True)
 
     # ---------- 原理图规范（用户 2026-12-09 验收标准）----------
     def check_component_overlaps(self) -> dict[str, Any]:
@@ -246,6 +258,27 @@ class EdaWriter:
         if page_uuid:
             args["pageUuid"] = page_uuid
         return self._run("netlist_compare", args, timeout_ms=180000)
+
+    def reopen_project(self, project_uuid: str) -> dict[str, Any]:
+        """轻量重挂载工程（不激活文档；冷会话下比 open_project 快且不超时）。"""
+        return self._run("reopen_project", {"projectUuid": project_uuid},
+                         timeout_ms=120000)
+
+    def verify_persist(self, project_uuid: str, schematic_name: str,
+                       page_name: str, page_uuid: str | None) -> dict[str, Any]:
+        """跨会话持久化验证（重开会话后调用，2026-12-10 铁律沉淀）。
+
+        只读。激活原理图页 → 区域统计 Wire/NetFlag/Component →
+        Protel2 网表网络数。判定「真持久化」唯一标准 = 本读数。
+        """
+        args: dict[str, Any] = {
+            "projectUuid": project_uuid,
+            "schematicName": schematic_name,
+            "pageName": page_name,
+        }
+        if page_uuid:
+            args["pageUuid"] = page_uuid
+        return self._run("verify_persist", args, timeout_ms=180000)
 
     def export_manufacture(self, kind: str) -> dict[str, Any]:
         return self._run("export_manufacture", {"kind": kind}, timeout_ms=180000)

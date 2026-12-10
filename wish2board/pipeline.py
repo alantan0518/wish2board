@@ -81,15 +81,15 @@ STAGES: list[Stage] = [
             "用 eda_wire 按【位号+引脚名】连线（同名 net 自动并入同一网络；"
             "导线两端都必须落在引脚端点，不要留悬挂线头）。"
             "全部连完后依次调用 eda_save_schematic → eda_finalize_schematic "
-            "（后者自动给未用引脚打 X 并跑原理图 DRC）→ eda_export_netlist 导出网表。"
-            "原理图 DRC 未清零（sch_drc.passed=false）时不得进入 PCB 阶段，"
-            "须在遗留问题里如实标注。"
+            "（自动给未用引脚打 X、跑原理图 DRC、**跨会话持久化验证**）→ eda_export_netlist 导出网表。"
+            "原理图 DRC 未清零（sch_drc.passed=false）或持久化验证未通过（persisted.ok=false）时"
+            "不得进入 PCB 阶段，须在遗留问题里如实标注（可用 eda_verify_persist 复检）。"
             "若某颗料报 DEVICE_NOT_FOUND，按返回的 action 换关键词重新 search_components 实查"
             "并选其它候选（贴片优先），不要把同一系列反复试 8 次。"
         ),
         allowed_tools=["eda_new_project", "eda_place_component", "eda_get_pin_table",
                        "eda_wire", "eda_save_schematic", "eda_finalize_schematic",
-                       "eda_export_netlist", "ask_user"],
+                       "eda_verify_persist", "eda_export_netlist", "ask_user"],
     ),
     Stage(
         name="verify",
@@ -261,7 +261,7 @@ def build_tools(
     out_dir: Path,
     on_ask: Callable[[str, list[str]], str] | None = None,
 ) -> tuple[dict[str, ToolDef], dict[str, Any]]:
-    """构造全部 34 个工具（Phase 2 无占位；+board_outline / +pour / +collect_pcb_snapshot）。
+    """构造全部 35 个工具（Phase 2 无占位；+board_outline / +pour / +collect_pcb_snapshot / +verify_persist）。
 
     状态持有：`session` 保管会话/工程/坐标；`lib` 保管实查白名单；
     闭包变量保管架构中间产物（blocks/links/layout）与网表缓存。
@@ -284,6 +284,8 @@ def build_tools(
     last_pour: dict[str, Any] = {}          # 最后一次 eda_pour 真实结果（铺铜回读）
     # NET-005 网表一致性复核：eda_import_changes 导入后立即写入（差异清单 / 方法）。
     last_netlist_compare: dict[str, Any] = {}  # {"method", "net_diff", "component_diff", "ts"}
+    # 跨会话持久化验证：eda_finalize_schematic 内置执行，结果写这里（run 收敛判据）。
+    last_persist: dict[str, Any] = {}
     # PCB 数据快照：只有 eda_collect_pcb_snapshot 实读后才有值。
     # run_rule_scan 用它决定要不要跑 PCB-001 / ASM-001 —— 没数据就不执行、也不虚报。
     last_pcb_snapshot: dict[str, Any] = {}  # {"data": dict, "raw": dict, "path": str, "ts": float}
@@ -887,13 +889,27 @@ def build_tools(
     )
 
     def _eda_finalize_schematic() -> dict[str, Any]:
-        """原理图收尾（代码强制，不靠 LLM 自觉）：保存 → 未用引脚 X → 保存 → 写后回读。"""
+        """原理图收尾（代码强制，不靠 LLM 自觉）：保存 → 未用引脚 X → 保存 → 写后回读
+        → 【跨会话持久化验证】。"""
         session.require_project()
         w = session.ensure_session()
         w.save_schematic()
         x = session.mark_unused_pins()
         w.save_schematic()
         v = session.verify_schematic()
+        # 2026-12-10 铁律沉淀：写后回读（同会话）只证明渲染层；真持久化必须跨会话验证。
+        try:
+            p = session.verify_persistence()
+            persist = {"ok": True, "wireCount": p.get("wireCount"),
+                       "netCount": p.get("netCount"),
+                       "componentCount": p.get("componentCount")}
+            persist_note = "跨会话持久化验证通过"
+        except Exception as exc:  # noqa: BLE001
+            persist = {"ok": False, "error": str(exc)[:500]}
+            persist_note = f"跨会话持久化验证失败：{str(exc)[:300]}"
+        last_persist.clear()
+        last_persist.update({"ok": persist.get("ok"), "ts": time.time(),
+                             **{k: v for k, v in persist.items() if k != "ok"}})
         return {
             "ok": True,
             "no_connect": {"marked": x.get("marked"),
@@ -901,20 +917,47 @@ def build_tools(
             "wire_count": v.get("wireCount"),
             "region": v.get("region"),
             "sch_drc": v.get("drc"),
+            "persisted": persist,
             "note": ("每个引脚须有网络或 X；sch_drc.passed=true 且 wireCount>0 "
-                     "才算原理图规范达标。DRC 未清零时禁止进入 PCB/导出。"),
+                     "才算原理图规范达标。DRC 未清零时禁止进入 PCB/导出。"
+                     + persist_note),
         }
 
     tools["eda_finalize_schematic"] = ToolDef(
         name="eda_finalize_schematic",
         description=(
             "原理图收尾（全部连线完成后必须调用）：自动给未使用引脚打 X（No-Connect）、"
-            "显式保存、写后独立回读导线数、跑原理图 DRC（sch_Drc.check）。"
-            "返回 sch_drc.passed；未通过时必须在遗留问题里如实标注。"
+            "显式保存、写后独立回读导线数、跑原理图 DRC（sch_Drc.check）、"
+            "**跨会话持久化验证**（关会话重开后回读，导线/器件仍在才算真持久化）。"
+            "返回 sch_drc.passed 与 persisted.ok；任一未通过时必须在遗留问题里如实标注。"
             "本工具代码强制执行，不依赖 LLM 自述。"
         ),
         parameters={"type": "object", "properties": {}},
         handler=_eda_finalize_schematic,
+    )
+
+    def _eda_verify_persist() -> dict[str, Any]:
+        """单独触发跨会话持久化验证（finalize 已内置，本工具供复检/排障）。"""
+        session.require_project()
+        try:
+            p = session.verify_persistence()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "error": str(exc)[:600],
+                    "gate": "PERSIST",
+                    "detail": "跨会话持久化验证未通过：写入只停留在渲染层，"
+                              "重开工程即丢失。禁止继续 PCB 阶段或导出。"}
+        return {"ok": True, **p}
+
+    tools["eda_verify_persist"] = ToolDef(
+        name="eda_verify_persist",
+        description=(
+            "跨会话持久化验证：关闭当前 CLI 会话 → 重开 → 重挂载工程 → 只读回读"
+            "导线数/器件数/网表网络数，与代码记录比对。写入会话内的回读"
+            "（save/persist/consistent）可能假成功；只有本验证通过才算真持久化。"
+            "eda_finalize_schematic 已内置本验证，此工具供复检与排障。"
+        ),
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_verify_persist,
     )
 
     def _eda_export_netlist() -> dict[str, Any]:
@@ -1466,7 +1509,7 @@ def build_tools(
 
     gates = {"last_drc": last_drc, "last_route": last_route, "last_scan": last_scan,
              "last_pour": last_pour, "last_pcb_snapshot": last_pcb_snapshot,
-             "last_netlist_compare": last_netlist_compare,
+             "last_netlist_compare": last_netlist_compare, "last_persist": last_persist,
              "verify_outputs": _verify_outputs, "last_engineer": engineer_state}
     return tools, gates
 
@@ -1535,6 +1578,8 @@ def run_wish(
     # Trace 收敛状态按代码实测的硬闸门数据覆写（不信 LLM 自述，首跑复盘产物）
     last_drc = gates.get("last_drc") or {}
     last_route = gates.get("last_route") or {}
+    last_cmp = gates.get("last_netlist_compare") or {}
+    last_persist = gates.get("last_persist") or {}
     try:
         artifacts_ok = bool((gates["verify_outputs"])().get("ok"))
     except Exception:  # noqa: BLE001
@@ -1543,11 +1588,21 @@ def run_wish(
                               if last_drc else None)
     # 原理图 DRC 也纳入收敛（用户 2026-12-09 标准：每引脚有网络或 X、警告清零）
     sch_drc_ok = bool(session.last_sch_drc.get("passed"))
+    # 2026-12-10 两道实测闸门（当 12:41 铁律沉淀）：
+    #   1. 跨会话持久化（last_persist.ok）——渲染层写入假成功会在这里现形；
+    #   2. NET-005 网表一致（last_netlist_compare 三差异任一非空即不收敛）。
+    persist_ok = bool(last_persist.get("ok")) if last_persist else False
+    netlist_ok = (bool(last_cmp.get("method"))
+                  and not last_cmp.get("net_diff")
+                  and not last_cmp.get("component_diff")
+                  and not last_cmp.get("pin_diff"))
     trace.converged = bool(
         last_drc.get("passed")
         and last_route.get("routabitity") == 1
         and artifacts_ok
         and sch_drc_ok
+        and persist_ok
+        and netlist_ok
     )
 
     # BOM 合规审计（官方验收硬指标：全立创编号且有货）
@@ -1604,6 +1659,8 @@ def run_draw(
     trace.drc_errors_final = hard
     # 用户明确：DRC 面板的「警告」不是错误；只有致命/错误才阻塞交付。
     # 但功能闭环是更硬的闸门——DRC 0 致命不等于电路能工作。
+    # 2026-12-10：draw 链路同样受跨会话持久化闸门约束（导线写入渲染层假成功会现形）。
+    persist_ok = bool((gates.get("last_persist") or {}).get("ok"))
     trace.converged = bool(
         verdict.get("ok")
         and verdict.get("closure_ok") is True
@@ -1611,6 +1668,7 @@ def run_draw(
         and hard == 0
         and not verdict.get("pins_without_net")
         and not verdict.get("unresolved_pins")
+        and persist_ok
     )
     (out_dir / "draw-verdict.json").write_text(
         json.dumps(verdict, ensure_ascii=False, indent=2, default=str), encoding="utf-8"

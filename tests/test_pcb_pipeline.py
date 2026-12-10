@@ -88,9 +88,72 @@ def test_pour_and_snapshot_tools_registered():
         tools, gates = _make(Path(d))
         assert "eda_pour" in tools
         assert "eda_collect_pcb_snapshot" in tools
-        assert len(tools) == 34
+        assert "eda_verify_persist" in tools
+        assert len(tools) == 35
         assert "last_pour" in gates and "last_pcb_snapshot" in gates
+        assert "last_persist" in gates and "last_netlist_compare" in gates
         assert registered_total() == len(RULES) + len(PCB_RULES) == 16
+
+
+def test_sch_stage_exposes_verify_persist():
+    stages = {s.name: s for s in STAGES}
+    assert "eda_verify_persist" in stages["schematic"].allowed_tools
+    assert "eda_verify_persist" not in stages["pcb"].allowed_tools
+
+
+def test_finalize_schematic_runs_persist_gate():
+    """eda_finalize_schematic 必须内置跨会话持久化验证并写 last_persist。"""
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d)
+        cfg = MagicMock()
+        cfg.component_whitelist = p / "wl.json"
+        cfg.rules_path = None
+        session = MagicMock()
+        session.project_uuid = "proj-1"
+        session.require_project.return_value = "proj-1"
+        session.ensure_session.return_value = MagicMock()
+        session.mark_unused_pins.return_value = {"marked": 8, "total_unused": 8}
+        session.verify_schematic.return_value = {
+            "wireCount": 62, "region": {"stats": {"Wire": 62}}, "drc": {"passed": True},
+        }
+        session.verify_persistence.return_value = {
+            "ok": True, "wireCount": 62, "netCount": 15, "componentCount": 21,
+        }
+        tools, gates = build_tools(cfg, MagicMock(), MagicMock(), session, p, on_ask=None)
+        res = tools["eda_finalize_schematic"].run()
+        assert res["ok"] is True
+        assert res["persisted"]["ok"] is True
+        assert res["persisted"]["wireCount"] == 62
+        assert gates["last_persist"]["ok"] is True
+        session.verify_persistence.assert_called_once()
+
+        # 失败路径：渲染层假成功必须在 finalize 里现形
+        session.verify_persistence.side_effect = RuntimeError("导线未持久化：代码记录 62 根，重开后读到 0")
+        res2 = tools["eda_finalize_schematic"].run()
+        assert res2["persisted"]["ok"] is False
+        assert "未持久化" in res2["persisted"]["error"]
+        assert gates["last_persist"]["ok"] is False
+
+
+def test_add_wire_js_uses_canvas_api():
+    """add_wire 必须用画布级 sch_PrimitiveWire.create（Source 版不持久化，12-10 定案）。"""
+    js = (JS_DIR / "add_wire.js").read_text(encoding="utf-8")
+    assert "sch_PrimitiveWire.create" in js
+    assert "sch_SourcePrimitiveWire.add" not in js.replace(
+        "为什么弃用 sch_SourcePrimitiveWire.add", "").replace(
+        "该 API 写入不持久化", ""), "Source 版只允许出现在注释说明里"
+    assert "pageUuid" in js, "画布 API 需图页激活"
+
+
+def test_verify_persist_js_is_readonly():
+    js = (JS_DIR / "verify_persist.js").read_text(encoding="utf-8")
+    for key in ("getElementsInRegion", "getNetlist('Protel2')"):
+        assert key in js
+    assert "只读" in js and "不修改" in js
+    # 不允许出现写入类调用
+    for bad in ("sch_PrimitiveWire.create", "sch_SourcePrimitiveWire.add",
+                "sch_Document.save"):
+        assert bad not in js, f"持久化验证脚本不得写入（出现 {bad}）"
 
 
 def test_pcb_stage_order_and_converge_rescan():

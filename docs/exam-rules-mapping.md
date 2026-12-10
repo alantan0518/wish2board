@@ -532,3 +532,25 @@ DRC 查几何与间距，查不出「网名写错 / 脚没接 / NC 漏打 / 逻�
 > 一次翻车两次教训：10:48 用 `netlistComparison=0` 判「一致」是假阴性（当时 sch 侧
 > 无导线网名可比）；11:30 用它判「15 差异」也是假阳性（API 口径缺陷）。**两次都错
 > 在信了同一个 API——本地解析两侧网表文本才是可复核的真相源。**
+
+### 8.10 持久化验证与网表比对沉淀为 run 关卡（2026-12-10 11:41）
+
+按用户指令把当天验证过的两道防线固化进主链路：
+
+| 关卡 | 落点 | 语义 |
+|---|---|---|
+| 跨会话持久化验证 | `session.verify_persistence()`：`reset_session`（关 CLI 会话→重建→`reopen_project` 轻量重挂载）→ `verify_persist.js` 只读回读 Wire/NetFlag/Component 计数；`eda_finalize_schematic` 强制内置，`eda_verify_persist` 工具可单独复检（schematic 阶段暴露） | 代码记录 wires>0 而重开读到 0 → EDAError 拦截（渲染层假成功现形）。实机验证通过：62 导线 / 21 器件跨会话存活 |
+| NET-005 网表一致 | `eda_import_changes` 内置（8.8）；`run_wish.converged` 新增 `netlist_ok`（net_diff/component_diff/pin_diff 全空）| 原理图↔PCB 网表不一致 → 禁止布线 + 不收敛 |
+| 收敛判定 | `run_wish`/`run_draw` 的 `trace.converged` 在 DRC/布线/产物/sch_drc 之外新增 `persist_ok` + `netlist_ok` | 四闸门 + 两实测关卡全过才算收敛 |
+| `add_wire` 切换 | `add_wire.js` 弃 `sch_SourcePrimitiveWire.add` 改画布级 `sch_PrimitiveWire.create`（需 pageUuid 激活图页） | Source 版 headless 不持久化（8.6 定案）；画布版实测跨会话存活 |
+
+工具数 34→35（+`eda_verify_persist`）；单测 132 项（新增：注册/阶段/finalize 内置关卡
+含失败路径/add_wire 画布 API/verify_persist 只读）。
+
+实机验证：`BoardSession.verify_persistence()` 真实链路（reset→重挂载→回读）
+在练习工程上 PASS（wireCount=62 / componentCount=21）。已知限制如实记录：
+headless 重挂载后 `waitForDocumentReady` 可能长期 false → 网表类读取
+（`sch_Netlist.getNetlist`）读 0，故 netCount 降为参考信号，判定以图元计数
+（`getElementsInRegion`，Source 路径不依赖画布 ready）为准；`reset_session`
+用轻量 `reopen_project.js`（openProject+轮询）替代 `open_project.js`
+（后者 waitForDocumentReady 3×30s 冷会话下撞 90s 超时，实测定案）。

@@ -64,6 +64,29 @@ class BoardSession:
         self.writer = EdaWriter(self.eda, self.session_id)
         return self.writer
 
+    def reset_session(self) -> str:
+        """关掉当前 CLI 会话并重建（跨会话持久化验证的前置，2026-12-10）。
+
+        铁律来源：当天实测定案——渲染层（同会话回读）≠ 工程持久化数据（重开回读）。
+        Source 导线写入只进渲染层时，save/persist/consistent 三个信号全部假成功。
+        只有「丢弃会话 → 重开 → 重挂载工程 → 回读」才能证明真持久化。
+        注意：只关 origin:cli 的自建会话，绝不碰 origin:user 用户窗口。
+        重挂载用 reopen_project.js（轻量：openProject+轮询，不做文档激活——
+        open_project.js 的 waitForDocumentReady 3×30s 在冷会话下会撞 90s 超时）。
+        """
+        if self.session_id:
+            try:
+                self.eda.raw(["session", "close", "--session", self.session_id,
+                              "--destroy", "true"])
+            except Exception:  # noqa: BLE001
+                pass    # 会话可能已被客户端回收，关闭失败不阻断重建
+        self.session_id = None
+        self.writer = None
+        time.sleep(3)     # 客户端回收会话需要一点时间（实测连续快速开关会让 openProject 挂起）
+        w = self.ensure_session()
+        w.reopen_project(self.project_uuid or "")
+        return self.session_id or ""
+
     # ---------- 工程 ----------
     def ensure_project(self, friendly_name: str) -> dict[str, Any]:
         w = self.ensure_session()
@@ -161,7 +184,8 @@ class BoardSession:
             line = [[p1["x"], p1["y"]], [mid_x, p1["y"]],
                     [mid_x, p2["y"]], [p2["x"], p2["y"]]]
         result = w.add_wire(self.project_uuid, self.schematic_name,
-                            self.page_name, line, net=net)
+                            self.page_name, line, net=net,
+                            page_uuid=self.page_uuid)
         self.wires += 1
         # 记录已连线引脚，供 mark_unused_pins 判定哪些脚要打 X
         self.used_pins.add((str(a).upper(), str(p1.get("pinNumber", ""))))
@@ -291,6 +315,48 @@ class BoardSession:
         path = self.out_dir / "netlist.json"
         path.write_text(text, encoding="utf-8")
         return {"ok": True, "path": str(path), "text": text}
+
+    def verify_persistence(self) -> dict[str, Any]:
+        """跨会话持久化验证（2026-12-10 铁律沉淀）。
+
+        流程：reset_session（丢弃渲染层缓存）→ 重挂载工程 → 读
+        导线数 / NetFlag 数 / 器件数 / 网表网络数，与代码记录比对：
+          - wires（connect_pins 计数）> 0 时，重开后 Wire 数也必须 > 0；
+          - placed 器件数必须仍在。
+        判定「真持久化」的唯一标准 = 重开后的图元计数（Wire / Component，
+        getElementsInRegion 走 Source 路径，不依赖画布 ready，实测稳定）；
+        netCount 只是参考信号（headless 重挂载下画布可能未 ready，读 0 不代表丢失）。
+        不采信写入会话内的任何回读（save/persist/consistent 均可能假成功——
+        实测 Source 导线即如此）。
+        """
+        self.require_project()
+        expect_wires = self.wires
+        expect_comps = len(self.placed)
+        self.reset_session()
+        w = self.ensure_session()
+        v = w.verify_persist(self.project_uuid, self.schematic_name,
+                             self.page_name, self.page_uuid)
+        wire_count = v.get("wireCount")
+        net_count = v.get("netCount")
+        comp_count = v.get("componentCount")
+        ok = True
+        problems: list[str] = []
+        if expect_wires > 0 and (wire_count is None or wire_count == 0):
+            ok = False
+            problems.append(
+                f"导线未持久化：代码记录 {expect_wires} 根，重开会话后读到 "
+                f"{wire_count}（渲染层写入假成功，save/persist 信号不可信）")
+        if expect_comps > 0 and (comp_count is None or comp_count < expect_comps):
+            ok = False
+            problems.append(
+                f"器件未持久化：放置 {expect_comps} 颗，重开后读到 {comp_count}")
+        if not ok:
+            raise EDAError("；".join(problems))
+        return {"ok": True, "sessionId": self.session_id,
+                "wireCount": wire_count, "netCount": net_count,
+                "componentCount": comp_count,
+                "expected": {"wires": expect_wires, "components": expect_comps},
+                "note": "跨会话（重开会话后）回读验证通过：写入已真实进入工程数据"}
 
     # ---------- 快照 ----------
     def snapshot(self) -> dict[str, Any]:
