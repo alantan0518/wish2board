@@ -135,17 +135,16 @@ def test_finalize_schematic_runs_persist_gate():
         assert gates["last_persist"]["ok"] is False
 
 
-def test_add_wire_js_dual_write():
-    """add_wire 双写模式（12-10 定案）：Source add（网表/电气权威）+ 画布 create
-    （持久化）。画布版不传 net（不进网表连接关系，避免吞线与网名渲染）。"""
+def test_add_wire_js_canvas_create_only():
+    """add_wire 画布 create 单写（12-10 17:20 终案）：Source 线存在会让 create
+    同坐标必挂（互斥），只保留 create（唯一持久化通道）；网名由 NetLabel/NetFlag
+    承载（decorate 阶段）。"""
     js = (JS_DIR / "add_wire.js").read_text(encoding="utf-8")
-    assert "sch_SourcePrimitiveWire.add" in js, "Source 层（网表权威）必须存在"
     assert "sch_PrimitiveWire.create" in js, "画布层（持久化）必须存在"
-    assert "pageUuid" in js, "画布 API 需图页激活"
-    # 画布段不传 net：create 调用的第二参数必须为 null/缺省
-    import re
-    m = re.search(r"sch_PrimitiveWire\.create\(\[\[seg\]\]\)", js)
-    assert m, "画布 create 必须不带 net 参数"
+    # Source add 只允许在降级分支（create 失败兜底）
+    assert "sourceFallback" in js, "必须有 Source 降级标记"
+    assert js.index("sch_PrimitiveWire.create") < js.index("await eda.sch_SourcePrimitiveWire.add"), \
+        "create 必须先行，Source 只是降级兜底"
 
 
 def test_verify_persist_js_is_readonly():

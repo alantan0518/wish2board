@@ -138,7 +138,8 @@ class EdaWriter:
             args["net"] = net
         if page_uuid:
             args["pageUuid"] = page_uuid
-        return self._run("add_wire", args, barrier=True)
+        # 双写含退避重试（10/20/40s）+ Source：预算 300s（12-10 17:15）
+        return self._run("add_wire", args, timeout_ms=300000, barrier=True)
 
     # ---------- 原理图规范（用户 2026-12-09 验收标准）----------
     def check_component_overlaps(self) -> dict[str, Any]:

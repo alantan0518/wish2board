@@ -315,12 +315,15 @@ def test_power_ground_pins_symbol_on_end_wire_net_by_symbol():
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
 
     by_pin = {(s["ref"], s["pin"]): s for s in stubs}
-    # v10c 语义：导线一律带 net（Source 层网表权威、不渲染文字）；
-    # 符号纯视觉贴脚（画布层双写不带 net）
+    # v11 语义：导线无 net（create 单写持久化）；网名由 NetFlag（电源地）/NetLabel（信号）承载
     for key, net in ((("C1", "1"), "3V3"), (("C1", "2"), "GND"),
                      (("C2", "1"), "GND")):
         s = by_pin[key]
-        assert s["net_on_wire"] == net, f"{key} 导线必须带 net（网表权威层）"
+        assert s["net_on_wire"] is None, f"{key} 导线不带 net（v11）"
+        # 网名必须在 Flag 或 Label
+        carrier = [o for o in ops if (o["kind"] in ("flag", "label"))
+                   and o["net"] == net]
+        assert carrier, f"{key} 网名 {net} 必须有 NetFlag/NetLabel 承载"
         if s["net_by_symbol"]:
             # 符号贴在折线终点（视觉相连）
             flag = next(o for o in ops if o["kind"] == "flag" and
@@ -328,9 +331,11 @@ def test_power_ground_pins_symbol_on_end_wire_net_by_symbol():
             end = s["line"][-1]
             assert (round(flag["x"]), round(flag["y"])) == (
                 round(end[0]), round(end[1])), f"{key} 符号必须贴折线终点"
-    # 信号脚照旧带 net
+    # 信号脚：导线无 net，NetLabel 承载网名
     s = by_pin[("C2", "2")]
-    assert s["net_on_wire"] == "ADC_CURRENT"
+    assert s["net_on_wire"] is None
+    labels = [o for o in ops if o["kind"] == "label" and o["net"] == "ADC_CURRENT"]
+    assert labels, "信号网必须有 NetLabel 承载网名"
     # 长度约束：折线总长就近（L 形两段合计 ≤60mil；点统一转 list）
     for s in stubs:
         line = [[p[0], p[1]] for p in s["line"]]
@@ -356,6 +361,8 @@ def test_flag_skip_falls_back_to_wire_net():
     placed = {"C1": {"primitiveId": "i1"}}
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
     s = {(x["ref"], x["pin"]): x for x in stubs}[("C1", "1")]
-    # v10c：导线一律带 net——电气永远在导线上，符号纯视觉
-    assert s["net_on_wire"] == "3V3"
+    # v11：导线无 net（create 单写）；电源网网名由 NetFlag 承载
+    assert s["net_on_wire"] is None
+    flags = [o for o in ops if o["kind"] == "flag" and o["tag"].startswith("C1.1/")]
+    assert flags and flags[0]["net"] == "3V3", "电源脚必须有 NetFlag 承载网名"
 

@@ -1,4 +1,4 @@
 {
   "ok": false,
-  "fatal": "CLI 返回 ok=false | 业务错误: EXECUTION_ERROR: create failed!\n完整返回: {\"ok\": false, \"error\": {\"code\": \"EXECUTION_ERROR\", \"message\": \"create failed!\", \"cause\": {\"name\": \"Error\"}}}\n命令: invoke --session 39e66ca9-0abb-4dcf-823c-f93758081dc0 --code-file C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\wish2board\\tools\\js\\add_wire.js --timeout 60000 --args {\"projectId\": \"57d9f368c7ef4834863a0d25c66e3e58\", \"schematicName\": \"Schematic1\", \"pageName\": \"P1\", \"line\": [[75.0, 755.0], "
+  "fatal": "CLI 返回 ok=false | 业务错误: SERVER_SHUTTING_DOWN: server is shutting down\n完整返回: {\"ok\": false, \"error\": {\"code\": \"SERVER_SHUTTING_DOWN\", \"message\": \"server is shutting down\"}}\n命令: invoke --session 80cf337e-e710-4db2-bcac-46960744ce7e --code-file C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\wish2board\\tools\\js\\add_wire.js --timeout 300000 --args {\"projectId\": \"0486b03c7a334b5eb2f8c3eaffa5476f\", \"schematicName\": \"Schematic1\", \"pageName\": \"P1\", \"line\": [[150.0, 310.0]"
 }

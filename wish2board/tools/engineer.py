@@ -222,9 +222,10 @@ class SchematicEngineer:
             for r, ps in tables.items()
         }
 
-        # 1b. 画线前统一激活图页并等 ready（12-10 16:08 定案：图页不 ready 时
-        # 画布 create 静默失败 → 62 根导线全部未持久化。add_wire 已 FAIL FAST，
-        # 这里前置一次 ready 等待，避免每根线都等 60s 超时）。
+        # 1b. 画线前：统一激活图页 + **冷却 30s**（12-10 17:10 定案：放置器件的
+        # Source add 高频轰炸后，画布 create 有冷却期被拒现象——紧接必挂，
+        # 数分钟后自愈。冷却 + ensure_page_ready 双前置）。
+        time.sleep(30)
         self.eda.run_js(
             self.s.session_id, JS_DIR / "ensure_page_ready.js",
             {"pageUuid": self.s.page_uuid}, 180000)
@@ -633,12 +634,12 @@ class SchematicEngineer:
         # 没落符号的脚：导线带 net（电气兜底）。
         # add_wire 内部双写：Source 层（netlist 权威）+ 画布层（持久化）。
         _pguuid = getattr(self.s, "page_uuid", None)
-        # v10c 定案：导线一律带 net（Source 层=网表权威+不渲染文字）；
-        # 画布层双写不带 net（持久化+无文字渲染）；符号纯视觉贴脚。
-        #（实验证据：v9 图面 GND 文字全部来自符号本体 9 颗=9 处；
-        #  Source net 不渲染文字、画布 net 才渲染——v6 实测 25 处。）
+        # v11 定案（17:20）：导线一律**不带 net**（create 单写=持久化唯一通道，
+        # Source 互斥已删除）；**每个网的短桩端点放 NetLabel 承载网名**（网表
+        # 来源），电源/地网用 NetFlag（12-09 语义回归）。同会话网表靠
+        # Label/Flag 并网（agent-symbolnet 工程实测 15 网全对）。
         for i, g in enumerate(geo):
-            use_net = g["net"]
+            use_net = None
             if g.get("knee"):
                 # L 形/杆簇折线（脚 → 杆 x → 杆端符号）
                 line = [[g["px"], g["py"]], g["knee"], [g["ex"], g["ey"]]]
@@ -652,6 +653,11 @@ class SchematicEngineer:
                                   + ([list(g["knee"])] if g.get("knee") else [])
                                   + [[g["ex"], g["ey"]]]})
 
+            # v11：信号网短桩加 NetLabel（网名承载——导线无 net 后的网表来源）
+            if g["kind"] is None and g["net"] and g["net"] not in POWER_NETS \
+                    and g["net"] not in GROUND_NETS:
+                ops.append({"kind": "label", "tag": f"网名/{g['ref']}.{g['pin']}/{g['net']}",
+                            "net": g["net"], "x": g["ex"], "y": g["ey"], "rotation": 0})
         # 未使用引脚一律打 X（用户标准）
         for ref, ps in tables.items():
             for p in ps:
