@@ -59,10 +59,29 @@ VERIFIED_PARTS: dict[str, dict[str, Any]] = {
                 "desc": "SWD / OLED 接口排针"},
     "C2895155": {"keywords": ["KF301-2P"], "value": "KF301-2P",
                  "desc": "2P 接线端子（旧版占位料，本版未使用）"},
+    # ---- 555 呼吸灯案例（2026-12-10 官方 Skill 练习实机验证过的料）----
+    "C269696": {"keywords": ["RMC06035.1K5%N", "5.1k 0603"], "value": "5.1kΩ",
+                "desc": "Type-C CC 下拉电阻"},
+    "C17702041": {"keywords": ["TP4056_C17702041", "TP4056"], "value": "TP4056",
+                  "desc": "单节锂电充电 IC（SOP-8+EP）"},
+    "C46867109": {"keywords": ["10UF50VC110GL", "10uF 插件"], "value": "10uF/50V",
+                  "desc": "插件电解电容（输入/输出滤波）"},
+    "C2889166": {"keywords": ["EC04-0805QRC", "0805 LED 红"], "value": "红 LED",
+                 "desc": "0805 LED（指示/呼吸）"},
+    "C5123583": {"keywords": ["HoAR0603-1/10W-1KR-0.1%", "1k 0603 0.1%"],
+                 "value": "1kΩ ±0.1%", "desc": "LED 限流电阻"},
+    "C55554442": {"keywords": ["CSA0603X7R103K251JT", "10nF 0603"],
+                  "value": "10nF", "desc": "0603 旁路电容（CONT）"},
+    "C2931710": {"keywords": ["MMBT3904", "S8050 NPN"], "value": "MMBT3904",
+                 "desc": "NPN 三极管（SOT-23，射随器缓冲）"},
+    "C49009989": {"keywords": ["HX-PH2.0-2PWZ-R", "PH2.0 2P"], "value": "PH2.0 2P",
+                  "desc": "锂电池接口（2P 卧贴）"},
+    "C3304074": {"keywords": ["ICM7555IPA", "TLC555IP"], "value": "ICM7555IPA",
+                 "desc": "CMOS 555 定时器（DIP-8，2~18V 锂电直供）"},
 }
 
-# 电源/地网名 → 就近放符号；其余网名走短桩 + 网名标签
-POWER_NETS = {"3V3", "VBUS", "+5V"}
+# 电源/地网名 → 模块轨道或符号；其余网名走短桩 + 网名标签
+POWER_NETS = {"3V3", "VBUS", "+5V", "VBAT"}
 GROUND_NETS = {"GND"}
 
 CASE_USB_AMMETER: dict[str, Any] = {
@@ -302,15 +321,20 @@ CASE_USB_AMMETER: dict[str, Any] = {
 
 def get_case(case_id: str = "usb_ammeter") -> dict[str, Any]:
     """返回参考设计（供 case_library 工具调用）。"""
-    if case_id != CASE_USB_AMMETER["case_id"]:
+    cases = {CASE_USB_AMMETER["case_id"]: CASE_USB_AMMETER,
+             CASE_LIION_555["case_id"]: CASE_LIION_555}
+    if case_id not in cases:
         return {"ok": False, "error": f"未知案例 {case_id}",
-                "available": [CASE_USB_AMMETER["case_id"]]}
-    return {"ok": True, "case": CASE_USB_AMMETER}
+                "available": list(cases)}
+    return {"ok": True, "case": cases[case_id]}
 
 
-def expand_modules(module_ids: list[str]) -> list[dict[str, Any]]:
+def expand_modules(module_ids: list[str],
+                   case_id: str = "usb_ammeter") -> list[dict[str, Any]]:
     """把 LLM 选中的模块 id 展开成完整设计意图（BOM / 逐脚网名 / 端口）。"""
-    by_id = {m["id"]: m for m in CASE_USB_AMMETER["modules"]}
+    src = (CASE_LIION_555 if case_id == CASE_LIION_555["case_id"]
+           else CASE_USB_AMMETER)
+    by_id = {m["id"]: m for m in src["modules"]}
     out: list[dict[str, Any]] = []
     for mid in module_ids:
         m = by_id.get(mid)
@@ -318,3 +342,127 @@ def expand_modules(module_ids: list[str]) -> list[dict[str, Any]]:
             raise ValueError(f"未知模块 id '{mid}'，可选：{sorted(by_id)}")
         out.append(dict(m))          # 浅拷贝，engineer 只做只读展开
     return out
+
+
+# ---- 案例B：锂电池 + Type-C 充电 555 呼吸灯（2026-12-10 官方 Skill 练习同源电路）----
+# 电路决策（练习实机验证）：ICM7555IPA（CMOS 2~18V）锂电直供；呼吸波形来自 2/6 脚
+# TIMING 三角波经 Q1 MMBT3904 射随器缓冲驱动 LED；TP4056 充电 + 双指示灯。
+CASE_LIION_555: dict[str, Any] = {
+    "case_id": "liion_555",
+    "title": "锂电池 Type-C 充电 555 呼吸灯",
+    "reference": "官方 easyeda-cli Skill 练习（2026-12-10 实机验证同源电路）",
+    "note": (
+        "Type-C 5V(VBUS) → TP4056 → 单节锂电(VBAT)；VBAT 直供 ICM7555；"
+        "555 无稳态在 TIMING 节点产生三角波，Q1 射随缓冲后驱动 D3 渐亮渐暗。"
+        "每个网名至少 2 个端点，未用脚一律打 X。"
+    ),
+    "closure": {
+        "required_nets": ["VBUS", "VBAT", "GND", "CC1", "CC2", "PROG",
+                          "STDBY", "CHRG", "LED_CHRG_A", "LED_STDBY_A",
+                          "TIMING", "DISCH", "CV", "LED_DRV", "LED_A"],
+        "power_nets_must_have_source": ["VBUS", "VBAT"],
+        "min_endpoints": 2,
+    },
+    "modules": [
+        {
+            "id": "chg_in",
+            "title": "① Type-C 输入 + 锂电充电",
+            "layout": {"box": (40, 595, 500, 225), "cols": 4, "rows": 3},
+            "bom": [
+                {"ref": "J1", "lcsc": "C165948", "role": "Type-C 16P 输入",
+                 "cell": [0, 0, 1, 2]},
+                {"ref": "R1", "lcsc": "C269696", "role": "CC1 5.1k 下拉",
+                 "cell": [1, 0]},
+                {"ref": "R2", "lcsc": "C269696", "role": "CC2 5.1k 下拉",
+                 "cell": [1, 1]},
+                {"ref": "U1", "lcsc": "C17702041", "role": "TP4056 充电 IC",
+                 "cell": [2, 0, 1, 2]},
+                {"ref": "R3", "lcsc": "C5123581", "role": "PROG 10k",
+                 "cell": [3, 0]},
+                {"ref": "C1", "lcsc": "C46867109", "role": "VCC 滤波 10uF",
+                 "cell": [3, 1]},
+                {"ref": "C2", "lcsc": "C46867109", "role": "BAT 滤波 10uF",
+                 "cell": [3, 2]},
+                {"ref": "J2", "lcsc": "C49009989", "role": "锂电池接口",
+                 "cell": [2, 2]},
+            ],
+            "pin_nets": {
+                "J1": {"A1B12": "GND", "A4B9": "VBUS", "B4A9": "VBUS",
+                       "B1A12": "GND", "A5": "CC1", "B5": "CC2",
+                       "1": "GND", "2": "GND", "3": "GND", "4": "GND"},
+                "R1": {"1": "CC1", "2": "GND"},
+                "R2": {"1": "CC2", "2": "GND"},
+                "U1": {"2": "PROG", "3": "GND", "4": "VBUS", "5": "VBAT",
+                       "6": "STDBY", "7": "CHRG", "8": "VBUS", "9": "GND"},
+                "R3": {"1": "PROG", "2": "GND"},
+                "C1": {"1": "VBUS", "2": "GND"},
+                "C2": {"1": "VBAT", "2": "GND"},
+                "J2": {"1": "VBAT", "2": "GND"},
+            },
+            "ports": ["VBUS", "VBAT", "STDBY", "CHRG"],
+            "closure": {"required_nets": ["VBUS", "VBAT", "CC1", "CC2", "PROG", "STDBY", "CHRG"]},
+        },
+        {
+            "id": "chg_led",
+            "title": "② 充电状态指示",
+            "layout": {"box": (40, 465, 500, 110), "cols": 4, "rows": 1},
+            "bom": [
+                {"ref": "D1", "lcsc": "C2889166", "role": "CHRG 充电中 LED",
+                 "cell": [0, 0]},
+                {"ref": "R4", "lcsc": "C5123583", "role": "CHRG 限流 1k",
+                 "cell": [1, 0]},
+                {"ref": "D2", "lcsc": "C2889166", "role": "STDBY 充满 LED",
+                 "cell": [2, 0]},
+                {"ref": "R5", "lcsc": "C5123583", "role": "STDBY 限流 1k",
+                 "cell": [3, 0]},
+            ],
+            "pin_nets": {
+                "D1": {"1": "CHRG", "2": "LED_CHRG_A"},
+                "R4": {"1": "VBUS", "2": "LED_CHRG_A"},
+                "D2": {"1": "STDBY", "2": "LED_STDBY_A"},
+                "R5": {"1": "VBUS", "2": "LED_STDBY_A"},
+            },
+            "ports": ["CHRG", "STDBY", "VBUS"],
+            "closure": {"required_nets": ["LED_CHRG_A", "LED_STDBY_A"]},
+        },
+        {
+            "id": "breath",
+            "title": "③ 555 呼吸灯核心",
+            "layout": {"box": (40, 60, 500, 385), "cols": 4, "rows": 3},
+            "bom": [
+                {"ref": "U2", "lcsc": "C3304074", "role": "ICM7555 定时器",
+                 "cell": [0, 0, 1, 2]},
+                {"ref": "R6", "lcsc": "C2912579", "role": "定时 R_A 100k",
+                 "cell": [1, 0]},
+                {"ref": "R7", "lcsc": "C2912579", "role": "定时 R_B 100k",
+                 "cell": [1, 1]},
+                {"ref": "C3", "lcsc": "C46867109", "role": "定时电容 10uF",
+                 "cell": [1, 2]},
+                {"ref": "C4", "lcsc": "C56174830", "role": "555 去耦 100nF",
+                 "cell": [2, 0]},
+                {"ref": "C5", "lcsc": "C55554442", "role": "CONT 旁路 10nF",
+                 "cell": [2, 1]},
+                {"ref": "Q1", "lcsc": "C2931710", "role": "射随器缓冲",
+                 "cell": [3, 0]},
+                {"ref": "R8", "lcsc": "C5123583", "role": "LED 限流 1k",
+                 "cell": [3, 1]},
+                {"ref": "D3", "lcsc": "C2889166", "role": "呼吸 LED",
+                 "cell": [3, 2]},
+            ],
+            "pin_nets": {
+                "U2": {"1": "GND", "2": "TIMING", "4": "VBAT", "5": "CV",
+                       "6": "TIMING", "7": "DISCH", "8": "VBAT"},
+                "R6": {"1": "VBAT", "2": "DISCH"},
+                "R7": {"1": "DISCH", "2": "TIMING"},
+                "C3": {"1": "TIMING", "2": "GND"},
+                "C4": {"1": "VBAT", "2": "GND"},
+                "C5": {"1": "CV", "2": "GND"},
+                "Q1": {"1": "TIMING", "2": "LED_DRV", "3": "VBAT"},
+                "R8": {"1": "LED_DRV", "2": "LED_A"},
+                "D3": {"1": "GND", "2": "LED_A"},
+            },
+            "ports": ["VBAT", "TIMING", "LED_DRV"],
+            "closure": {"required_nets": ["TIMING", "DISCH", "CV", "LED_DRV", "LED_A"]},
+        },
+    ],
+}

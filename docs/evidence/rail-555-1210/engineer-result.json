@@ -1,0 +1,2773 @@
+{
+  "started_at": "2026-12-10T14:36:52",
+  "standard": "1.pdf：分区框 / 电源地符号 / 网名短桩 / 对端文字 / NC X / 功能闭环硬闸门",
+  "steps": {
+    "project": {
+      "session": "7728e081-1fef-4c85-94bf-e99caee1a72e",
+      "ok": true,
+      "projectUuid": "bd47c8203a684c4881bf7c7205b49eee",
+      "created": true,
+      "schematic": "Schematic1",
+      "page": "P1",
+      "pcb": "PCB1",
+      "board": "Board1"
+    },
+    "decorate": {
+      "ok": true,
+      "results": [
+        {
+          "i": 0,
+          "kind": "flag",
+          "tag": "排符/J1.A1B12/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"90160bfc419193be\"}"
+        },
+        {
+          "i": 1,
+          "kind": "flag",
+          "tag": "排符/J1.B1A12/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"0c94ec03be6feabd\"}"
+        },
+        {
+          "i": 2,
+          "kind": "flag",
+          "tag": "排符/J1.1/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"5432569c486178a8\"}"
+        },
+        {
+          "i": 3,
+          "kind": "flag",
+          "tag": "排符/J1.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"818cfb68c04432f4\"}"
+        },
+        {
+          "i": 4,
+          "kind": "flag",
+          "tag": "排符/J1.3/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"768f16dc92509159\"}"
+        },
+        {
+          "i": 5,
+          "kind": "flag",
+          "tag": "排符/J1.4/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8cccef2da8e07ee8\"}"
+        },
+        {
+          "i": 6,
+          "kind": "flag",
+          "tag": "排符/R1.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"2657cdb5db0cf618\"}"
+        },
+        {
+          "i": 7,
+          "kind": "flag",
+          "tag": "排符/R2.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"6a2379804619ee12\"}"
+        },
+        {
+          "i": 8,
+          "kind": "flag",
+          "tag": "排符/U1.3/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"6fba3e7606631d4a\"}"
+        },
+        {
+          "i": 9,
+          "kind": "flag",
+          "tag": "排符/U1.9/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"047d3a81cb332563\"}"
+        },
+        {
+          "i": 10,
+          "kind": "flag",
+          "tag": "排符/R3.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"34dffbb132f2903b\"}"
+        },
+        {
+          "i": 11,
+          "kind": "flag",
+          "tag": "排符/C1.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"505e1213c51a9c50\"}"
+        },
+        {
+          "i": 12,
+          "kind": "flag",
+          "tag": "排符/C2.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"3145d8edeb7a9d5e\"}"
+        },
+        {
+          "i": 13,
+          "kind": "flag",
+          "tag": "排符/J2.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"6a191a5fb6b27684\"}"
+        },
+        {
+          "i": 14,
+          "kind": "flag",
+          "tag": "排符/R4.1/VBUS",
+          "ok": true,
+          "value": "{\"primitiveId\":\"12edcac3270eb7d2\"}"
+        },
+        {
+          "i": 15,
+          "kind": "flag",
+          "tag": "排符/R5.1/VBUS",
+          "ok": true,
+          "value": "{\"primitiveId\":\"e694534c3579fe3e\"}"
+        },
+        {
+          "i": 16,
+          "kind": "flag",
+          "tag": "排符/U2.1/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"bcc31ef4c9fd81d4\"}"
+        },
+        {
+          "i": 17,
+          "kind": "flag",
+          "tag": "排符/U2.4/VBAT",
+          "ok": true,
+          "value": "{\"primitiveId\":\"b3146d207e276bd1\"}"
+        },
+        {
+          "i": 18,
+          "kind": "flag",
+          "tag": "排符/U2.8/VBAT",
+          "ok": true,
+          "value": "{\"primitiveId\":\"f8046bcaf90ae1e1\"}"
+        },
+        {
+          "i": 19,
+          "kind": "flag",
+          "tag": "排符/R6.1/VBAT",
+          "ok": true,
+          "value": "{\"primitiveId\":\"2ba6cf4b2a793b99\"}"
+        },
+        {
+          "i": 20,
+          "kind": "flag",
+          "tag": "排符/C3.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"abbed41ebe1de4ce\"}"
+        },
+        {
+          "i": 21,
+          "kind": "flag",
+          "tag": "排符/C4.1/VBAT",
+          "ok": true,
+          "value": "{\"primitiveId\":\"5ffb5e769ea2add2\"}"
+        },
+        {
+          "i": 22,
+          "kind": "flag",
+          "tag": "排符/C4.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"45b919f4f31e108a\"}"
+        },
+        {
+          "i": 23,
+          "kind": "flag",
+          "tag": "排符/C5.2/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"a339623aed6fb3c8\"}"
+        },
+        {
+          "i": 24,
+          "kind": "flag",
+          "tag": "排符/Q1.3/VBAT",
+          "ok": true,
+          "value": "{\"primitiveId\":\"75a64f112a177d40\"}"
+        },
+        {
+          "i": 25,
+          "kind": "flag",
+          "tag": "排符/D3.1/GND",
+          "ok": true,
+          "value": "{\"primitiveId\":\"943b14328e1ef21e\"}"
+        },
+        {
+          "i": 26,
+          "kind": "nc",
+          "tag": "NC/J1.B8",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8993ae707e8669ec\",\"pinId\":\"8993ae707e8669ec-e12\",\"noConnect\":true}"
+        },
+        {
+          "i": 27,
+          "kind": "nc",
+          "tag": "NC/J1.B7",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8993ae707e8669ec\",\"pinId\":\"8993ae707e8669ec-e20\",\"noConnect\":true}"
+        },
+        {
+          "i": 28,
+          "kind": "nc",
+          "tag": "NC/J1.A6",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8993ae707e8669ec\",\"pinId\":\"8993ae707e8669ec-e24\",\"noConnect\":true}"
+        },
+        {
+          "i": 29,
+          "kind": "nc",
+          "tag": "NC/J1.A7",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8993ae707e8669ec\",\"pinId\":\"8993ae707e8669ec-e28\",\"noConnect\":true}"
+        },
+        {
+          "i": 30,
+          "kind": "nc",
+          "tag": "NC/J1.B6",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8993ae707e8669ec\",\"pinId\":\"8993ae707e8669ec-e32\",\"noConnect\":true}"
+        },
+        {
+          "i": 31,
+          "kind": "nc",
+          "tag": "NC/J1.A8",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8993ae707e8669ec\",\"pinId\":\"8993ae707e8669ec-e36\",\"noConnect\":true}"
+        },
+        {
+          "i": 32,
+          "kind": "nc",
+          "tag": "NC/U1.1",
+          "ok": true,
+          "value": "{\"primitiveId\":\"12a0beca65e89ad5\",\"pinId\":\"12a0beca65e89ad5-e2\",\"noConnect\":true}"
+        },
+        {
+          "i": 33,
+          "kind": "nc",
+          "tag": "NC/U2.3",
+          "ok": true,
+          "value": "{\"primitiveId\":\"171a02826cd7259b\",\"pinId\":\"171a02826cd7259b-e23\",\"noConnect\":true}"
+        },
+        {
+          "i": 34,
+          "kind": "rect",
+          "tag": "分区框/chg_in",
+          "ok": true,
+          "value": "{\"primitiveId\":\"801f21764bd437b0\"}"
+        },
+        {
+          "i": 35,
+          "kind": "text",
+          "tag": "标题/chg_in",
+          "ok": true,
+          "value": "{\"primitiveId\":\"0db70b3934e45b18\"}"
+        },
+        {
+          "i": 36,
+          "kind": "rect",
+          "tag": "分区框/chg_led",
+          "ok": true,
+          "value": "{\"primitiveId\":\"b011f29111f7d5e1\"}"
+        },
+        {
+          "i": 37,
+          "kind": "text",
+          "tag": "标题/chg_led",
+          "ok": true,
+          "value": "{\"primitiveId\":\"8d79d2c1f6b1c89b\"}"
+        },
+        {
+          "i": 38,
+          "kind": "rect",
+          "tag": "分区框/breath",
+          "ok": true,
+          "value": "{\"primitiveId\":\"3b498a506a82634b\"}"
+        },
+        {
+          "i": 39,
+          "kind": "text",
+          "tag": "标题/breath",
+          "ok": true,
+          "value": "{\"primitiveId\":\"370145f2503cd5ec\"}"
+        },
+        {
+          "i": 40,
+          "kind": "text",
+          "tag": "图纸标题",
+          "ok": true,
+          "value": "{\"primitiveId\":\"c166fb0e4ac060bc\"}"
+        },
+        {
+          "i": 41,
+          "kind": "setname",
+          "tag": "name/J1",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"8993ae707e8669ec\",\"designator\":\"J1\"}"
+        },
+        {
+          "i": 42,
+          "kind": "setname",
+          "tag": "name/R1",
+          "before": {
+            "name": "={Value}",
+            "value": "5.1kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"89f1b67d86a9b116\",\"designator\":\"R1\"}"
+        },
+        {
+          "i": 43,
+          "kind": "setname",
+          "tag": "name/R2",
+          "before": {
+            "name": "={Value}",
+            "value": "5.1kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"98097acf8bfb9d4a\",\"designator\":\"R2\"}"
+        },
+        {
+          "i": 44,
+          "kind": "setname",
+          "tag": "name/U1",
+          "before": {
+            "name": "TP4056_C17702041"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"12a0beca65e89ad5\",\"designator\":\"U1\"}"
+        },
+        {
+          "i": 45,
+          "kind": "setname",
+          "tag": "name/R3",
+          "before": {
+            "name": "={Value}",
+            "value": "10kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"69580f86d2692ecf\",\"designator\":\"R3\"}"
+        },
+        {
+          "i": 46,
+          "kind": "setname",
+          "tag": "name/C1",
+          "before": {
+            "name": "={Value}",
+            "value": "10uF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"29477b97d29f0295\",\"designator\":\"C1\"}"
+        },
+        {
+          "i": 47,
+          "kind": "setname",
+          "tag": "name/C2",
+          "before": {
+            "name": "={Value}",
+            "value": "10uF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"3a5deaa8510cb553\",\"designator\":\"C2\"}"
+        },
+        {
+          "i": 48,
+          "kind": "setname",
+          "tag": "name/J2",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"bea7bed7b2788038\",\"designator\":\"J2\"}"
+        },
+        {
+          "i": 49,
+          "kind": "setname",
+          "tag": "name/D1",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"b55c91857a8467c2\",\"designator\":\"D1\"}"
+        },
+        {
+          "i": 50,
+          "kind": "setname",
+          "tag": "name/R4",
+          "before": {
+            "name": "={Value}",
+            "value": "1kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"7bd4a0dafae2ea3f\",\"designator\":\"R4\"}"
+        },
+        {
+          "i": 51,
+          "kind": "setname",
+          "tag": "name/D2",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"d009bd6ebdf352af\",\"designator\":\"D2\"}"
+        },
+        {
+          "i": 52,
+          "kind": "setname",
+          "tag": "name/R5",
+          "before": {
+            "name": "={Value}",
+            "value": "1kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"5963f8da8ad12496\",\"designator\":\"R5\"}"
+        },
+        {
+          "i": 53,
+          "kind": "setname",
+          "tag": "name/U2",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"171a02826cd7259b\",\"designator\":\"U2\"}"
+        },
+        {
+          "i": 54,
+          "kind": "setname",
+          "tag": "name/R6",
+          "before": {
+            "name": "={Value}",
+            "value": "100kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"8258dff09f88c5c3\",\"designator\":\"R6\"}"
+        },
+        {
+          "i": 55,
+          "kind": "setname",
+          "tag": "name/R7",
+          "before": {
+            "name": "={Value}",
+            "value": "100kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"3c2481f275b822ca\",\"designator\":\"R7\"}"
+        },
+        {
+          "i": 56,
+          "kind": "setname",
+          "tag": "name/C3",
+          "before": {
+            "name": "={Value}",
+            "value": "10uF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"6f3abf17113dddb4\",\"designator\":\"C3\"}"
+        },
+        {
+          "i": 57,
+          "kind": "setname",
+          "tag": "name/C4",
+          "before": {
+            "name": "2F01MC104X3M0D0",
+            "value": "100nF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"3d1f57c34d017399\",\"designator\":\"C4\"}"
+        },
+        {
+          "i": 58,
+          "kind": "setname",
+          "tag": "name/C5",
+          "before": {
+            "name": "CSA0603X7R103K251JT",
+            "value": "10nF"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"f8240a2ac277c594\",\"designator\":\"C5\"}"
+        },
+        {
+          "i": 59,
+          "kind": "setname",
+          "tag": "name/Q1",
+          "before": {
+            "name": "MMBT3904_C2931710"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"ab4cbbab02df22f8\",\"designator\":\"Q1\"}"
+        },
+        {
+          "i": 60,
+          "kind": "setname",
+          "tag": "name/R8",
+          "before": {
+            "name": "={Value}",
+            "value": "1kΩ"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"71d916da4d51db4b\",\"designator\":\"R8\"}"
+        },
+        {
+          "i": 61,
+          "kind": "setname",
+          "tag": "name/D3",
+          "before": {
+            "name": "={Manufacturer Part}"
+          },
+          "ok": true,
+          "value": "{\"primitiveId\":\"23d4b547b7227113\",\"designator\":\"D3\"}"
+        }
+      ],
+      "errors": [],
+      "consistent": {
+        "ok": true,
+        "timeout": false,
+        "startTime": 1796884811556,
+        "endTime": 1796884811651
+      },
+      "persist": {
+        "ok": true,
+        "value": {
+          "notApplicable": true,
+          "waitedMs": 0
+        }
+      }
+    },
+    "verify_first": {
+      "region": {
+        "errors": [],
+        "wireCount": 62,
+        "wireNets": [
+          "VBUS",
+          "VBUS",
+          "CC1",
+          "CC2",
+          "CC1",
+          "CC2",
+          "PROG",
+          "VBUS",
+          "VBAT",
+          "STDBY",
+          "CHRG",
+          "VBUS",
+          "PROG",
+          "VBUS",
+          "VBAT",
+          "VBAT",
+          "CHRG",
+          "LED_CHRG_A",
+          "LED_CHRG_A",
+          "STDBY",
+          "LED_STDBY_A",
+          "LED_STDBY_A",
+          "TIMING",
+          "CV",
+          "TIMING",
+          "DISCH",
+          "DISCH",
+          "DISCH",
+          "TIMING",
+          "TIMING",
+          "CV",
+          "TIMING",
+          "LED_DRV",
+          "LED_DRV",
+          "LED_A",
+          "LED_A",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "GND",
+          "VBUS",
+          "VBUS",
+          "GND",
+          "VBAT",
+          "VBAT",
+          "VBAT",
+          "GND",
+          "VBAT",
+          "GND",
+          "GND",
+          "VBAT",
+          "GND"
+        ],
+        "region": {
+          "total": 178,
+          "stats": {
+            "Text": 4,
+            "Rectangle": 3,
+            "NetFlag": 26,
+            "NetLabel": 62,
+            "Wire": 62,
+            "Component": 21
+          },
+          "wireCount": 62
+        },
+        "drc": {
+          "passed": true,
+          "total": 0,
+          "counts": {},
+          "fatal": 0,
+          "errors": []
+        }
+      },
+      "sch_drc": {
+        "passed": true,
+        "total": 0,
+        "counts": {},
+        "fatal": 0,
+        "errors": []
+      }
+    },
+    "images": [
+      "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-143652.png",
+      "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-143652.svg"
+    ]
+  },
+  "project": "W2B-Rail555-1210-143652",
+  "title": "锂电池 Type-C 充电 555 呼吸灯（模块电源轨版）",
+  "modules": [
+    "① Type-C 输入 + 锂电充电",
+    "② 充电状态指示",
+    "③ 555 呼吸灯核心"
+  ],
+  "net_overrides": {},
+  "layout_warnings": [
+    "J1 符号 70×130mil 超出单元 122×125mil（chg_in）"
+  ],
+  "bom": {
+    "J1": {
+      "primitiveId": "8993ae707e8669ec",
+      "designator": "J1",
+      "lcsc_id": "C165948",
+      "name": "TYPE-C-31-M-12",
+      "value": "TYPE-C-31-M-12",
+      "x": 110,
+      "y": 730,
+      "role": "Type-C 16P 输入"
+    },
+    "R1": {
+      "primitiveId": "89f1b67d86a9b116",
+      "designator": "R1",
+      "lcsc_id": "C269696",
+      "name": "RMC06035.1K5%N",
+      "value": "5.1kΩ",
+      "x": 230,
+      "y": 760,
+      "role": "CC1 5.1k 下拉"
+    },
+    "R2": {
+      "primitiveId": "98097acf8bfb9d4a",
+      "designator": "R2",
+      "lcsc_id": "C269696",
+      "name": "RMC06035.1K5%N",
+      "value": "5.1kΩ",
+      "x": 230,
+      "y": 690,
+      "role": "CC2 5.1k 下拉"
+    },
+    "U1": {
+      "primitiveId": "12a0beca65e89ad5",
+      "designator": "U1",
+      "lcsc_id": "C17702041",
+      "name": "TP4056_C17702041",
+      "value": "TP4056",
+      "x": 350,
+      "y": 730,
+      "role": "TP4056 充电 IC"
+    },
+    "R3": {
+      "primitiveId": "69580f86d2692ecf",
+      "designator": "R3",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 470,
+      "y": 760,
+      "role": "PROG 10k"
+    },
+    "C1": {
+      "primitiveId": "29477b97d29f0295",
+      "designator": "C1",
+      "lcsc_id": "C46867109",
+      "name": "10UF50VC110GL",
+      "value": "10uF/50V",
+      "x": 470,
+      "y": 690,
+      "role": "VCC 滤波 10uF"
+    },
+    "C2": {
+      "primitiveId": "3a5deaa8510cb553",
+      "designator": "C2",
+      "lcsc_id": "C46867109",
+      "name": "10UF50VC110GL",
+      "value": "10uF/50V",
+      "x": 470,
+      "y": 630,
+      "role": "BAT 滤波 10uF"
+    },
+    "J2": {
+      "primitiveId": "bea7bed7b2788038",
+      "designator": "J2",
+      "lcsc_id": "C49009989",
+      "name": "HX-PH2.0-2PWZ-R",
+      "value": "PH2.0 2P",
+      "x": 350,
+      "y": 630,
+      "role": "锂电池接口"
+    },
+    "D1": {
+      "primitiveId": "b55c91857a8467c2",
+      "designator": "D1",
+      "lcsc_id": "C2889166",
+      "name": "EC04-0805QRC/E-AV",
+      "value": "红 LED",
+      "x": 110,
+      "y": 510,
+      "role": "CHRG 充电中 LED"
+    },
+    "R4": {
+      "primitiveId": "7bd4a0dafae2ea3f",
+      "designator": "R4",
+      "lcsc_id": "C5123583",
+      "name": "HoAR0603-1/10W-1KR-0.1%-TCR25",
+      "value": "1kΩ ±0.1%",
+      "x": 230,
+      "y": 510,
+      "role": "CHRG 限流 1k"
+    },
+    "D2": {
+      "primitiveId": "d009bd6ebdf352af",
+      "designator": "D2",
+      "lcsc_id": "C2889166",
+      "name": "EC04-0805QRC/E-AV",
+      "value": "红 LED",
+      "x": 350,
+      "y": 510,
+      "role": "STDBY 充满 LED"
+    },
+    "R5": {
+      "primitiveId": "5963f8da8ad12496",
+      "designator": "R5",
+      "lcsc_id": "C5123583",
+      "name": "HoAR0603-1/10W-1KR-0.1%-TCR25",
+      "value": "1kΩ ±0.1%",
+      "x": 470,
+      "y": 510,
+      "role": "STDBY 限流 1k"
+    },
+    "U2": {
+      "primitiveId": "171a02826cd7259b",
+      "designator": "U2",
+      "lcsc_id": "C3304074",
+      "name": "ICM7555IPA",
+      "value": "ICM7555IPA",
+      "x": 110,
+      "y": 300,
+      "role": "ICM7555 定时器"
+    },
+    "R6": {
+      "primitiveId": "8258dff09f88c5c3",
+      "designator": "R6",
+      "lcsc_id": "C2912579",
+      "name": "HoAR0603-1/10W-100KR-1%-TCR25",
+      "value": "100kΩ ±1%",
+      "x": 230,
+      "y": 360,
+      "role": "定时 R_A 100k"
+    },
+    "R7": {
+      "primitiveId": "3c2481f275b822ca",
+      "designator": "R7",
+      "lcsc_id": "C2912579",
+      "name": "HoAR0603-1/10W-100KR-1%-TCR25",
+      "value": "100kΩ ±1%",
+      "x": 230,
+      "y": 240,
+      "role": "定时 R_B 100k"
+    },
+    "C3": {
+      "primitiveId": "6f3abf17113dddb4",
+      "designator": "C3",
+      "lcsc_id": "C46867109",
+      "name": "10UF50VC110GL",
+      "value": "10uF/50V",
+      "x": 230,
+      "y": 120,
+      "role": "定时电容 10uF"
+    },
+    "C4": {
+      "primitiveId": "3d1f57c34d017399",
+      "designator": "C4",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 350,
+      "y": 360,
+      "role": "555 去耦 100nF"
+    },
+    "C5": {
+      "primitiveId": "f8240a2ac277c594",
+      "designator": "C5",
+      "lcsc_id": "C55554442",
+      "name": "CSA0603X7R103K251JT",
+      "value": "10nF",
+      "x": 350,
+      "y": 240,
+      "role": "CONT 旁路 10nF"
+    },
+    "Q1": {
+      "primitiveId": "ab4cbbab02df22f8",
+      "designator": "Q1",
+      "lcsc_id": "C2931710",
+      "name": "MMBT3904",
+      "value": "MMBT3904",
+      "x": 470,
+      "y": 360,
+      "role": "射随器缓冲"
+    },
+    "R8": {
+      "primitiveId": "71d916da4d51db4b",
+      "designator": "R8",
+      "lcsc_id": "C5123583",
+      "name": "HoAR0603-1/10W-1KR-0.1%-TCR25",
+      "value": "1kΩ ±0.1%",
+      "x": 470,
+      "y": 240,
+      "role": "LED 限流 1k"
+    },
+    "D3": {
+      "primitiveId": "23d4b547b7227113",
+      "designator": "D3",
+      "lcsc_id": "C2889166",
+      "name": "EC04-0805QRC/E-AV",
+      "value": "红 LED",
+      "x": 470,
+      "y": 120,
+      "role": "呼吸 LED"
+    }
+  },
+  "pin_tables": {
+    "J1": [
+      [
+        "A1B12",
+        "GND",
+        "left"
+      ],
+      [
+        "A4B9",
+        "VBUS",
+        "left"
+      ],
+      [
+        "B8",
+        "SBU2",
+        "left"
+      ],
+      [
+        "A5",
+        "CC1",
+        "left"
+      ],
+      [
+        "B7",
+        "DN2",
+        "left"
+      ],
+      [
+        "A6",
+        "DP1",
+        "left"
+      ],
+      [
+        "A7",
+        "DN1",
+        "left"
+      ],
+      [
+        "B6",
+        "DP2",
+        "left"
+      ],
+      [
+        "A8",
+        "SBU1",
+        "left"
+      ],
+      [
+        "B5",
+        "CC2",
+        "left"
+      ],
+      [
+        "B4A9",
+        "VBUS",
+        "left"
+      ],
+      [
+        "B1A12",
+        "GND",
+        "left"
+      ],
+      [
+        "4",
+        "EH",
+        "right"
+      ],
+      [
+        "3",
+        "EH",
+        "right"
+      ],
+      [
+        "2",
+        "EH",
+        "right"
+      ],
+      [
+        "1",
+        "EH",
+        "right"
+      ]
+    ],
+    "R1": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "R2": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "U1": [
+      [
+        "1",
+        "NC",
+        "left"
+      ],
+      [
+        "2",
+        "PROG",
+        "left"
+      ],
+      [
+        "3",
+        "GND",
+        "left"
+      ],
+      [
+        "4",
+        "VCC",
+        "left"
+      ],
+      [
+        "5",
+        "BAT",
+        "right"
+      ],
+      [
+        "6",
+        "STDBY",
+        "right"
+      ],
+      [
+        "7",
+        "CHRG",
+        "right"
+      ],
+      [
+        "8",
+        "CE",
+        "right"
+      ],
+      [
+        "9",
+        "EP",
+        "top"
+      ]
+    ],
+    "R3": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "C1": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "C2": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "J2": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "left"
+      ]
+    ],
+    "D1": [
+      [
+        "1",
+        "-",
+        "left"
+      ],
+      [
+        "2",
+        "+",
+        "right"
+      ]
+    ],
+    "R4": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "D2": [
+      [
+        "1",
+        "-",
+        "left"
+      ],
+      [
+        "2",
+        "+",
+        "right"
+      ]
+    ],
+    "R5": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "U2": [
+      [
+        "8",
+        "V+",
+        "right"
+      ],
+      [
+        "7",
+        "DIS",
+        "right"
+      ],
+      [
+        "6",
+        "THR",
+        "right"
+      ],
+      [
+        "5",
+        "CV",
+        "right"
+      ],
+      [
+        "4",
+        "RST#",
+        "left"
+      ],
+      [
+        "3",
+        "OUT",
+        "left"
+      ],
+      [
+        "2",
+        "TRI#",
+        "left"
+      ],
+      [
+        "1",
+        "GND",
+        "left"
+      ]
+    ],
+    "R6": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "R7": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "C3": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "C4": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "C5": [
+      [
+        "1",
+        "1",
+        "left"
+      ],
+      [
+        "2",
+        "2",
+        "right"
+      ]
+    ],
+    "Q1": [
+      [
+        "3",
+        "C",
+        "top"
+      ],
+      [
+        "1",
+        "B",
+        "left"
+      ],
+      [
+        "2",
+        "E",
+        "bottom"
+      ]
+    ],
+    "R8": [
+      [
+        "2",
+        "2",
+        "right"
+      ],
+      [
+        "1",
+        "1",
+        "left"
+      ]
+    ],
+    "D3": [
+      [
+        "1",
+        "-",
+        "left"
+      ],
+      [
+        "2",
+        "+",
+        "right"
+      ]
+    ]
+  },
+  "stubs": [
+    {
+      "ref": "J1",
+      "pin": "A4B9",
+      "net": "VBUS",
+      "net_on_wire": "VBUS",
+      "net_by_symbol": false,
+      "line": [
+        [
+          75.0,
+          775.0
+        ],
+        [
+          50,
+          775.0
+        ]
+      ]
+    },
+    {
+      "ref": "J1",
+      "pin": "B4A9",
+      "net": "VBUS",
+      "net_on_wire": "VBUS",
+      "net_by_symbol": false,
+      "line": [
+        [
+          75.0,
+          685.0
+        ],
+        [
+          60,
+          685.0
+        ]
+      ]
+    },
+    {
+      "ref": "J1",
+      "pin": "A5",
+      "net": "CC1",
+      "net_on_wire": "CC1",
+      "net_by_symbol": false,
+      "line": [
+        [
+          75.0,
+          755.0
+        ],
+        [
+          50,
+          755.0
+        ]
+      ]
+    },
+    {
+      "ref": "J1",
+      "pin": "B5",
+      "net": "CC2",
+      "net_on_wire": "CC2",
+      "net_by_symbol": false,
+      "line": [
+        [
+          75.0,
+          695.0
+        ],
+        [
+          60,
+          695.0
+        ]
+      ]
+    },
+    {
+      "ref": "R1",
+      "pin": "1",
+      "net": "CC1",
+      "net_on_wire": "CC1",
+      "net_by_symbol": false,
+      "line": [
+        [
+          210.0,
+          760.0
+        ],
+        [
+          170,
+          760.0
+        ]
+      ]
+    },
+    {
+      "ref": "R2",
+      "pin": "1",
+      "net": "CC2",
+      "net_on_wire": "CC2",
+      "net_by_symbol": false,
+      "line": [
+        [
+          210.0,
+          690.0
+        ],
+        [
+          170,
+          690.0
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "2",
+      "net": "PROG",
+      "net_on_wire": "PROG",
+      "net_by_symbol": false,
+      "line": [
+        [
+          305.0,
+          725.0
+        ],
+        [
+          300,
+          725.0
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "4",
+      "net": "VBUS",
+      "net_on_wire": "VBUS",
+      "net_by_symbol": false,
+      "line": [
+        [
+          305.0,
+          745.0
+        ],
+        [
+          300,
+          745.0
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "5",
+      "net": "VBAT",
+      "net_on_wire": "VBAT",
+      "net_by_symbol": false,
+      "line": [
+        [
+          395.0,
+          715.0
+        ],
+        [
+          400,
+          715.0
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "6",
+      "net": "STDBY",
+      "net_on_wire": "STDBY",
+      "net_by_symbol": false,
+      "line": [
+        [
+          395.0,
+          725.0
+        ],
+        [
+          400,
+          725.0
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "7",
+      "net": "CHRG",
+      "net_on_wire": "CHRG",
+      "net_by_symbol": false,
+      "line": [
+        [
+          395.0,
+          735.0
+        ],
+        [
+          400,
+          735.0
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "8",
+      "net": "VBUS",
+      "net_on_wire": "VBUS",
+      "net_by_symbol": false,
+      "line": [
+        [
+          395.0,
+          745.0
+        ],
+        [
+          400,
+          745.0
+        ]
+      ]
+    },
+    {
+      "ref": "R3",
+      "pin": "1",
+      "net": "PROG",
+      "net_on_wire": "PROG",
+      "net_by_symbol": false,
+      "line": [
+        [
+          450.0,
+          760.0
+        ],
+        [
+          410,
+          760.0
+        ]
+      ]
+    },
+    {
+      "ref": "C1",
+      "pin": "1",
+      "net": "VBUS",
+      "net_on_wire": "VBUS",
+      "net_by_symbol": false,
+      "line": [
+        [
+          450.0,
+          690.0
+        ],
+        [
+          420,
+          690.0
+        ]
+      ]
+    },
+    {
+      "ref": "C2",
+      "pin": "1",
+      "net": "VBAT",
+      "net_on_wire": "VBAT",
+      "net_by_symbol": false,
+      "line": [
+        [
+          450.0,
+          630.0
+        ],
+        [
+          420,
+          630.0
+        ]
+      ]
+    },
+    {
+      "ref": "J2",
+      "pin": "1",
+      "net": "VBAT",
+      "net_on_wire": "VBAT",
+      "net_by_symbol": false,
+      "line": [
+        [
+          330.0,
+          635.0
+        ],
+        [
+          290,
+          635.0
+        ]
+      ]
+    },
+    {
+      "ref": "D1",
+      "pin": "1",
+      "net": "CHRG",
+      "net_on_wire": "CHRG",
+      "net_by_symbol": false,
+      "line": [
+        [
+          90.0,
+          510.0
+        ],
+        [
+          50,
+          510.0
+        ]
+      ]
+    },
+    {
+      "ref": "D1",
+      "pin": "2",
+      "net": "LED_CHRG_A",
+      "net_on_wire": "LED_CHRG_A",
+      "net_by_symbol": false,
+      "line": [
+        [
+          130.0,
+          510.0
+        ],
+        [
+          170,
+          510.0
+        ]
+      ]
+    },
+    {
+      "ref": "R4",
+      "pin": "2",
+      "net": "LED_CHRG_A",
+      "net_on_wire": "LED_CHRG_A",
+      "net_by_symbol": false,
+      "line": [
+        [
+          250.0,
+          510.0
+        ],
+        [
+          290,
+          510.0
+        ]
+      ]
+    },
+    {
+      "ref": "D2",
+      "pin": "1",
+      "net": "STDBY",
+      "net_on_wire": "STDBY",
+      "net_by_symbol": false,
+      "line": [
+        [
+          330.0,
+          510.0
+        ],
+        [
+          290,
+          510.0
+        ]
+      ]
+    },
+    {
+      "ref": "D2",
+      "pin": "2",
+      "net": "LED_STDBY_A",
+      "net_on_wire": "LED_STDBY_A",
+      "net_by_symbol": false,
+      "line": [
+        [
+          370.0,
+          510.0
+        ],
+        [
+          410,
+          510.0
+        ]
+      ]
+    },
+    {
+      "ref": "R5",
+      "pin": "2",
+      "net": "LED_STDBY_A",
+      "net_on_wire": "LED_STDBY_A",
+      "net_by_symbol": false,
+      "line": [
+        [
+          490.0,
+          510.0
+        ],
+        [
+          530,
+          510.0
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "2",
+      "net": "TIMING",
+      "net_on_wire": "TIMING",
+      "net_by_symbol": false,
+      "line": [
+        [
+          60.0,
+          310.0
+        ],
+        [
+          50,
+          310.0
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "5",
+      "net": "CV",
+      "net_on_wire": "CV",
+      "net_by_symbol": false,
+      "line": [
+        [
+          150.0,
+          290.0
+        ],
+        [
+          160,
+          290.0
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "6",
+      "net": "TIMING",
+      "net_on_wire": "TIMING",
+      "net_by_symbol": false,
+      "line": [
+        [
+          150.0,
+          300.0
+        ],
+        [
+          160,
+          300.0
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "7",
+      "net": "DISCH",
+      "net_on_wire": "DISCH",
+      "net_by_symbol": false,
+      "line": [
+        [
+          150.0,
+          310.0
+        ],
+        [
+          160,
+          310.0
+        ]
+      ]
+    },
+    {
+      "ref": "R6",
+      "pin": "2",
+      "net": "DISCH",
+      "net_on_wire": "DISCH",
+      "net_by_symbol": false,
+      "line": [
+        [
+          250.0,
+          360.0
+        ],
+        [
+          290,
+          360.0
+        ]
+      ]
+    },
+    {
+      "ref": "R7",
+      "pin": "1",
+      "net": "DISCH",
+      "net_on_wire": "DISCH",
+      "net_by_symbol": false,
+      "line": [
+        [
+          210.0,
+          240.0
+        ],
+        [
+          170,
+          240.0
+        ]
+      ]
+    },
+    {
+      "ref": "R7",
+      "pin": "2",
+      "net": "TIMING",
+      "net_on_wire": "TIMING",
+      "net_by_symbol": false,
+      "line": [
+        [
+          250.0,
+          240.0
+        ],
+        [
+          290,
+          240.0
+        ]
+      ]
+    },
+    {
+      "ref": "C3",
+      "pin": "1",
+      "net": "TIMING",
+      "net_on_wire": "TIMING",
+      "net_by_symbol": false,
+      "line": [
+        [
+          210.0,
+          120.0
+        ],
+        [
+          180,
+          120.0
+        ]
+      ]
+    },
+    {
+      "ref": "C5",
+      "pin": "1",
+      "net": "CV",
+      "net_on_wire": "CV",
+      "net_by_symbol": false,
+      "line": [
+        [
+          330.0,
+          240.0
+        ],
+        [
+          290,
+          240.0
+        ]
+      ]
+    },
+    {
+      "ref": "Q1",
+      "pin": "1",
+      "net": "TIMING",
+      "net_on_wire": "TIMING",
+      "net_by_symbol": false,
+      "line": [
+        [
+          460.0,
+          360.0
+        ],
+        [
+          430,
+          360.0
+        ]
+      ]
+    },
+    {
+      "ref": "Q1",
+      "pin": "2",
+      "net": "LED_DRV",
+      "net_on_wire": "LED_DRV",
+      "net_by_symbol": false,
+      "line": [
+        [
+          480.0,
+          340.0
+        ],
+        [
+          480.0,
+          300
+        ]
+      ]
+    },
+    {
+      "ref": "R8",
+      "pin": "1",
+      "net": "LED_DRV",
+      "net_on_wire": "LED_DRV",
+      "net_by_symbol": false,
+      "line": [
+        [
+          450.0,
+          240.0
+        ],
+        [
+          410,
+          240.0
+        ]
+      ]
+    },
+    {
+      "ref": "R8",
+      "pin": "2",
+      "net": "LED_A",
+      "net_on_wire": "LED_A",
+      "net_by_symbol": false,
+      "line": [
+        [
+          490.0,
+          240.0
+        ],
+        [
+          530,
+          240.0
+        ]
+      ]
+    },
+    {
+      "ref": "D3",
+      "pin": "2",
+      "net": "LED_A",
+      "net_on_wire": "LED_A",
+      "net_by_symbol": false,
+      "line": [
+        [
+          490.0,
+          120.0
+        ],
+        [
+          530,
+          120.0
+        ]
+      ]
+    },
+    {
+      "ref": "J1",
+      "pin": "A1B12",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          75.0,
+          785.0
+        ],
+        [
+          75.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "J1",
+      "pin": "B1A12",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          75.0,
+          675.0
+        ],
+        [
+          75.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "J1",
+      "pin": "1",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          145.0,
+          675.0
+        ],
+        [
+          145.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "J1",
+      "pin": "2",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          145.0,
+          685.0
+        ],
+        [
+          145.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "J1",
+      "pin": "3",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          145.0,
+          695.0
+        ],
+        [
+          145.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "J1",
+      "pin": "4",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          145.0,
+          705.0
+        ],
+        [
+          145.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "R1",
+      "pin": "2",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          250.0,
+          760.0
+        ],
+        [
+          250.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "R2",
+      "pin": "2",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          250.0,
+          690.0
+        ],
+        [
+          250.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "3",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          305.0,
+          715.0
+        ],
+        [
+          305.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "U1",
+      "pin": "9",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          350.0,
+          765.0
+        ],
+        [
+          350.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "R3",
+      "pin": "2",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          490.0,
+          760.0
+        ],
+        [
+          490.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "C1",
+      "pin": "2",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          490.0,
+          690.0
+        ],
+        [
+          490.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "C2",
+      "pin": "2",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          490.0,
+          630.0
+        ],
+        [
+          490.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "J2",
+      "pin": "2",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          330.0,
+          625.0
+        ],
+        [
+          330.0,
+          580
+        ]
+      ]
+    },
+    {
+      "ref": "R4",
+      "pin": "1",
+      "net": "VBUS",
+      "net_on_wire": "VBUS",
+      "net_by_symbol": true,
+      "line": [
+        [
+          210.0,
+          510.0
+        ],
+        [
+          210.0,
+          590
+        ]
+      ]
+    },
+    {
+      "ref": "R5",
+      "pin": "1",
+      "net": "VBUS",
+      "net_on_wire": "VBUS",
+      "net_by_symbol": true,
+      "line": [
+        [
+          450.0,
+          510.0
+        ],
+        [
+          450.0,
+          590
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "1",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          60.0,
+          320.0
+        ],
+        [
+          60.0,
+          40
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "4",
+      "net": "VBAT",
+      "net_on_wire": "VBAT",
+      "net_by_symbol": true,
+      "line": [
+        [
+          60.0,
+          290.0
+        ],
+        [
+          60.0,
+          460
+        ]
+      ]
+    },
+    {
+      "ref": "U2",
+      "pin": "8",
+      "net": "VBAT",
+      "net_on_wire": "VBAT",
+      "net_by_symbol": true,
+      "line": [
+        [
+          150.0,
+          320.0
+        ],
+        [
+          150.0,
+          460
+        ]
+      ]
+    },
+    {
+      "ref": "R6",
+      "pin": "1",
+      "net": "VBAT",
+      "net_on_wire": "VBAT",
+      "net_by_symbol": true,
+      "line": [
+        [
+          210.0,
+          360.0
+        ],
+        [
+          210.0,
+          460
+        ]
+      ]
+    },
+    {
+      "ref": "C3",
+      "pin": "2",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          250.0,
+          120.0
+        ],
+        [
+          250.0,
+          40
+        ]
+      ]
+    },
+    {
+      "ref": "C4",
+      "pin": "1",
+      "net": "VBAT",
+      "net_on_wire": "VBAT",
+      "net_by_symbol": true,
+      "line": [
+        [
+          330.0,
+          360.0
+        ],
+        [
+          330.0,
+          460
+        ]
+      ]
+    },
+    {
+      "ref": "C4",
+      "pin": "2",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          370.0,
+          360.0
+        ],
+        [
+          370.0,
+          40
+        ]
+      ]
+    },
+    {
+      "ref": "C5",
+      "pin": "2",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          370.0,
+          240.0
+        ],
+        [
+          370.0,
+          40
+        ]
+      ]
+    },
+    {
+      "ref": "Q1",
+      "pin": "3",
+      "net": "VBAT",
+      "net_on_wire": "VBAT",
+      "net_by_symbol": true,
+      "line": [
+        [
+          480.0,
+          380.0
+        ],
+        [
+          480.0,
+          460
+        ]
+      ]
+    },
+    {
+      "ref": "D3",
+      "pin": "1",
+      "net": "GND",
+      "net_on_wire": "GND",
+      "net_by_symbol": true,
+      "line": [
+        [
+          450.0,
+          120.0
+        ],
+        [
+          450.0,
+          40
+        ]
+      ]
+    }
+  ],
+  "netlist_audit": {
+    "components": 21,
+    "total_pins": 70,
+    "pins_without_net": [],
+    "nc_confirmed": [
+      "J1.B8",
+      "J1.B7",
+      "J1.A6",
+      "J1.A7",
+      "J1.B6",
+      "J1.A8",
+      "U1.1",
+      "U2.3"
+    ],
+    "net_names": [
+      "CC1",
+      "CC2",
+      "CHRG",
+      "CV",
+      "DISCH",
+      "GND",
+      "LED_A",
+      "LED_CHRG_A",
+      "LED_DRV",
+      "LED_STDBY_A",
+      "PROG",
+      "STDBY",
+      "TIMING",
+      "VBAT",
+      "VBUS"
+    ],
+    "by_component": {
+      "J1": {
+        "1": "GND",
+        "2": "GND",
+        "3": "GND",
+        "4": "GND",
+        "A1B12": "GND",
+        "A4B9": "VBUS",
+        "B8": "",
+        "A5": "CC1",
+        "B7": "",
+        "A6": "",
+        "A7": "",
+        "B6": "",
+        "A8": "",
+        "B5": "CC2",
+        "B4A9": "VBUS",
+        "B1A12": "GND"
+      },
+      "R1": {
+        "1": "CC1",
+        "2": "GND"
+      },
+      "R2": {
+        "1": "CC2",
+        "2": "GND"
+      },
+      "U1": {
+        "1": "",
+        "2": "PROG",
+        "3": "GND",
+        "4": "VBUS",
+        "5": "VBAT",
+        "6": "STDBY",
+        "7": "CHRG",
+        "8": "VBUS",
+        "9": "GND"
+      },
+      "R3": {
+        "1": "PROG",
+        "2": "GND"
+      },
+      "C1": {
+        "1": "VBUS",
+        "2": "GND"
+      },
+      "C2": {
+        "1": "VBAT",
+        "2": "GND"
+      },
+      "J2": {
+        "1": "VBAT",
+        "2": "GND"
+      },
+      "D1": {
+        "1": "CHRG",
+        "2": "LED_CHRG_A"
+      },
+      "R4": {
+        "1": "VBUS",
+        "2": "LED_CHRG_A"
+      },
+      "D2": {
+        "1": "STDBY",
+        "2": "LED_STDBY_A"
+      },
+      "R5": {
+        "1": "VBUS",
+        "2": "LED_STDBY_A"
+      },
+      "U2": {
+        "1": "GND",
+        "2": "TIMING",
+        "3": "",
+        "4": "VBAT",
+        "5": "CV",
+        "6": "TIMING",
+        "7": "DISCH",
+        "8": "VBAT"
+      },
+      "R6": {
+        "1": "VBAT",
+        "2": "DISCH"
+      },
+      "R7": {
+        "1": "DISCH",
+        "2": "TIMING"
+      },
+      "C3": {
+        "1": "TIMING",
+        "2": "GND"
+      },
+      "C4": {
+        "1": "VBAT",
+        "2": "GND"
+      },
+      "C5": {
+        "1": "CV",
+        "2": "GND"
+      },
+      "Q1": {
+        "1": "TIMING",
+        "2": "LED_DRV",
+        "3": "VBAT"
+      },
+      "R8": {
+        "1": "LED_DRV",
+        "2": "LED_A"
+      },
+      "D3": {
+        "1": "GND",
+        "2": "LED_A"
+      }
+    }
+  },
+  "closure_audit": {
+    "ok": true,
+    "min_endpoints": 2,
+    "net_count": 15,
+    "checks": [
+      {
+        "kind": "endpoints",
+        "net": "CC1",
+        "endpoints": 2,
+        "ok": true,
+        "pins": [
+          "J1.A5",
+          "R1.1"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "CC2",
+        "endpoints": 2,
+        "ok": true,
+        "pins": [
+          "J1.B5",
+          "R2.1"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "CHRG",
+        "endpoints": 2,
+        "ok": true,
+        "pins": [
+          "U1.7",
+          "D1.1"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "CV",
+        "endpoints": 2,
+        "ok": true,
+        "pins": [
+          "U2.5",
+          "C5.1"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "DISCH",
+        "endpoints": 3,
+        "ok": true,
+        "pins": [
+          "U2.7",
+          "R6.2",
+          "R7.1"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "GND",
+        "endpoints": 19,
+        "ok": true,
+        "pins": [
+          "J1.1",
+          "J1.2",
+          "J1.3",
+          "J1.4",
+          "J1.A1B12",
+          "J1.B1A12",
+          "R1.2",
+          "R2.2"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "LED_A",
+        "endpoints": 2,
+        "ok": true,
+        "pins": [
+          "R8.2",
+          "D3.2"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "LED_CHRG_A",
+        "endpoints": 2,
+        "ok": true,
+        "pins": [
+          "D1.2",
+          "R4.2"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "LED_DRV",
+        "endpoints": 2,
+        "ok": true,
+        "pins": [
+          "Q1.2",
+          "R8.1"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "LED_STDBY_A",
+        "endpoints": 2,
+        "ok": true,
+        "pins": [
+          "D2.2",
+          "R5.2"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "PROG",
+        "endpoints": 2,
+        "ok": true,
+        "pins": [
+          "U1.2",
+          "R3.1"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "STDBY",
+        "endpoints": 2,
+        "ok": true,
+        "pins": [
+          "U1.6",
+          "D2.1"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "TIMING",
+        "endpoints": 5,
+        "ok": true,
+        "pins": [
+          "U2.2",
+          "U2.6",
+          "R7.2",
+          "C3.1",
+          "Q1.1"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "VBAT",
+        "endpoints": 8,
+        "ok": true,
+        "pins": [
+          "U1.5",
+          "C2.1",
+          "J2.1",
+          "U2.4",
+          "U2.8",
+          "R6.1",
+          "C4.1",
+          "Q1.3"
+        ]
+      },
+      {
+        "kind": "endpoints",
+        "net": "VBUS",
+        "endpoints": 7,
+        "ok": true,
+        "pins": [
+          "J1.A4B9",
+          "J1.B4A9",
+          "U1.4",
+          "U1.8",
+          "C1.1",
+          "R4.1",
+          "R5.1"
+        ]
+      }
+    ],
+    "violations": [],
+    "net_endpoints": {
+      "CC1": 2,
+      "CC2": 2,
+      "CHRG": 2,
+      "CV": 2,
+      "DISCH": 3,
+      "GND": 19,
+      "LED_A": 2,
+      "LED_CHRG_A": 2,
+      "LED_DRV": 2,
+      "LED_STDBY_A": 2,
+      "PROG": 2,
+      "STDBY": 2,
+      "TIMING": 5,
+      "VBAT": 8,
+      "VBUS": 7
+    }
+  },
+  "overlaps": {
+    "ok": true,
+    "count": 0,
+    "checkedCount": 21,
+    "pageUuid": "8145d24715087610",
+    "pairs": []
+  },
+  "verdict": {
+    "ok": true,
+    "closure_ok": true,
+    "closure_violations": [],
+    "net_endpoints": {
+      "CC1": 2,
+      "CC2": 2,
+      "CHRG": 2,
+      "CV": 2,
+      "DISCH": 3,
+      "GND": 19,
+      "LED_A": 2,
+      "LED_CHRG_A": 2,
+      "LED_DRV": 2,
+      "LED_STDBY_A": 2,
+      "PROG": 2,
+      "STDBY": 2,
+      "TIMING": 5,
+      "VBAT": 8,
+      "VBUS": 7
+    },
+    "overlap_ok": true,
+    "overlap_count": 0,
+    "overlap_checked": 21,
+    "overlap_pairs": [],
+    "project": "W2B-Rail555-1210-143652",
+    "projectUuid": "bd47c8203a684c4881bf7c7205b49eee",
+    "session": "7728e081-1fef-4c85-94bf-e99caee1a72e",
+    "components": 21,
+    "stubs": 62,
+    "decorate_ops": 62,
+    "decorate_failed": 0,
+    "nc_x": 8,
+    "nc_pins": [
+      "J1.B8",
+      "J1.B7",
+      "J1.A6",
+      "J1.A7",
+      "J1.B6",
+      "J1.A8",
+      "U1.1",
+      "U2.3"
+    ],
+    "nc_confirmed": [
+      "J1.B8",
+      "J1.B7",
+      "J1.A6",
+      "J1.A7",
+      "J1.B6",
+      "J1.A8",
+      "U1.1",
+      "U2.3"
+    ],
+    "power_flags": 7,
+    "ground_flags": 19,
+    "symbols": 26,
+    "symbols_skipped": 0,
+    "rails": 4,
+    "rail_drops": 26,
+    "net_by_symbol": 0,
+    "flag_skipped": [],
+    "interface_nets": 6,
+    "unresolved_pins": [],
+    "region": {
+      "total": 178,
+      "stats": {
+        "Text": 4,
+        "Rectangle": 3,
+        "NetFlag": 26,
+        "NetLabel": 62,
+        "Wire": 62,
+        "Component": 21
+      },
+      "wireCount": 62
+    },
+    "sch_drc": {
+      "passed": true,
+      "total": 0,
+      "fatal": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "net_names": [
+      "CC1",
+      "CC2",
+      "CHRG",
+      "CV",
+      "DISCH",
+      "GND",
+      "LED_A",
+      "LED_CHRG_A",
+      "LED_DRV",
+      "LED_STDBY_A",
+      "PROG",
+      "STDBY",
+      "TIMING",
+      "VBAT",
+      "VBUS"
+    ],
+    "pins_without_net": [],
+    "total_pins": 70,
+    "files": [
+      "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-143652.png",
+      "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1210-143652.svg"
+    ]
+  }
+}

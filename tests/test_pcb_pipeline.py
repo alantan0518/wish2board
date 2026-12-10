@@ -135,14 +135,17 @@ def test_finalize_schematic_runs_persist_gate():
         assert gates["last_persist"]["ok"] is False
 
 
-def test_add_wire_js_uses_canvas_api():
-    """add_wire 必须用画布级 sch_PrimitiveWire.create（Source 版不持久化，12-10 定案）。"""
+def test_add_wire_js_dual_write():
+    """add_wire 双写模式（12-10 定案）：Source add（网表/电气权威）+ 画布 create
+    （持久化）。画布版不传 net（不进网表连接关系，避免吞线与网名渲染）。"""
     js = (JS_DIR / "add_wire.js").read_text(encoding="utf-8")
-    assert "sch_PrimitiveWire.create" in js
-    assert "sch_SourcePrimitiveWire.add" not in js.replace(
-        "为什么弃用 sch_SourcePrimitiveWire.add", "").replace(
-        "该 API 写入不持久化", ""), "Source 版只允许出现在注释说明里"
+    assert "sch_SourcePrimitiveWire.add" in js, "Source 层（网表权威）必须存在"
+    assert "sch_PrimitiveWire.create" in js, "画布层（持久化）必须存在"
     assert "pageUuid" in js, "画布 API 需图页激活"
+    # 画布段不传 net：create 调用的第二参数必须为 null/缺省
+    import re
+    m = re.search(r"sch_PrimitiveWire\.create\(\[\[seg\]\]\)", js)
+    assert m, "画布 create 必须不带 net 参数"
 
 
 def test_verify_persist_js_is_readonly():

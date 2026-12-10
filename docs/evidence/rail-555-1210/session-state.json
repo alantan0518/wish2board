@@ -1,0 +1,238 @@
+{
+  "session": "7728e081-1fef-4c85-94bf-e99caee1a72e",
+  "project": {
+    "uuid": "bd47c8203a684c4881bf7c7205b49eee",
+    "name": "W2B-Rail555-1210-143652"
+  },
+  "schematic": {
+    "uuid": "a37084bb7fc3a56c",
+    "name": "Schematic1",
+    "page": "P1"
+  },
+  "pcb": {
+    "uuid": "28f85aa881ec6b28",
+    "board": "Board1"
+  },
+  "placed_components": [
+    {
+      "primitiveId": "8993ae707e8669ec",
+      "designator": "J1",
+      "lcsc_id": "C165948",
+      "name": "TYPE-C-31-M-12",
+      "value": "TYPE-C-31-M-12",
+      "x": 110,
+      "y": 730,
+      "role": "Type-C 16P 输入"
+    },
+    {
+      "primitiveId": "89f1b67d86a9b116",
+      "designator": "R1",
+      "lcsc_id": "C269696",
+      "name": "RMC06035.1K5%N",
+      "value": "5.1kΩ",
+      "x": 230,
+      "y": 760,
+      "role": "CC1 5.1k 下拉"
+    },
+    {
+      "primitiveId": "98097acf8bfb9d4a",
+      "designator": "R2",
+      "lcsc_id": "C269696",
+      "name": "RMC06035.1K5%N",
+      "value": "5.1kΩ",
+      "x": 230,
+      "y": 690,
+      "role": "CC2 5.1k 下拉"
+    },
+    {
+      "primitiveId": "12a0beca65e89ad5",
+      "designator": "U1",
+      "lcsc_id": "C17702041",
+      "name": "TP4056_C17702041",
+      "value": "TP4056",
+      "x": 350,
+      "y": 730,
+      "role": "TP4056 充电 IC"
+    },
+    {
+      "primitiveId": "69580f86d2692ecf",
+      "designator": "R3",
+      "lcsc_id": "C5123581",
+      "name": "HoAR0603-1/10W-10KR-0.1%-TCR25",
+      "value": "10kΩ ±0.1%",
+      "x": 470,
+      "y": 760,
+      "role": "PROG 10k"
+    },
+    {
+      "primitiveId": "29477b97d29f0295",
+      "designator": "C1",
+      "lcsc_id": "C46867109",
+      "name": "10UF50VC110GL",
+      "value": "10uF/50V",
+      "x": 470,
+      "y": 690,
+      "role": "VCC 滤波 10uF"
+    },
+    {
+      "primitiveId": "3a5deaa8510cb553",
+      "designator": "C2",
+      "lcsc_id": "C46867109",
+      "name": "10UF50VC110GL",
+      "value": "10uF/50V",
+      "x": 470,
+      "y": 630,
+      "role": "BAT 滤波 10uF"
+    },
+    {
+      "primitiveId": "bea7bed7b2788038",
+      "designator": "J2",
+      "lcsc_id": "C49009989",
+      "name": "HX-PH2.0-2PWZ-R",
+      "value": "PH2.0 2P",
+      "x": 350,
+      "y": 630,
+      "role": "锂电池接口"
+    },
+    {
+      "primitiveId": "b55c91857a8467c2",
+      "designator": "D1",
+      "lcsc_id": "C2889166",
+      "name": "EC04-0805QRC/E-AV",
+      "value": "红 LED",
+      "x": 110,
+      "y": 510,
+      "role": "CHRG 充电中 LED"
+    },
+    {
+      "primitiveId": "7bd4a0dafae2ea3f",
+      "designator": "R4",
+      "lcsc_id": "C5123583",
+      "name": "HoAR0603-1/10W-1KR-0.1%-TCR25",
+      "value": "1kΩ ±0.1%",
+      "x": 230,
+      "y": 510,
+      "role": "CHRG 限流 1k"
+    },
+    {
+      "primitiveId": "d009bd6ebdf352af",
+      "designator": "D2",
+      "lcsc_id": "C2889166",
+      "name": "EC04-0805QRC/E-AV",
+      "value": "红 LED",
+      "x": 350,
+      "y": 510,
+      "role": "STDBY 充满 LED"
+    },
+    {
+      "primitiveId": "5963f8da8ad12496",
+      "designator": "R5",
+      "lcsc_id": "C5123583",
+      "name": "HoAR0603-1/10W-1KR-0.1%-TCR25",
+      "value": "1kΩ ±0.1%",
+      "x": 470,
+      "y": 510,
+      "role": "STDBY 限流 1k"
+    },
+    {
+      "primitiveId": "171a02826cd7259b",
+      "designator": "U2",
+      "lcsc_id": "C3304074",
+      "name": "ICM7555IPA",
+      "value": "ICM7555IPA",
+      "x": 110,
+      "y": 300,
+      "role": "ICM7555 定时器"
+    },
+    {
+      "primitiveId": "8258dff09f88c5c3",
+      "designator": "R6",
+      "lcsc_id": "C2912579",
+      "name": "HoAR0603-1/10W-100KR-1%-TCR25",
+      "value": "100kΩ ±1%",
+      "x": 230,
+      "y": 360,
+      "role": "定时 R_A 100k"
+    },
+    {
+      "primitiveId": "3c2481f275b822ca",
+      "designator": "R7",
+      "lcsc_id": "C2912579",
+      "name": "HoAR0603-1/10W-100KR-1%-TCR25",
+      "value": "100kΩ ±1%",
+      "x": 230,
+      "y": 240,
+      "role": "定时 R_B 100k"
+    },
+    {
+      "primitiveId": "6f3abf17113dddb4",
+      "designator": "C3",
+      "lcsc_id": "C46867109",
+      "name": "10UF50VC110GL",
+      "value": "10uF/50V",
+      "x": 230,
+      "y": 120,
+      "role": "定时电容 10uF"
+    },
+    {
+      "primitiveId": "3d1f57c34d017399",
+      "designator": "C4",
+      "lcsc_id": "C56174830",
+      "name": "2F01MC104X3M0D0",
+      "value": "100nF",
+      "x": 350,
+      "y": 360,
+      "role": "555 去耦 100nF"
+    },
+    {
+      "primitiveId": "f8240a2ac277c594",
+      "designator": "C5",
+      "lcsc_id": "C55554442",
+      "name": "CSA0603X7R103K251JT",
+      "value": "10nF",
+      "x": 350,
+      "y": 240,
+      "role": "CONT 旁路 10nF"
+    },
+    {
+      "primitiveId": "ab4cbbab02df22f8",
+      "designator": "Q1",
+      "lcsc_id": "C2931710",
+      "name": "MMBT3904",
+      "value": "MMBT3904",
+      "x": 470,
+      "y": 360,
+      "role": "射随器缓冲"
+    },
+    {
+      "primitiveId": "71d916da4d51db4b",
+      "designator": "R8",
+      "lcsc_id": "C5123583",
+      "name": "HoAR0603-1/10W-1KR-0.1%-TCR25",
+      "value": "1kΩ ±0.1%",
+      "x": 470,
+      "y": 240,
+      "role": "LED 限流 1k"
+    },
+    {
+      "primitiveId": "23d4b547b7227113",
+      "designator": "D3",
+      "lcsc_id": "C2889166",
+      "name": "EC04-0805QRC/E-AV",
+      "value": "红 LED",
+      "x": 470,
+      "y": 120,
+      "role": "呼吸 LED"
+    }
+  ],
+  "wires_drawn": 0,
+  "used_pins": [],
+  "no_connect_pins": [],
+  "last_sch_drc": {
+    "passed": true,
+    "total": 0,
+    "counts": {},
+    "fatal": 0,
+    "errors": []
+  }
+}

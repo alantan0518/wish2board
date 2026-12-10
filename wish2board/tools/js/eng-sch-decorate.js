@@ -37,6 +37,17 @@ for (let i = 0; i < (a.ops || []).length; i++) {
           rotation: o.rotation || 0, mirror: o.mirror || false,
         });
         break;
+      case 'rail':
+        // 模块电源/地轨道（2026-12-10，对照 1.pdf 模块化画法）：
+        // 画布级 create（Source 版 headless 不持久化）；轨显式带 net
+        //（PoC 实测：符号网名不沿轨传播，轨不带 net 会让并组脚断网）。
+        r = await eda.sch_PrimitiveWire.create([[o.x0, o.y, o.x1, o.y]], o.net);
+        break;
+      case 'rail_drop':
+        // 引脚垂直引到轨（带 net；T 型自动并组安全）。
+        // py > ry（轨在下方）向下引；py < ry（轨在上方）向上引。
+        r = await eda.sch_PrimitiveWire.create([[o.px, o.py, o.px, o.ry]], o.net);
+        break;
       case 'label':
         r = await eda.sch_SourcePrimitiveAttribute.addNetLabel({
           ...IDENT, net: o.net, x: o.x, y: o.y, rotation: o.rotation || 0,

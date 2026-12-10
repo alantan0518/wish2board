@@ -267,7 +267,8 @@ class _FakeWriter:
     def __init__(self):
         self.wires: list[dict] = []
 
-    def add_wire(self, project_id, schematic_name, page_name, line, net=None):
+    def add_wire(self, project_id, schematic_name, page_name, line, net=None,
+                 page_uuid=None):
         self.wires.append({"line": line, "net": net})
         return {"wireId": f"w{len(self.wires)}"}
 
@@ -285,24 +286,24 @@ def _engineer_for_stub_test():
     return eng
 
 
-def test_symbol_pins_drop_wire_net_but_skipped_pins_keep_it():
-    """落了电源/地符号的脚，导线**不再带网名**；放不下符号的脚仍带网名。
+def test_power_ground_pins_use_aligned_flag_row():
+    """等高符号排模式（2026-12-10 v5，对照 1.pdf 模块化画法定案）：
 
-    用户 2026-12-09 要求：「3V3 / +5V / VBUS / GND 现在都有 EDA 原生的电源符号和
-    地符号的线路就不用再加网络名了」。
-    实测依据（run/probe-flag13/14-1209.py，DRC 致命 0 / 错误 0）：
-      · 符号承载网名：导线不带 net、只放 Power 3V3 符号 → 网表该脚网名仍是 3V3
-      · 符号网与导线同名网并成同一网络（Protel2 分组同时含导线派与符号派）
-    所以「有符号 → 不写网名」电气等价；「无符号 → 必须写网名」否则该脚会悬空。
+    画布 create 自动并组会吞线（T 型端点重合 → 全组并网短路），Source 版
+    add_wire 不持久化——导线轨死路。定案画法：
+      · 电源/地脚下引到模块等高线（GND 框外下方 / 电源框内顶按网分行）；
+      · 导线不带 net，端头 NetFlag 承载网名（probe-flag13/14 实测并网）；
+      · 一排等高符号 = 1.pdf 的模块地轨观感，零并组风险。
     """
     eng = _engineer_for_stub_test()
     w = _FakeWriter()
-    # 两颗 0603（符号 40×17），单元给足余量 → 符号都能落地
     plan = [
         {"ref": "C1", "lcsc": "C56174830", "x": 200, "y": 600,
+         "module_index": 0, "box": (100, 500, 320, 220),
          "stub_room": (40, 40), "pin_nets": {"1": "3V3", "2": "GND"}},
         {"ref": "C2", "lcsc": "C56174830", "x": 400, "y": 600,
-         "stub_room": (40, 40), "pin_nets": {"1": "ADC_CURRENT"}},
+         "module_index": 0, "box": (100, 500, 320, 220),
+         "stub_room": (40, 40), "pin_nets": {"1": "GND", "2": "ADC_CURRENT"}},
     ]
     tables = {
         "C1": [{"pinNumber": "1", "pinName": "1", "side": "left",
@@ -318,51 +319,50 @@ def test_symbol_pins_drop_wire_net_but_skipped_pins_keep_it():
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
 
     by_pin = {(s["ref"], s["pin"]): s for s in stubs}
-    # 电源脚 / 地脚：符号落地 → 导线不带网名
-    for key, net in ((("C1", "1"), "3V3"), (("C1", "2"), "GND")):
+    # 电源/地脚（C1.1 3V3、C1.2 GND、C2.1 GND）走符号排：导线不带 net，符号承载
+    for key, net in ((("C1", "1"), "3V3"), (("C1", "2"), "GND"), (("C2", "1"), "GND")):
         s = by_pin[key]
-        assert s["net_by_symbol"] is True, key
-        assert s["net_on_wire"] is None, f"{key} 落了符号却还在导线上写网名 {s['net_on_wire']}"
-        assert s["net"] == net, "逻辑网名必须保留（供审计/对端说明）"
-    # 普通信号脚：没有符号 → 必须带网名
-    s = by_pin[("C2", "1")]
-    assert s["net_by_symbol"] is False
-    assert s["net_on_wire"] == "ADC_CURRENT"
-    # 实际写进 EDA 的导线参数与 stubs 记录一致
-    assert [x["net"] for x in w.wires] == [s["net_on_wire"] for s in stubs]
-    assert stat["net_by_symbol"] == stat["flags"] == 2
-    # 符号 op 仍然带着网名（网名改由符号承载）
-    flag_nets = {o["net"] for o in ops if o["kind"] == "flag"}
-    assert flag_nets == {"3V3", "GND"}
+        assert s["net"] == net
+        assert s["net_by_symbol"] is True, f"{key} 应走符号排"
+        assert s["net_on_wire"] == net, f"{key} Source 层下引应带 net（电气权威层）"
+    # GND 排等高：C1.2 与 C2.1 的下引终点 y 相同
+    assert by_pin[("C1", "2")]["line"][1][1] == by_pin[("C2", "1")]["line"][1][1]
+    # 3V3 是电源网 → 框内顶行（y 比脚高）
+    assert by_pin[("C1", "1")]["line"][1][1] > 600
+    # GND → 框外下方（y0-15=485，栅格化到 480）
+    assert by_pin[("C1", "2")]["line"][1][1] == 480
+    # 信号脚 C2.2：短桩带网名
+    s = by_pin[("C2", "2")]
+    assert s["net_by_symbol"] is False and s["net_on_wire"] == "ADC_CURRENT"
+    # flag op：3 个排符号
+    flags = [o for o in ops if o["kind"] == "flag"]
+    assert len(flags) == 3
+    assert {o["net"] for o in flags} == {"3V3", "GND"}
+    # 下引导线 Source 层带 net（画布层双写不带 net——那在 add_wire.js 内部）
+    assert all(x["net"] for x in w.wires if x["line"][0][0] == x["line"][1][0])
+    assert stat["flags"] == 3
+    # 排统计：2 排（GND/3V3）、3 下引
+    assert stat["rails"] == 2 and stat["rail_drops"] == 3
 
 
-def test_skipped_symbol_pins_fall_back_to_wire_net():
-    """符号放不下时（锚点已被占用），该脚必须退回「导线带网名」，不能两者都没有。"""
+def test_single_power_pin_also_uses_flag_row():
+    """单脚电源网同样走符号排（不再有「单脚退短桩」分支——统一画法）。"""
     eng = _engineer_for_stub_test()
     w = _FakeWriter()
-    # 两颗电容紧贴：第二颗的符号锚点会与已落符号/器件本体相交 → 放不下
     plan = [
         {"ref": "C1", "lcsc": "C56174830", "x": 200, "y": 600,
+         "module_index": 0, "box": (100, 500, 320, 220),
          "stub_room": (40, 40), "pin_nets": {"1": "3V3"}},
-        {"ref": "C2", "lcsc": "C56174830", "x": 240, "y": 600,
-         "stub_room": (40, 40), "pin_nets": {"1": "GND"}},
     ]
     tables = {
         "C1": [{"pinNumber": "1", "pinName": "1", "side": "left",
-                "x": 180.0, "y": 600.0, "pinId": "p1"}],
-        "C2": [{"pinNumber": "1", "pinName": "1", "side": "left",
+                "x": 180.0, "y": 600.0, "pinId": "p1"},
+               {"pinNumber": "2", "pinName": "2", "side": "right",
                 "x": 220.0, "y": 600.0, "pinId": "p2"}],
     }
-    placed = {"C1": {"primitiveId": "i1"}, "C2": {"primitiveId": "i2"}}
+    placed = {"C1": {"primitiveId": "i1"}}
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
-
-    for s in stubs:
-        if s["net_by_symbol"]:
-            assert s["net_on_wire"] is None
-        else:
-            assert s["net_on_wire"] == s["net"], f"{s['ref']}.{s['pin']} 既无符号又无网名"
-    # 不变量：每个电源/地脚要么有符号、要么导线带网名，绝不能两者皆无
-    for s in stubs:
-        assert s["net_by_symbol"] or s["net_on_wire"], s
-    assert stat["flags"] + stat["flag_skipped"] == 2
+    s = {(x["ref"], x["pin"]): x for x in stubs}[("C1", "1")]
+    assert s["net_by_symbol"] is True and s["net_on_wire"] == "3V3"
+    assert stat["flags"] == 1 and stat["rail_drops"] == 1
 

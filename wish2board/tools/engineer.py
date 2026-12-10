@@ -104,11 +104,34 @@ SYMBOL_BBOX: dict[str, tuple[float, float]] = {
     "C7436384": (30, 12), "C492403": (20, 25), "C485517": (35, 20),
     "C2904381": (40, 40), "C131913": (40, 20), "C165948": (35, 65),
     "C8734": (85, 125),
+    # 555 呼吸灯案例（2026-12-10 练习实测量级）
+    "C269696": (20, 9), "C5123583": (20, 9), "C2889166": (20, 10),
+    "C46867109": (30, 12), "C55554442": (20, 9), "C49009989": (15, 12),
+    "C2931710": (25, 15), "C17702041": (50, 45), "C3304074": (60, 50),
 }
 
 
 def _g(v: float) -> int:
     return int(round(v / GRID) * GRID)
+
+
+def _merge_closure(modules: list[dict[str, Any]]) -> dict[str, Any]:
+    """合并各模块自带的 closure 声明（2026-12-10，多案例支持）。
+
+    各模块可带 closure = {required_nets?, power_sources?, adc_sinks?...}；
+    合并语义：required_nets 取并集（缺一个都不算闭环），其余键直接合并
+    （同键后者覆盖——同案例内不应冲突）。
+    """
+    merged: dict[str, Any] = {"min_endpoints": 2}
+    for m in modules:
+        c = m.get("closure") or {}
+        if "required_nets" in c:
+            s = set(merged.get("required_nets") or []) | set(c["required_nets"])
+            merged["required_nets"] = sorted(s)
+        for k, v in c.items():
+            if k != "required_nets":
+                merged[k] = v
+    return merged
 
 
 def flag_rect(kind: str, rot: int, ax: float, ay: float) -> tuple[float, float, float, float]:
@@ -230,7 +253,12 @@ class SchematicEngineer:
             self.log["steps"]["fallback"] = {"drc": drc}
 
         # 5. 功能闭环硬闸门：不信 DRC，逐条校验网表端点
-        closure = self._closure_audit(audit, CASE_USB_AMMETER["closure"])
+        #    closure 规则来源：modules 自带（如 CASE_LIION_555 各模块声明）优先；
+        #    没带就用 USB 电流表基线（向下兼容既有调用）。
+        closure_rules = (CASE_USB_AMMETER["closure"]
+                         if not any(m.get("closure") for m in modules)
+                         else _merge_closure(modules))
+        closure = self._closure_audit(audit, closure_rules)
         self.log["closure_audit"] = closure
 
         # 5b. 布局硬闸门：EDA 内建 checkComponentOverlaps（符号包围盒相交对必须为 0）
@@ -267,6 +295,8 @@ class SchematicEngineer:
             "ground_flags": stats["ground"],
             "symbols": stats["flags"],
             "symbols_skipped": stats["flag_skipped"],
+            "rails": stats.get("rails", 0),
+            "rail_drops": stats.get("rail_drops", 0),
             "net_by_symbol": stats["net_by_symbol"],
             "flag_skipped": self.log.get("flag_skipped", []),
             "interface_nets": stats["ports"],
@@ -404,30 +434,75 @@ class SchematicEngineer:
         # 对外网名只用于统计与「对端文字说明」，不再画菱形装饰多边形。
         # 菱形是 sch_SourcePrimitivePolygon，纯图形、不进网表、不承载电气，
         # 用户 2026-12-09 指出「好像没什么用」——确实没有，已移除。
+        #
+        # 2026-12-10 模块电源轨模式（用户对照 1.pdf 提出的升级）：
+        # 电源/地脚不再每脚独立短桩+符号，改为每模块共用轨道——
+        #   · GND 轨：模块框外下方 30mil 一条横轨，模块内全部 GND 脚垂直下引；
+        #   · 电源轨：按网名分组，模块内同网电源脚引到就近横轨；
+        #   · 轨与下引线都显式带 net（PoC 实测：符号网名不沿轨传播，
+        #     轨不带 net 会让并组后的脚从网络断开——rail-poc-v1 教训）；
+        #   · 符号只在每条轨的端点放一颗（视觉标注，轨端单符号）。
+        # 信号脚保持网名短桩（模块间靠同名网络对接）。
         port_nets = sorted({n for m in modules for n in (m.get("ports") or [])})
         stubs: list[dict] = []
         ops: list[dict] = []
         used: set[tuple[str, str]] = set()
         unresolved: list[str] = []
-        side_seq: dict[str, int] = {}
-        anchors: set[tuple[int, int]] = set()
-        flag_reqs: list[dict] = []
         stat = {"power": 0, "ground": 0, "flags": 0, "flag_skipped": 0,
                 "ports": len(port_nets), "nc_x": 0, "net_by_symbol": 0,
+                "rails": 0, "rail_drops": 0,
                 "unresolved": unresolved, "nc_pins": []}
 
-        # 先算出每个器件「有网名引脚」的分布，用于判断同侧是否需要阶梯错位：
-        # 引脚间距 ≥14mil 时标签本身就不会互相压，短桩可以直接拉满单元余量。
+        # ---- 第 0 步：电源/地脚分类（等高符号排模式，12-10 v5 定案）----
+        # 画布 create 的自动并组会吞线（T 型端点重合 → 全组并网，v2-v4 实测三网短路），
+        # 而 Source 版 add_wire 不持久化（8.6 定案）——导线轨死路。
+        # 破局：放弃物理横轨，用「等高 NetFlag 排」：
+        #   · GND 脚垂直下引到模块框外下方 15mil 等高线，端头 Ground 符号；
+        #   · 电源脚上引到框内顶部每网一行等高线，端头 Power 符号；
+        #   · 导线不带 net；符号承载网名（probe-flag13/14 实测符号网并入同一网络）；
+        #   · 一排等高符号 = 1.pdf 的「模块地轨」观感，且零并组风险。
+        # 信号脚照旧网名短桩。
+        pg_pins: list[dict] = []      # 电源/地脚（走等高符号排）
+        seen_pw_rows: dict[tuple[int, str], int] = {}  # 电源网行号（框外上方向上错行）
+        for item in plan:
+            mi = item.get("module_index", -1)
+            x0, y0, bw, bh = item.get("box") or (40, 540, 320, 220)
+            for logical, net in item["pin_nets"].items():
+                p = self._resolve(tables[item["ref"]], logical)
+                if p is None:
+                    continue
+                if net in POWER_NETS or net in GROUND_NETS:
+                    px, py = float(p["x"]), float(p["y"])
+                    if net in GROUND_NETS:
+                        ry = _g(y0 - 15)
+                        kind = "Ground"
+                        rot = 0            # Ground rot0 = 向下延伸（下引端头朝外）
+                    else:
+                        # 电源排：框外上方（每网一行，向上 15mil 错行）；
+                        # 出图框则该脚退回信号短桩画法（net 带在导线上，电气等价）。
+                        row = seen_pw_rows.get((mi, net))
+                        if row is None:
+                            row = len([k for k in seen_pw_rows if k[0] == mi])
+                            seen_pw_rows[(mi, net)] = row
+                        ry = _g(y0 + bh + 15 + row * 15)
+                        if ry > SHEET_H - 4:
+                            continue    # 出框：该脚不加排，走信号短桩
+                        kind = "Power"
+                        rot = 0            # Power rot0 = 向上延伸
+                    pg_pins.append({
+                        "ref": item["ref"], "pin": str(p.get("pinNumber")),
+                        "net": net, "kind": kind, "px": px, "py": py,
+                        "ry": ry, "rot": rot, "mi": mi,
+                    })
+        pg_keys: set[tuple[str, str]] = {(g["ref"], g["pin"]) for g in pg_pins}
+
+        # ---- 第 1 步：信号短桩（非电源地网，照旧逻辑）----
+        side_seq: dict[str, int] = {}
+        geo: list[dict] = []
         pre: dict[str, list[dict]] = {}
         for item in plan:
             pre[item["ref"]] = [p for p in (self._resolve(tables[item["ref"]], k)
                                             for k in item["pin_nets"]) if p]
-
-        # ---- 第 1 遍：只算短桩几何，不写导线 ----
-        # 顺序很关键：网名写不写进导线，取决于该脚最终**有没有落到符号**，
-        # 而符号落位要等全部几何算完才能判（避让要看到所有已落符号）。
-        # 所以必须「先几何 → 先定符号 → 再写导线」，不能边算边写。
-        geo: list[dict] = []
         for item in plan:
             ref = item["ref"]
             room = item.get("stub_room") or (STUB_LEN, STUB_LEN)
@@ -437,10 +512,10 @@ class SchematicEngineer:
                     unresolved.append(f"{ref}.{logical}")
                     continue
                 used.add((ref, str(p.get("pinNumber"))))
+                if (ref, str(p.get("pinNumber"))) in pg_keys:
+                    continue    # 电源/地脚走等高符号排，不画独立短桩
                 px, py = float(p["x"]), float(p["y"])
                 sd = str(p.get("side") or "right").lower()
-                # 同侧引脚最小间距：≥14mil 说明标签天然不叠（如 Type-C 16mil），
-                # 直接一路拉满；否则按 2 档 15mil 阶梯错位（如 MCU 10mil）。
                 ys = sorted(float(q["y"]) for q in pre[ref]
                             if str(q.get("side") or "").lower() == sd)
                 gap = min((b - a for a, b in zip(ys, ys[1:])), default=999.0)
@@ -452,79 +527,39 @@ class SchematicEngineer:
                 length = limit if steps == 1 else min(
                     max(STUB_LEN, limit - STUB_STEP * k), limit)
                 ex, ey = self._stub_end(px, py, str(p.get("side")), length=length)
-                kind = ("Power" if net in POWER_NETS else
-                        "Ground" if net in GROUND_NETS else None)
-                if kind == "Power":
-                    stat["power"] += 1
-                elif kind == "Ground":
-                    stat["ground"] += 1
-                geo.append({"ref": ref, "logical": logical, "net": net, "kind": kind,
+                geo.append({"ref": ref, "logical": logical, "net": net, "kind": None,
                             "pin": str(p.get("pinNumber")), "side": sd,
                             "px": px, "py": py, "ex": ex, "ey": ey})
-                if kind and POWER_FLAGS:
-                    flag_reqs.append({"gi": len(geo) - 1, "ref": ref, "logical": logical,
-                                      "net": net, "kind": kind, "side": sd,
-                                      "ex": ex, "ey": ey})
 
-        # ---- 第 2 遍：电源/地符号落位（纯几何，不依赖导线是否已写）----
-        # 实测（run/probe-flag8-1209.py）：符号图形压到别的网络导线/端点不报任何 DRC 错误，
-        # 只有两颗符号**锚点重合**才报 fatalError:OVERLAPPIN。但符号占 20~26mil，
-        # 而 MCU / Type-C 同侧引脚间距只有 10mil —— 直接放必然糊成一团（v6 实测
-        # 32 对压叠）。因此逐颗试锚点：包围盒既不与已落符号/器件本体相交、也不出图框。
-        taken: list[tuple[float, float, float, float]] = []
-        # 器件符号本体也算占用：符号不能压在芯片/连接器图形上
-        for it in plan:
-            hw, hh = SYMBOL_BBOX.get(it["lcsc"], (0.0, 0.0))
-            if hw and hh:
-                taken.append((it["x"] - hw, it["y"] - hh, it["x"] + hw, it["y"] + hh))
-        landed: dict[int, bool] = {}
-        for req in flag_reqs:
-            rot = FLAG_ROT.get(req["side"], FLAG_ROT["right"])[req["kind"]]
-            hit = None
-            # 只在**原短桩端点**上放符号：v7 曾尝试沿短桩外推锚点并补长导线，
-            # 结果短桩伸进相邻器件单元、与别的网线相碰 → 2 条 GLOBALNETSHORTED
-            # + 2 条 FLAGTONET。锚点外推收益（符号不压叠）远小于短路风险，放弃。
-            ex, ey = req["ex"], req["ey"]
-            if (round(ex), round(ey)) not in anchors:
-                r = flag_rect(req["kind"], rot, ex, ey)
-                if not (r[0] < 0 or r[1] < 0 or r[2] > SHEET_W or r[3] > SHEET_H):
-                    if not any(not (r[2] <= t[0] or t[2] <= r[0]
-                                    or r[3] <= t[1] or t[3] <= r[1]) for t in taken):
-                        hit = (ex, ey, r)
-            if hit is None:
-                self.log.setdefault("flag_skipped", []).append(
-                    f"{req['ref']}.{req['logical']}/{req['net']} "
-                    f"短桩端点处符号会压叠/出框（{req['side']} 侧），"
-                    f"无符号 → 该脚导线保留网名")
-                stat["flag_skipped"] += 1
-                continue
-            ex, ey, r = hit
-            anchors.add((round(ex), round(ey)))
-            taken.append(r)
-            landed[req["gi"]] = True
-            ops.append({"kind": "flag", "tag": f"{req['ref']}.{req['logical']}/{req['net']}",
-                        "flagType": req["kind"], "net": req["net"], "x": ex, "y": ey,
-                        "rotation": rot})
-            stat["flags"] += 1
-
-        # ---- 第 3 遍：写导线 ----
-        # 用户 2026-12-09 要求：「3V3 / +5V / VBUS / GND 现在都有 EDA 原生的电源符号和
-        # 地符号的线路，就不用再加网络名了」。
-        # 实测支撑（run/probe-flag13/14-1209.py，DRC 致命 0 / 错误 0）：
-        #   · 符号**确实承载网名**：导线不带 net、只放 Power 3V3 符号 → 网表该脚网名 3V3
-        #   · 符号网与导线同名网**并成同一网络**（Protel2 分组：3V3 同时含导线派与符号派）
-        # 所以落了符号的电源/地脚，导线**不再写 net**（图上不再重复出现网名文字）；
-        # 没落符号的脚（10mil 间距放不下）导线仍带网名，电气等价。
-        for i, g in enumerate(geo):
-            by_symbol = bool(landed.get(i))
-            use_net = None if by_symbol else g["net"]
+        # ---- 第 2 步：写信号短桩导线（带 net）----
+        _pguuid = getattr(self.s, "page_uuid", None)
+        for g in geo:
             w.add_wire(self.s.project_uuid, self.s.schematic_name, self.s.page_name,
-                       [[g["px"], g["py"]], [g["ex"], g["ey"]]], net=use_net)
-            if by_symbol:
-                stat["net_by_symbol"] += 1
+                       [[g["px"], g["py"]], [g["ex"], g["ey"]]], net=g["net"],
+                       page_uuid=_pguuid)
             stubs.append({"ref": g["ref"], "pin": g["pin"], "net": g["net"],
-                          "net_on_wire": use_net, "net_by_symbol": by_symbol,
+                          "net_on_wire": g["net"], "net_by_symbol": False,
                           "line": [[g["px"], g["py"]], [g["ex"], g["ey"]]]})
+
+        # ---- 第 3 步：等高符号排（下引导线不带 net + 端头 NetFlag）----
+        # 电气由符号承载（12-09 probe-flag13/14：符号网与导线同名网并成同一网络；
+        # v5 定案：导线不带 net，避免画布并组吞线与网名文字渲染）。
+        for g in pg_pins:
+            # 下引导线（垂直，Source 层带 net——电气/网表权威；画布层双写不带 net）
+            w.add_wire(self.s.project_uuid, self.s.schematic_name, self.s.page_name,
+                       [[g["px"], g["py"]], [g["px"], g["ry"]]], net=g["net"],
+                       page_uuid=getattr(self.s, "page_uuid", None))
+            # 端头符号
+            ops.append({"kind": "flag", "tag": f"排符/{g['ref']}.{g['pin']}/{g['net']}",
+                        "flagType": g["kind"], "net": g["net"],
+                        "x": g["px"], "y": g["ry"], "rotation": g["rot"]})
+            stat["flags"] += 1
+            stat["power" if g["kind"] == "Power" else "ground"] += 1
+            stubs.append({"ref": g["ref"], "pin": g["pin"], "net": g["net"],
+                          "net_on_wire": g["net"], "net_by_symbol": True,
+                          "line": [[g["px"], g["py"]], [g["px"], g["ry"]]]})
+        stat["rails"] = len({(g["mi"], g["net"]) for g in pg_pins})      # 等高排数
+        stat["rail_drops"] = len(pg_pins)
 
         # 未使用引脚一律打 X（用户标准：不用的脚要 X 覆盖）
         for ref, ps in tables.items():
