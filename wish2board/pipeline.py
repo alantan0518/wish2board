@@ -779,11 +779,30 @@ def build_tools(
         lib.session_id = session.session_id
         return result
 
+    def _eda_clear_page() -> dict[str, Any]:
+        """清空当前工程原理图页（自救工具）。"""
+        return session.clear_page()
+
+    tools["eda_clear_page"] = ToolDef(
+        name="eda_clear_page",
+        description=(
+            "清空当前工程原理图页：删除全部器件/导线/符号并保存（内部状态同步"
+            "归零）。适用场景：工程被污染（如 new_project 超时重试导致器件"
+            "重复叠加、回读数量与预期不符）时，清空后从头重画比逐个修复污染"
+            "数据可靠。清空后需要重新 eda_place_component 放器件。"
+        ),
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_clear_page,
+    )
+
     tools["eda_new_project"] = ToolDef(
         name="eda_new_project",
         description=(
             "新建（或幂等复用同名）嘉立创EDA工程，自动完成：建工程→打开→"
             "初始化原理图页→激活画布→确保 PCB。返回工程上下文。"
+            "注意：同一流程内重复调用不会重复建工程（幂等）；若调用超时，"
+            "工程可能已在后台建好——重试前先 eda_get_pin_table 或查返回的"
+            "工程名，不要盲目重放整个流程。"
         ),
         parameters={
             "type": "object",

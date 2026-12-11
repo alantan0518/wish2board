@@ -89,7 +89,7 @@ def test_pour_and_snapshot_tools_registered():
         assert "eda_pour" in tools
         assert "eda_collect_pcb_snapshot" in tools
         assert "eda_verify_persist" in tools
-        assert len(tools) == 35
+        assert len(tools) == 36   # +eda_clear_page（12-11 自救工具）
         assert "last_pour" in gates and "last_pcb_snapshot" in gates
         assert "last_persist" in gates and "last_netlist_compare" in gates
         assert registered_total() == len(RULES) + len(PCB_RULES) == 16

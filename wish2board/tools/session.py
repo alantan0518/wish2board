@@ -43,6 +43,7 @@ class BoardSession:
         self.pcb_uuid: str | None = None
         self.board_name: str | None = None
         self.placed: list[dict[str, Any]] = []     # 已放置器件（primitiveId/designator/lcsc）
+        self._opened_projects: set[str] = set()    # 本会话已建/已开工程（防重名叠加）
         self.wires: int = 0
         # v18 架构（12-11）：导线明细记录（折线+net）——补写持久化的数据源。
         # Agent 链路（connect_pins）与引擎链路（_draw_stubs）共用补写通道。
@@ -91,7 +92,19 @@ class BoardSession:
         return self.session_id or ""
 
     # ---------- 工程 ----------
-    def ensure_project(self, friendly_name: str) -> dict[str, Any]:
+    def ensure_project(self, friendly_name: str, *, unique: bool = True) -> dict[str, Any]:
+        """建工程（默认强制新建）或复用同名工程。
+
+        12-11 定案（连续两轮 Agent 污染教训）：**默认工程名加时间戳后缀
+        强制新建**——同名幂等复用会把新旧器件叠进同一工程（1211b 复用 1211
+        的、直播轮 new_project 超时重试又叠一套，58 器件污染）。
+        `unique=False` 保留旧的复用语义（engineer 链路等需要复用时显式声明）。
+        """
+        if unique and friendly_name not in self._opened_projects:
+            import time as _time
+            stamp = _time.strftime("%m%d-%H%M")
+            friendly_name = f"{friendly_name} {stamp}"
+        self._opened_projects.add(friendly_name)
         w = self.ensure_session()
         result = w.ensure_project(friendly_name)
         self.project_uuid = result["projectUuid"]
@@ -137,6 +150,18 @@ class BoardSession:
         w = self.ensure_session()
         self.require_project()
         comp = lib.guard(lcsc_id)          # 不在白名单 → PermissionError，LLM 被迫重选
+        # 12-11 防重（直播轮污染根因）：同 lcsc+designator 已放置 → 拒绝。
+        # new_project 超时后 LLM 重试会把整套器件再放一遍（58 器件实测），
+        # 这个闸门让重复放置直接报错而不是叠加。
+        if designator:
+            for e in self.placed:
+                if (e.get("lcsc_id") == lcsc_id
+                        and str(e.get("designator", "")).upper() == str(designator).upper()):
+                    raise EDAError(
+                        f"重复放置：{designator}（{lcsc_id}）已在工程里"
+                        f"（primitiveId={e.get('primitiveId')}）。"
+                        f"不要重试放置——若因 new_project 超时重试流程，"
+                        f"直接继续下一步（工程已建好，器件已就位）。")
         n = len(self.placed)
         # 翻车 #14：一行 10 颗会把 x 推到 1820，超出 A4 图框右边界
         # （DRC 报「网络图元超出图纸外」）。改为每行 5 颗，x 最大 920。
@@ -195,6 +220,31 @@ class BoardSession:
         self.used_pins.add((str(a).upper(), str(p1.get("pinNumber", ""))))
         self.used_pins.add((str(b).upper(), str(p2.get("pinNumber", ""))))
         return {"ok": True, "net": net, "line": line, "wireId": result.get("wireId")}
+
+    def clear_page(self) -> dict[str, Any]:
+        """清空当前工程原理图页（Agent 自救工具，12-11）。
+
+        工程被污染（超时重试叠加器件/新旧工程混叠）时，清空后重画比硬修
+        污染数据可靠。清空后 self.placed / used_pins / wire_records 同步归零。
+        """
+        from .write import JS_DIR
+        self.require_project()
+        w = self.ensure_session()
+        res = self.eda.run_js(
+            w.session_id if hasattr(w, "session_id") else self.session_id,
+            JS_DIR / "clear_page.js",
+            {"projectId": self.project_uuid,
+             "schematicName": self.schematic_name,
+             "pageName": self.page_name,
+             "pageUuid": self.page_uuid}, 300000)
+        v = res.get("value") or {}
+        # 代码侧状态同步归零
+        self.placed = []
+        self.used_pins = set()
+        self.wire_records = []
+        self.wires = 0
+        self.no_connect_pins = []
+        return v
 
     def backfill_wires(self) -> dict[str, Any]:
         """导线持久化补写（12-11 v18 架构，Agent 链路版）。
