@@ -193,33 +193,60 @@ class BoardSession:
 
     def connect_pins(self, a: str, a_pin: str, b: str, b_pin: str,
                      net: str) -> dict[str, Any]:
-        """按 位号+引脚名 连一根线（L 形折线，同名 net 自动并入同一网络）。
+        """按 位号+引脚名 连线（**短桩模式**，2026-12-11 v19 重写）。
 
-        端点坐标从真实引脚几何取，LLM 只给逻辑意图（谁连谁）。
-        实测业务规则 WIRE_GEOMETRY_INVALID：导线只允许水平/垂直段。
+        机制来源：12-10 Skill 练习工程（网表 15 网全对）与引擎 v18j 定案——
+        旧 pin-to-pin 长折线在并组时净名丢失（六轮 Agent 的 NET-002 塌缩根因）。
+        新模式：每个引脚画一根 20mil 向外短桩——电源/地脚末端放 NetFlag
+        （符号并网染色，网名最可靠）、信号脚短桩带 net；同网引脚不物理
+        相连，靠 net 名并网（真实工程师画法）。
+        LLM 接口不变（谁连谁+net 名），底层画法对 LLM 透明。
         """
+        from .write import JS_DIR
         w = self.ensure_session()
         self.require_project()
         p1 = self._pin_point(a, a_pin)
         p2 = self._pin_point(b, b_pin)
-        if p1["y"] == p2["y"]:
-            line = [[p1["x"], p1["y"]], [p2["x"], p2["y"]]]
-        else:
-            # 翻车 #15：折线拐点必须落在栅格上，否则原理图 DRC 报
-            # NETOBJECTONGRID（网络图元不在栅格），实测 (235+400)/2=317.5 会触发。
-            # 对齐到 10mil 栅格后首段中点也落在 2.5mil 容差内。
-            mid_x = round((p1["x"] + p2["x"]) / 2 / 10) * 10
-            line = [[p1["x"], p1["y"]], [mid_x, p1["y"]],
-                    [mid_x, p2["y"]], [p2["x"], p2["y"]]]
-        result = w.add_wire(self.project_uuid, self.schematic_name,
-                            self.page_name, line, net=net,
-                            page_uuid=self.page_uuid)
-        self.wires += 1
-        self.wire_records.append({"line": line, "net": net})
+        # 电源/地判定用包含匹配（VBUS_5V / GND_2 等衍生网名——LLM 起名自由）
+        _n = net.upper()
+        _is_power = any(t in _n for t in ("VBUS", "VBAT", "3V3", "VCC", "VDD",
+                                          "+5V", "5V", "VIN", "V+"))
+        _is_gnd = "GND" in _n or "DGND" in _n or _n == "AGND"
+        kind = "Power" if _is_power else ("Ground" if _is_gnd else None)
+        stubs = [
+            {"x": p1["x"], "y": p1["y"], "side": p1.get("side") or "right",
+             "net": net, "kind": kind},
+            {"x": p2["x"], "y": p2["y"], "side": p2.get("side") or "right",
+             "net": net, "kind": kind},
+        ]
+        res = self.eda.run_js(
+            self.session_id, JS_DIR / "add_stub.js",
+            {"projectId": self.project_uuid,
+             "schematicName": self.schematic_name,
+             "pageName": self.page_name,
+             "stubs": stubs}, 120000)
+        v = res.get("value") or {}
+        if v.get("errors"):
+            raise EDAError(f"短桩写入失败：{v['errors'][:2]}")
+        # 短桩记录（补写持久化数据源；line 用短桩几何）
+        for p in (p1, p2):
+            side = p.get("side") or "right"
+            if side == "left":
+                line = [[p["x"], p["y"]], [p["x"] - 20, p["y"]]]
+            elif side == "top":
+                line = [[p["x"], p["y"]], [p["x"], p["y"] - 20]]
+            elif side == "bottom":
+                line = [[p["x"], p["y"]], [p["x"], p["y"] + 20]]
+            else:
+                line = [[p["x"], p["y"]], [p["x"] + 20, p["y"]]]
+            self.wire_records.append({"line": line, "net": net,
+                                      "kind": kind, "side": side})
+            self.wires += 1
         # 记录已连线引脚，供 mark_unused_pins 判定哪些脚要打 X
         self.used_pins.add((str(a).upper(), str(p1.get("pinNumber", ""))))
         self.used_pins.add((str(b).upper(), str(p2.get("pinNumber", ""))))
-        return {"ok": True, "net": net, "line": line, "wireId": result.get("wireId")}
+        return {"ok": True, "net": net, "mode": "stub",
+                "flags": v.get("flags"), "stubs": v.get("stubs")}
 
     def clear_page(self) -> dict[str, Any]:
         """清空当前工程原理图页（Agent 自救工具，12-11）。

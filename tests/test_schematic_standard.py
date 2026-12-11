@@ -39,17 +39,27 @@ def test_layout_stays_inside_a4_frame():
     assert row == 2
 
 
-def test_l_wire_midpoint_is_grid_aligned():
-    """翻车 #15：(235+360)/2=297.5 会触发 NETOBJECTONGRID，须对齐 10mil。"""
+def test_connect_pins_stub_mode():
+    """v19 短桩模式：每引脚 20mil 向外短桩（非 L 形折线——旧并组塌缩根因
+    的结构性修复）。电源网末端 NetFlag、信号脚带 net。"""
     s, w = _session()
     s._pin_point = MagicMock(side_effect=[
-        {"x": 235, "y": 165, "pinNumber": "8"},
-        {"x": 360, "y": 150, "pinNumber": "1"},
+        {"x": 235, "y": 165, "pinNumber": "8", "side": "right"},
+        {"x": 360, "y": 150, "pinNumber": "1", "side": "left"},
     ])
+    s.eda = MagicMock()
+    s.eda.run_js.return_value = {"value": {"stubs": 2, "flags": 0,
+                                           "errors": []}}
     r = s.connect_pins("U1", "VCC", "R1", "1", "VBUS_5V")
-    line = r["line"]
-    assert line[1][0] % 10 == 0, f"拐点未对齐栅格: {line[1][0]}"
-    assert line[2][0] == line[1][0]
+    assert r["ok"] and r["mode"] == "stub"
+    # 两根短桩记录（每引脚一根）
+    assert len(s.wire_records) == 2
+    for rec in s.wire_records:
+        assert len(rec["line"]) == 2, "短桩必须是单段 2 点线"
+        (x1, y1), (x2, y2) = rec["line"]
+        assert abs(x2 - x1) + abs(y2 - y1) == 20, "短桩长度 20mil"
+    # 电源网（VBUS）kind=Power
+    assert s.wire_records[0]["kind"] == "Power"
     assert s.used_pins == {("U1", "8"), ("R1", "1")}
 
 

@@ -880,8 +880,12 @@ def build_tools(
     tools["eda_wire"] = ToolDef(
         name="eda_wire",
         description=(
-            "按【位号+引脚名】连一根线（坐标由系统从真实引脚几何计算，L 形折线）。"
-            "同一电气网络的所有连线必须传同一个 net 名（如 GND/3V3/OUT），系统自动并网。"
+            "把两个引脚接入同一网络（位号+引脚名指定，网名必传）。系统对每个引脚"
+            "画 20mil 向外短桩并自动并网：电源/地网（net 名含 VBUS/VBAT/3V3/GND 等）"
+            "短桩末端放电源符号，信号网短桩带 net 名——**同名 net 的引脚自动并入"
+            "同一电气网络，不需要物理相连**。同一网络的所有连线必须传同一个 net 名。"
+            "调用一次 = 两个引脚都进网（例如 J1 的 VBUS 和 U1 的 VCC 都传"
+            " net='VBUS' 即成同网）。"
         ),
         parameters={
             "type": "object",
