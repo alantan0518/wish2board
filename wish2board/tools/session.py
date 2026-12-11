@@ -219,6 +219,10 @@ class BoardSession:
             {"x": p2["x"], "y": p2["y"], "side": p2.get("side") or "right",
              "net": net, "kind": kind},
         ]
+        # v19b（12-11 第七轮教训）：eda_wire 是**追加不是覆盖**——LLM 连错重连
+        # 时旧桩残留（Q1 E/C 接反根因）。重连前先删这两个引脚的旧桩。
+        self._delete_pin_stubs(a, p1)
+        self._delete_pin_stubs(b, p2)
         res = self.eda.run_js(
             self.session_id, JS_DIR / "add_stub.js",
             {"projectId": self.project_uuid,
@@ -355,6 +359,26 @@ class BoardSession:
         raise EDAError(
             f"位号 {designator} 未找到。已放置: "
             f"{[e.get('designator') for e in self.placed]}")
+
+    def _delete_pin_stubs(self, designator: str, pin_point: dict) -> None:
+        """删除某引脚的旧短桩（重连前清理——eda_wire 追加不覆盖）。
+
+        按引脚坐标±25mil 的窗口区域查 Wire，删除该窗口内的单段短线。
+        NetFlag 符号同窗口一并删（旧网的符号不该留）。
+        """
+        import time as _time
+        from .write import JS_DIR
+        try:
+            x, y = pin_point["x"], pin_point["y"]
+            self.eda.run_js(
+                self.session_id, JS_DIR / "delete_pin_stubs.js",
+                {"projectId": self.project_uuid,
+                 "schematicName": self.schematic_name,
+                 "pageName": self.page_name,
+                 "pageUuid": self.page_uuid,
+                 "x": x, "y": y}, 60000)
+        except Exception:  # noqa: BLE001 —— 删旧桩失败不阻断重连（新桩仍写）
+            pass
 
     def _pin_point(self, designator: str, pin: str) -> dict[str, Any]:
         w = self.ensure_session()
