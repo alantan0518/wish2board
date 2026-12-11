@@ -618,7 +618,14 @@ class SchematicEngineer:
                 # v10b 同簇折线共享杆端符号：第一颗已落，标记本脚 landed 即可
                 landed[req["gi"]] = True
                 continue
-            if (round(fx), round(fy)) not in anchors:
+            if req.get("shared_flag"):
+                # v18j（12-11 定案）：杆簇符号**免避让直接落**。杆端在器件外侧
+                # 空旷区，包围盒避让误判（撞模块框标注）导致 VBUS 杆端 flag 被
+                # 跳过 → 并组后组网名匿名化（$1N29 实测：GND 杆有 flag 染成 GND，
+                # VBUS 杆 flag 被跳过成 $1N）。网名可靠性：NetFlag > create 净名。
+                r = flag_rect(req["kind"], rot, fx, fy)
+                hit = (fx, fy, r)
+            elif (round(fx), round(fy)) not in anchors:
                 r = flag_rect(req["kind"], rot, fx, fy)
                 if not (r[0] < 30 or r[1] < 30 or r[2] > SHEET_W - 30 or r[3] > SHEET_H - 30):
                     if not any(not (r[2] <= t[0] or t[2] <= r[0]

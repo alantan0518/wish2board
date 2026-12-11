@@ -21,22 +21,27 @@ out.ready = ready;
 if (!ready) throw new Error('补写失败：图页 120s 未 ready');
 
 // ---- 批量 create（节流 0.6s——连续快调会被拒）----
+// v18h：折线**拆段写入**（每段独立 2 点线）——3 点折线的拐点疑似让网表
+// 断连（J1 左排 4 脚 $1N 实测：2 点线的 A5/B5/U1 脚全对，3 点折线全错）。
+// 拆段后每条 2 点线端点=引脚/杆端坐标，几何接触直接连通。
+const FLAT_LINES = [];
 for (let k = 0; k < (a.lines || []).length; k++) {
   const entry = a.lines[k];
-  const l = entry.line || entry;      // v18d: {line, __net} 或裸折线
-  const seg = [];
-  for (let pi = 0; pi < l.length; pi++) {
-    const p = l[pi];
-    if (!Array.isArray(p) || p.length < 2) { out.failed++; continue; }
-    // 12-11 15:30 终案修正：**精确坐标、无偏移**。此前的 +1mil 偏移让每根线
-    // 离引脚 1.4mil——恰好不接触 → DRC 全报游离线（用户实测）。而当初要绕的
-    // 「Source 线同坐标互斥」其实是三层嵌套 bug 的伪装：bug 修复后，在有
-    // Source 线的工程上用精确坐标 create 已实测成功（2/2）。
-    // 连接关系：补写线端点=引脚坐标 → 几何接触即连通；网名由 NetFlag/
-    // NetLabel（均已持久化）承载。
-    seg.push(Math.round(Number(p[0])), Math.round(Number(p[1])));
+  const l = entry.line || entry;
+  const net2 = (entry && entry.__net) || null;
+  if (Array.isArray(l) && l.length >= 2 && Array.isArray(l[0])) {
+    for (let i = 0; i + 1 < l.length; i++) {
+      FLAT_LINES.push({ seg: [Math.round(l[i][0]), Math.round(l[i][1]),
+                              Math.round(l[i+1][0]), Math.round(l[i+1][1])], __net: net2 });
+    }
+  } else {
+    // 裸折线兜底
+    FLAT_LINES.push({ seg: l, __net: net2 });
   }
-  if (seg.length < 4) { out.failed++; continue; }
+}
+for (let k = 0; k < FLAT_LINES.length; k++) {
+  const seg = FLAT_LINES[k].seg;
+  const entry = { __net: FLAT_LINES[k].__net };
   let okFlag = false;
   for (let attempt = 0; attempt < 2 && !okFlag; attempt++) {
     try {
@@ -55,9 +60,18 @@ for (let k = 0; k < (a.lines || []).length; k++) {
   }
 }
 
-// ---- 匿名组改网名（v18e：create 的 net 参数在多段并组时丢失（J1 杆簇
-//      $1N28/$1N29 实测）。对策：全部线写完后扫描 Wire 组，net 为 $1N* 的
-//      按簇坐标映射改回正确网名——setState_Net 实测可用+save 持久化）----
+// （匿名组改名段已挪到 save 之后——$1N 网名是 save 合并时才生成的，
+//  save 前查组看不到匿名网，v18f nets_fixed=0 的根因）
+
+// ---- save + 一致性 ----
+try { out.save = await eda.sch_Document.save(); } catch (e) { out.saveError = String(e).slice(0, 100); }
+if (out.save === undefined) out.save = true;
+try {
+  out.consistent = (await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 })).ok;
+} catch (e) { /* 非 fatal */ }
+
+// ---- 匿名组改网名（v18g：save 之后执行——$1N 匿名网名是 save 合并生成，
+//      save 前查组 net 是原始值，startsWith('$1N') 全部跳过 = v18f 根因）----
 try {
   const REGION2 = { minX: -200, minY: -200, maxX: 13000, maxY: 13000 };
   const ID2 = { projectId: a.projectUuid, schematicName: a.schematicName, pageName: a.pageName };
@@ -115,12 +129,10 @@ try {
   out.netsFixed = fixed;
 } catch (e) { out.netFixErr = String(e && e.message || e).slice(0, 100); }
 
-// ---- save + 一致性 ----
-try { out.save = await eda.sch_Document.save(); } catch (e) { out.saveError = String(e).slice(0, 100); }
-if (out.save === undefined) out.save = true;
-try {
-  out.consistent = (await eda.sch_Document.waitForAllDocsConsistent({ timeoutMs: 60000 })).ok;
-} catch (e) { /* 非 fatal */ }
+// ---- 改名后再 save（把 setState_Net 落盘）----
+try { out.save2 = await eda.sch_Document.save(); } catch (e) { out.save2Error = String(e).slice(0, 100); }
+if (out.save2 === undefined) out.save2 = true;
+
 
 out.ok = out.failed === 0 && out.save !== false;
 return out;

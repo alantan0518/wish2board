@@ -367,7 +367,7 @@ CASE_LIION_555: dict[str, Any] = {
         {
             "id": "chg_in",
             "title": "① Type-C 输入 + 锂电充电",
-            "layout": {"box": (40, 595, 500, 225), "cols": 4, "rows": 3},
+            "layout": {"box": (140, 595, 500, 225), "cols": 4, "rows": 3},
             "bom": [
                 {"ref": "J1", "lcsc": "C165948", "role": "Type-C 16P 输入",
                  "cell": [0, 0, 1, 2]},
