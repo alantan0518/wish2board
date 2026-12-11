@@ -405,16 +405,16 @@ CASE_LIION_555: dict[str, Any] = {
         {
             "id": "chg_led",
             "title": "② 充电状态指示",
-            "layout": {"box": (40, 465, 500, 110), "cols": 4, "rows": 1},
+            "layout": {"box": (40, 465, 500, 160), "cols": 4, "rows": 2},
             "bom": [
                 {"ref": "D1", "lcsc": "C2889166", "role": "CHRG 充电中 LED",
                  "cell": [0, 0]},
                 {"ref": "R4", "lcsc": "C5123583", "role": "CHRG 限流 1k",
-                 "cell": [1, 0]},
-                {"ref": "D2", "lcsc": "C2889166", "role": "STDBY 充满 LED",
                  "cell": [2, 0]},
+                {"ref": "D2", "lcsc": "C2889166", "role": "STDBY 充满 LED",
+                 "cell": [0, 1]},
                 {"ref": "R5", "lcsc": "C5123583", "role": "STDBY 限流 1k",
-                 "cell": [3, 0]},
+                 "cell": [2, 1]},
             ],
             "pin_nets": {
                 "D1": {"1": "CHRG", "2": "LED_CHRG_A"},

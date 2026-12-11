@@ -100,6 +100,19 @@ def main(argv: list[str] | None = None) -> int:
     p_draw.add_argument("-o", "--out", default=None, help="工程输出目录（须纯英文短路径）")
     p_draw.add_argument("--no-confirm", action="store_true", help="跳过交互提问（全自动）")
 
+    p_persist = sub.add_parser(
+        "persist", help="导线持久化补写：对已 build 的工程新会话批量重写导线（build 后必跑）")
+    p_persist.add_argument("evidence_dir", help="build 产物目录（含 engineer-result.json / session-state.json）")
+
+    p_eco = sub.add_parser(
+        "eco", help="ECO 增量改版审计：网表 diff + 锁定约束审计 + 报告 + 日志（离线可复现）")
+    p_eco.add_argument("before", help="改版前网表 JSON 路径")
+    p_eco.add_argument("after", help="改版后网表 JSON 路径")
+    p_eco.add_argument("-o", "--out", default="report", help="报告输出目录（默认 report）")
+    p_eco.add_argument("--lock-ref", default="", help="锁定位号列表（逗号分隔，如 U1,J1）")
+    p_eco.add_argument("--lock-net", default="", help="锁定网络名列表（逗号分隔，如 GND,VBUS）")
+    p_eco.add_argument("--change", default="", help="变更描述（写进 ECO 日志）")
+
     sub.add_parser("version", help="版本信息")
 
     args = parser.parse_args(argv)
@@ -117,6 +130,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_run(cfg, args)
     if args.command == "draw":
         return _cmd_draw(cfg, args)
+    if args.command == "persist":
+        return _cmd_persist(cfg, args)
+    if args.command == "eco":
+        return _cmd_eco(cfg, args)
     parser.print_help()
     return 1
 
@@ -291,6 +308,117 @@ def _default_fixers() -> dict[str, Any]:
         }
 
     return {rid: not_yet for rid in RULES}
+
+
+# ---------------- persist ----------------
+
+def _cmd_persist(cfg: Config, args: argparse.Namespace) -> int:
+    """导线持久化补写（12-11 架构定案的独立命令）。
+
+    build 会话内 create 是假成功（返回 pid 但重开全丢）且 build 高频操作后
+    客户端进入 create 崩坏——补写必须在**客户端冷启动状态**下以新会话执行。
+    本命令：读 build 产物（stubs 折线 + 工程/图页 uuid）→ 三会话补写
+    （删线→补写→验证）→ 跨会话 wireCount 验证。
+    退出码：0 = 全部落盘；1 = 有失败（报告 created/failed 明细）。
+    """
+    from .tools import EDAClient
+    from .tools.engineer import SchematicEngineer
+    ev = Path(args.evidence_dir)
+    result_f = ev / "engineer-result.json"
+    state_f = ev / "session-state.json"
+    if not result_f.exists():
+        print(f"{BAD_MARK} 找不到 {result_f}", file=sys.stderr)
+        return 1
+    try:
+        d = json.loads(result_f.read_text(encoding="utf-8"))
+        state = json.loads(state_f.read_text(encoding="utf-8")) if state_f.exists() else {}
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"{BAD_MARK} 产物读取失败：{exc}", file=sys.stderr)
+        return 1
+    stubs = d.get("stubs") or []
+    if not stubs:
+        print(f"{BAD_MARK} engineer-result.json 无 stubs 数据（工程未画线？）", file=sys.stderr)
+        return 1
+    pu = (d.get("projectUuid") or state.get("project", {}).get("uuid") or "").strip()
+    if not pu:
+        print(f"{BAD_MARK} 无工程 uuid（查 engineer-result.json / session-state.json）", file=sys.stderr)
+        return 1
+    eda = EDAClient(cfg)
+    from .tools.session import BoardSession
+    from .tools.lib import ComponentLibrary
+    session = BoardSession(eda, ev)
+    session.project_uuid = pu
+    sch = state.get("schematic") or {}
+    session.schematic_name = sch.get("name") or "Schematic1"
+    session.page_name = sch.get("page") or "P1"
+    session.placed = [{"designator": p.get("designator"), "primitiveId": p.get("primitiveId")}
+                      for p in state.get("placed_components") or []]
+    session.wires = len(stubs)
+    eng = SchematicEngineer.__new__(SchematicEngineer)
+    eng.log = {}
+    eng.s = session
+    eng.eda = eda
+    # 图页 uuid（先挂载工程拿）
+    w = session.ensure_session()
+    w.reopen_project(pu)
+    v0 = eda.run_js(session.session_id,
+                    Path(__file__).parent / "tools" / "js" / "ensure_schematic.js",
+                    {"projectUuid": pu, "schematicName": session.schematic_name,
+                     "pageName": session.page_name}, 180000)
+    session.page_uuid = (v0.get("value") or {}).get("pageUuid")
+    print(f"工程 {pu} / 图页 {session.page_uuid} / 待补 {len(stubs)} 根")
+    r = eng._persist_backfill(stubs)
+    print(json.dumps(r, ensure_ascii=False, indent=2)[:800])
+    if r.get("persist_ok"):
+        print(f"\n{OK_MARK} 持久化补写完成：跨会话 wireCount="
+              f"{r.get('cross_session_wireCount')}/{r.get('expected')}")
+        return 0
+    print(f"\n{BLOCK_MARK} 补写未完成（created={r.get('created')} "
+          f"failed={r.get('failed')}）——建议重启嘉立创EDA客户端后重试本命令")
+    return 1
+
+
+# ---------------- eco ----------------
+
+def _cmd_eco(cfg: Config, args: argparse.Namespace) -> int:
+    """ECO 增量改版审计（选题 #1 第 3 段：精准增量 + 锁定约束保留 + 闭环复验）。
+
+    离线可复现：只需两份网表 JSON（改版前/后）+ 锁定清单。
+    产物：report/eco-diff-<时间戳>.md + report/eco-log.md（追加）。
+    退出码：0 = 锁定区零 diff（精准增量）；1 = 越界变更或文件错误。
+    """
+    from .eco import run_eco_audit
+    before = Path(args.before)
+    after = Path(args.after)
+    for p in (before, after):
+        if not p.exists():
+            print(f"{BAD_MARK} 网表文件不存在：{p}", file=sys.stderr)
+            return 1
+    locked_refs = {x.strip() for x in args.lock_ref.split(",") if x.strip()}
+    locked_nets = {x.strip() for x in args.lock_net.split(",") if x.strip()}
+    try:
+        result = run_eco_audit(before, after, args.out,
+                               locked_refs=locked_refs, locked_nets=locked_nets,
+                               change_desc=args.change)
+    except (OSError, json.JSONDecodeError, KeyError, ValueError) as exc:
+        print(f"{BAD_MARK} ECO 审计失败：{exc}", file=sys.stderr)
+        return 1
+    print("== ECO 增量改版审计 ==")
+    print(f"新增器件：{', '.join(result['parts_added']) or '无'}")
+    print(f"删除器件：{', '.join(result['parts_removed']) or '无'}")
+    print(f"属性变更：{len(result['parts_changed'])} 器件")
+    print(f"网络增删：+{len(result['nets_added'])} / -{len(result['nets_removed'])}")
+    if result["locked_violations"]:
+        print(f"\n{BLOCK_MARK} 锁定区违规 {len(result['locked_violations'])} 处：")
+        for v in result["locked_violations"]:
+            print(f"  - {v}")
+    else:
+        print(f"\n{OK_MARK} 锁定区零 diff（已锁定设计约束完整保留）"
+              + ("" if not (locked_refs or locked_nets)
+                 else f"（锁定 {len(locked_refs)} 器件 / {len(locked_nets)} 网络）"))
+    print(f"\n审计报告：{result['report']}")
+    print(f"ECO 日志：{Path(args.out) / 'eco-log.md'}")
+    return 0 if result["ok"] else 1
 
 
 # ---------------- run ----------------

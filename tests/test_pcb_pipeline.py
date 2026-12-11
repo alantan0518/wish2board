@@ -135,17 +135,16 @@ def test_finalize_schematic_runs_persist_gate():
         assert gates["last_persist"]["ok"] is False
 
 
-def test_add_wire_js_canvas_create_only():
-    """add_wire 画布 create 单写（12-10 17:20 终案）：Source 线存在会让 create
-    同坐标必挂（互斥），只保留 create（唯一持久化通道）；网名由 NetLabel/NetFlag
-    承载（decorate 阶段）。"""
+def test_add_wire_js_source_only_with_backfill_split():
+    """add_wire = Source 单写（build 内网表权威；12-11 定案：build 会话 create
+    假成功——同会话 62 根/跨会话 0 根）。持久化由新会话 backfill_wires.js 承担。"""
     js = (JS_DIR / "add_wire.js").read_text(encoding="utf-8")
-    assert "sch_PrimitiveWire.create" in js, "画布层（持久化）必须存在"
-    # Source add 只允许在降级分支（create 失败兜底）
-    assert "sourceFallback" in js, "必须有 Source 降级标记"
-    assert js.index("sch_PrimitiveWire.create") < js.index("await eda.sch_SourcePrimitiveWire.add"), \
-        "create 必须先行，Source 只是降级兜底"
-
+    assert "sch_SourcePrimitiveWire.add" in js, "Source 层必须存在"
+    assert "sch_PrimitiveWire.create" not in js, "build 内不再 create（假成功）"
+    # backfill 脚本必须存在且走 create（新会话专用持久化通道）
+    bf = (JS_DIR / "backfill_wires.js").read_text(encoding="utf-8")
+    assert "sch_PrimitiveWire.create" in bf
+    assert "waitForDocumentReady" in bf, "新会话激活图页是持久化前提"
 
 def test_verify_persist_js_is_readonly():
     js = (JS_DIR / "verify_persist.js").read_text(encoding="utf-8")

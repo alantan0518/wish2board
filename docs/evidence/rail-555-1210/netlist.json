@@ -1,13 +1,13 @@
 {
     "version": "2.0.0",
-    "projectId": "3f6a4a3158d34f93ba3b8c71901e59f2",
+    "projectId": "dc34cd173cb347abb70ea0503587f2fc",
     "components": {
         "gge1": {
             "props": {
-                "Device": "6d0ba7e4badfb266",
-                "Footprint": "5c73b3d39cf9e490",
+                "Device": "eda97a12665fd32b",
+                "Footprint": "0a4b76399777a4c9",
                 "PCB Layer": "Default",
-                "Symbol": "2ccf0711367d0289",
+                "Symbol": "9a68f0a896294bc2",
                 "Designator": "J1",
                 "Unique ID": "gge1",
                 "LCSC Part Name": "Type-C 母 卧贴",
@@ -212,10 +212,10 @@
         },
         "gge2": {
             "props": {
-                "Device": "a653539d95c178f9",
-                "Footprint": "595e5dc38bd26aca",
+                "Device": "766d371801d755fc",
+                "Footprint": "0a3ee6e5fadb04c8",
                 "PCB Layer": "Default",
-                "Symbol": "965e420d07c5c1e9",
+                "Symbol": "f59ba8d8819cffbc",
                 "Designator": "R1",
                 "Unique ID": "gge2",
                 "LCSC Part Name": "厚膜电阻 5.1kΩ ±5% 100mW",
@@ -237,7 +237,7 @@
                 "Temperature Coefficient": "±100ppm/℃",
                 "Operating Temperature": "-55℃~+155℃",
                 "Name": "={Value}",
-                "Description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;",
+                "Description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±5%;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;温度系数:±100ppm/℃;",
                 "Reuse Block": "",
                 "Group ID": "",
                 "Channel ID": "$1I3",
@@ -275,10 +275,10 @@
         },
         "gge3": {
             "props": {
-                "Device": "a653539d95c178f9",
-                "Footprint": "595e5dc38bd26aca",
+                "Device": "766d371801d755fc",
+                "Footprint": "0a3ee6e5fadb04c8",
                 "PCB Layer": "Default",
-                "Symbol": "965e420d07c5c1e9",
+                "Symbol": "f59ba8d8819cffbc",
                 "Designator": "R2",
                 "Unique ID": "gge3",
                 "LCSC Part Name": "厚膜电阻 5.1kΩ ±5% 100mW",
@@ -300,7 +300,7 @@
                 "Temperature Coefficient": "±100ppm/℃",
                 "Operating Temperature": "-55℃~+155℃",
                 "Name": "={Value}",
-                "Description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;",
+                "Description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±5%;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;温度系数:±100ppm/℃;",
                 "Reuse Block": "",
                 "Group ID": "",
                 "Channel ID": "$1I4",
@@ -338,12 +338,12 @@
         },
         "gge4": {
             "props": {
-                "Device": "6815134e24ca95d5",
-                "Footprint": "d52b685828513a26",
+                "Device": "de96bb0661b5e15f",
+                "Footprint": "246f4c824928c035",
                 "PCB Layer": "Default",
                 "Name": "={Value}",
                 "Designator": "U1",
-                "Symbol": "2c48b5107e1d5f24",
+                "Symbol": "26439e7438e09228",
                 "Unique ID": "gge4",
                 "LCSC Part Name": "停产 TP4056 电池管理 停产",
                 "Supplier Part": "C17702041",
@@ -479,10 +479,10 @@
         },
         "gge5": {
             "props": {
-                "Device": "7ef069c505a5e46c",
-                "Footprint": "595e5dc38bd26aca",
+                "Device": "e3d802b4f38488b7",
+                "Footprint": "0a3ee6e5fadb04c8",
                 "PCB Layer": "Default",
-                "Symbol": "48aff1e6269a66a4",
+                "Symbol": "9885ac66b7552751",
                 "Designator": "R3",
                 "Unique ID": "gge5",
                 "LCSC Part Name": "陶瓷电阻 10kΩ ±0.1% 100mW",
@@ -540,10 +540,10 @@
         },
         "gge6": {
             "props": {
-                "Device": "552e6f12e752ba11",
-                "Footprint": "16bcf3bd387d5bbf",
+                "Device": "e12138575b9f6139",
+                "Footprint": "dc5caaeb2589958e",
                 "PCB Layer": "Default",
-                "Symbol": "9d1d19cbc0799df2",
+                "Symbol": "0456dbde3867fbb3",
                 "Designator": "C1",
                 "Unique ID": "gge6",
                 "LCSC Part Name": "10uF ±20% 50V",
@@ -607,10 +607,10 @@
         },
         "gge7": {
             "props": {
-                "Device": "552e6f12e752ba11",
-                "Footprint": "16bcf3bd387d5bbf",
+                "Device": "e12138575b9f6139",
+                "Footprint": "dc5caaeb2589958e",
                 "PCB Layer": "Default",
-                "Symbol": "9d1d19cbc0799df2",
+                "Symbol": "0456dbde3867fbb3",
                 "Designator": "C2",
                 "Unique ID": "gge7",
                 "LCSC Part Name": "10uF ±20% 50V",
@@ -674,10 +674,10 @@
         },
         "gge8": {
             "props": {
-                "Device": "0d5d9185feea01be",
-                "Footprint": "853a2f3b546a579a",
+                "Device": "d7ec1f7a3336df6c",
+                "Footprint": "23054ddd0a882dfd",
                 "PCB Layer": "Default",
-                "Symbol": "8bb0114f97c85852",
+                "Symbol": "42bb9c9003e02538",
                 "Designator": "J2",
                 "Unique ID": "gge8",
                 "LCSC Part Name": "1x2P 间距:2mm 弯插 系列:PH",
@@ -748,10 +748,10 @@
         },
         "gge9": {
             "props": {
-                "Device": "7e890a85bf4fc682",
-                "Footprint": "d060af836a52a569",
+                "Device": "aca066e97721a6b6",
+                "Footprint": "1214be0a40fdcba4",
                 "PCB Layer": "Default",
-                "Symbol": "44db686187e3aa3c",
+                "Symbol": "04612ca1bd7c65f9",
                 "Designator": "D1",
                 "Unique ID": "gge9",
                 "LCSC Part Name": "EC04-0805QRC/E-AV",
@@ -805,10 +805,10 @@
         },
         "gge10": {
             "props": {
-                "Device": "118dd073aa24f585",
-                "Footprint": "595e5dc38bd26aca",
+                "Device": "7dce8f6f2ab72a4d",
+                "Footprint": "0a3ee6e5fadb04c8",
                 "PCB Layer": "Default",
-                "Symbol": "ba668cd74d2994a7",
+                "Symbol": "98ea0e544b1f6fc0",
                 "Designator": "R4",
                 "Unique ID": "gge10",
                 "LCSC Part Name": "陶瓷电阻 1kΩ ±0.1% 100mW",
@@ -866,10 +866,10 @@
         },
         "gge11": {
             "props": {
-                "Device": "7e890a85bf4fc682",
-                "Footprint": "d060af836a52a569",
+                "Device": "aca066e97721a6b6",
+                "Footprint": "1214be0a40fdcba4",
                 "PCB Layer": "Default",
-                "Symbol": "44db686187e3aa3c",
+                "Symbol": "04612ca1bd7c65f9",
                 "Designator": "D2",
                 "Unique ID": "gge11",
                 "LCSC Part Name": "EC04-0805QRC/E-AV",
@@ -923,10 +923,10 @@
         },
         "gge12": {
             "props": {
-                "Device": "118dd073aa24f585",
-                "Footprint": "595e5dc38bd26aca",
+                "Device": "7dce8f6f2ab72a4d",
+                "Footprint": "0a3ee6e5fadb04c8",
                 "PCB Layer": "Default",
-                "Symbol": "ba668cd74d2994a7",
+                "Symbol": "98ea0e544b1f6fc0",
                 "Designator": "R5",
                 "Unique ID": "gge12",
                 "LCSC Part Name": "陶瓷电阻 1kΩ ±0.1% 100mW",
@@ -984,10 +984,10 @@
         },
         "gge13": {
             "props": {
-                "Device": "645ca7387442390e",
-                "Footprint": "94e1e84331f07b45",
+                "Device": "d83828703a126ff3",
+                "Footprint": "1f38c0c03262eaef",
                 "PCB Layer": "Default",
-                "Symbol": "e2910aca1af226a3",
+                "Symbol": "b00925869c85d5ee",
                 "Designator": "U2",
                 "Unique ID": "gge13",
                 "LCSC Part Name": "ICM7555IPA",
@@ -1107,10 +1107,10 @@
         },
         "gge14": {
             "props": {
-                "Device": "ec7642014da5b6a3",
-                "Footprint": "595e5dc38bd26aca",
+                "Device": "7186491bfe7676ba",
+                "Footprint": "0a3ee6e5fadb04c8",
                 "PCB Layer": "Default",
-                "Symbol": "e647a6b56285b5ae",
+                "Symbol": "09e43092932e0ed1",
                 "Designator": "R6",
                 "Unique ID": "gge14",
                 "LCSC Part Name": "陶瓷电阻 100kΩ ±1% 100mW",
@@ -1170,10 +1170,10 @@
         },
         "gge15": {
             "props": {
-                "Device": "ec7642014da5b6a3",
-                "Footprint": "595e5dc38bd26aca",
+                "Device": "7186491bfe7676ba",
+                "Footprint": "0a3ee6e5fadb04c8",
                 "PCB Layer": "Default",
-                "Symbol": "e647a6b56285b5ae",
+                "Symbol": "09e43092932e0ed1",
                 "Designator": "R7",
                 "Unique ID": "gge15",
                 "LCSC Part Name": "陶瓷电阻 100kΩ ±1% 100mW",
@@ -1222,7 +1222,7 @@
                 "2": {
                     "name": "2",
                     "number": "2",
-                    "net": "TIMING",
+                    "net": "CV",
                     "pinClass": "",
                     "pinDifferentialPairClass": "",
                     "props": {
@@ -1233,10 +1233,10 @@
         },
         "gge16": {
             "props": {
-                "Device": "552e6f12e752ba11",
-                "Footprint": "16bcf3bd387d5bbf",
+                "Device": "e12138575b9f6139",
+                "Footprint": "dc5caaeb2589958e",
                 "PCB Layer": "Default",
-                "Symbol": "9d1d19cbc0799df2",
+                "Symbol": "0456dbde3867fbb3",
                 "Designator": "C3",
                 "Unique ID": "gge16",
                 "LCSC Part Name": "10uF ±20% 50V",
@@ -1300,12 +1300,12 @@
         },
         "gge17": {
             "props": {
-                "Device": "67955e1f6f3f209e",
-                "Footprint": "219286036235a56c",
+                "Device": "24b31e2adcf26498",
+                "Footprint": "e5bf8fe3276c9046",
                 "PCB Layer": "Default",
                 "Name": "={Value}",
                 "Designator": "C4",
-                "Symbol": "27dea862e26f76ea",
+                "Symbol": "6dd351285abc36dd",
                 "Unique ID": "gge17",
                 "LCSC Part Name": "0603 X7R 100nF ±20% 100V",
                 "Supplier Part": "C56174830",
@@ -1361,12 +1361,12 @@
         },
         "gge18": {
             "props": {
-                "Device": "113c1f2418488cc9",
-                "Footprint": "219286036235a56c",
+                "Device": "9200c6a0c2340c62",
+                "Footprint": "e5bf8fe3276c9046",
                 "PCB Layer": "Default",
                 "Name": "={Value}",
                 "Designator": "C5",
-                "Symbol": "88b9682c661cdd04",
+                "Symbol": "0b03f5dd77b07461",
                 "Unique ID": "gge18",
                 "LCSC Part Name": "0603 X7R 10nF ±10% 250V",
                 "Supplier Part": "C55554442",
@@ -1422,12 +1422,12 @@
         },
         "gge19": {
             "props": {
-                "Device": "be190cc16de5f7c1",
-                "Footprint": "c1f04dfa09ce256f",
+                "Device": "a66feb5ed34aa022",
+                "Footprint": "9f9d405da9014af9",
                 "PCB Layer": "Default",
                 "Name": "={Value}",
                 "Designator": "Q1",
-                "Symbol": "532002abd734cf79",
+                "Symbol": "286628bfca19dc64",
                 "Unique ID": "gge19",
                 "LCSC Part Name": "NPN 40V 200mA 100-300 SOT-23",
                 "Supplier Part": "C2931710",
@@ -1489,10 +1489,10 @@
         },
         "gge20": {
             "props": {
-                "Device": "118dd073aa24f585",
-                "Footprint": "595e5dc38bd26aca",
+                "Device": "7dce8f6f2ab72a4d",
+                "Footprint": "0a3ee6e5fadb04c8",
                 "PCB Layer": "Default",
-                "Symbol": "ba668cd74d2994a7",
+                "Symbol": "98ea0e544b1f6fc0",
                 "Designator": "R8",
                 "Unique ID": "gge20",
                 "LCSC Part Name": "陶瓷电阻 1kΩ ±0.1% 100mW",
@@ -1550,10 +1550,10 @@
         },
         "gge21": {
             "props": {
-                "Device": "7e890a85bf4fc682",
-                "Footprint": "d060af836a52a569",
+                "Device": "aca066e97721a6b6",
+                "Footprint": "1214be0a40fdcba4",
                 "PCB Layer": "Default",
-                "Symbol": "44db686187e3aa3c",
+                "Symbol": "04612ca1bd7c65f9",
                 "Designator": "D3",
                 "Unique ID": "gge21",
                 "LCSC Part Name": "EC04-0805QRC/E-AV",

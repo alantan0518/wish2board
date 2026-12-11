@@ -1,4 +1,125 @@
 {
-  "ok": false,
-  "fatal": "CLI 返回 ok=false | 业务错误: SERVER_SHUTTING_DOWN: server is shutting down\n完整返回: {\"ok\": false, \"error\": {\"code\": \"SERVER_SHUTTING_DOWN\", \"message\": \"server is shutting down\"}}\n命令: invoke --session 80cf337e-e710-4db2-bcac-46960744ce7e --code-file C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\wish2board\\tools\\js\\add_wire.js --timeout 300000 --args {\"projectId\": \"0486b03c7a334b5eb2f8c3eaffa5476f\", \"schematicName\": \"Schematic1\", \"pageName\": \"P1\", \"line\": [[150.0, 310.0]"
+  "ok": true,
+  "closure_ok": true,
+  "closure_violations": [],
+  "net_endpoints": {
+    "CC1": 2,
+    "CC2": 2,
+    "CHRG": 2,
+    "CV": 3,
+    "DISCH": 3,
+    "GND": 19,
+    "LED_A": 2,
+    "LED_CHRG_A": 2,
+    "LED_DRV": 2,
+    "LED_STDBY_A": 2,
+    "PROG": 2,
+    "STDBY": 2,
+    "TIMING": 4,
+    "VBAT": 8,
+    "VBUS": 7
+  },
+  "overlap_ok": true,
+  "overlap_count": 0,
+  "overlap_checked": 21,
+  "overlap_pairs": [],
+  "project": "W2B-Rail555-1211-111321",
+  "projectUuid": "dc34cd173cb347abb70ea0503587f2fc",
+  "session": "0b17110b-252d-497e-8add-ff10f4803a29",
+  "components": 21,
+  "stubs": 62,
+  "decorate_ops": 86,
+  "decorate_failed": 2,
+  "nc_x": 8,
+  "nc_pins": [
+    "J1.B8",
+    "J1.B7",
+    "J1.A6",
+    "J1.A7",
+    "J1.B6",
+    "J1.A8",
+    "U1.1",
+    "U2.3"
+  ],
+  "nc_confirmed": [
+    "J1.B8",
+    "J1.B7",
+    "J1.A6",
+    "J1.A7",
+    "J1.B6",
+    "J1.A8",
+    "U1.1",
+    "U2.3"
+  ],
+  "power_flags": 15,
+  "ground_flags": 19,
+  "symbols": 22,
+  "symbols_skipped": 9,
+  "rails": 0,
+  "rail_drops": 0,
+  "persist": {
+    "persist_ok": true,
+    "created": 62,
+    "failed": 0,
+    "deleted_before": "跳过（+1mil 偏移方案）",
+    "cross_session_wireCount": 54,
+    "expected": 62,
+    "save": true
+  },
+  "net_by_symbol": 0,
+  "flag_skipped": [
+    "J1.J1.PA1B12/GND/GND 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.J1.PB1A12/GND/GND 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.J1.PA4B9/VBUS/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "J1.J1.PB4A9/VBUS/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "U1.8/VBUS 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）",
+    "U1.9/GND 符号避让失败（top 侧），跳过（net 已在导线上，电气无影响）",
+    "R4.1/VBUS 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "U2.1/GND 符号避让失败（left 侧），跳过（net 已在导线上，电气无影响）",
+    "U2.8/VBAT 符号避让失败（right 侧），跳过（net 已在导线上，电气无影响）"
+  ],
+  "interface_nets": 6,
+  "unresolved_pins": [],
+  "region": {
+    "total": 174,
+    "stats": {
+      "Text": 4,
+      "Rectangle": 3,
+      "NetFlag": 22,
+      "NetLabel": 62,
+      "Wire": 62,
+      "Component": 21
+    },
+    "wireCount": 62
+  },
+  "sch_drc": {
+    "passed": true,
+    "total": 0,
+    "fatal": 0,
+    "errors": 0,
+    "warnings": 0
+  },
+  "net_names": [
+    "CC1",
+    "CC2",
+    "CHRG",
+    "CV",
+    "DISCH",
+    "GND",
+    "LED_A",
+    "LED_CHRG_A",
+    "LED_DRV",
+    "LED_STDBY_A",
+    "PROG",
+    "STDBY",
+    "TIMING",
+    "VBAT",
+    "VBUS"
+  ],
+  "pins_without_net": [],
+  "total_pins": 70,
+  "files": [
+    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1211-111321.png",
+    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1211-111321.svg"
+  ]
 }

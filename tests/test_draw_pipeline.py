@@ -315,11 +315,11 @@ def test_power_ground_pins_symbol_on_end_wire_net_by_symbol():
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
 
     by_pin = {(s["ref"], s["pin"]): s for s in stubs}
-    # v11 语义：导线无 net（create 单写持久化）；网名由 NetFlag（电源地）/NetLabel（信号）承载
+    # 12-11 终案：Source 线一律带 net（网表权威承载）；NetFlag/NetLabel 视觉双保险
     for key, net in ((("C1", "1"), "3V3"), (("C1", "2"), "GND"),
                      (("C2", "1"), "GND")):
         s = by_pin[key]
-        assert s["net_on_wire"] is None, f"{key} 导线不带 net（v11）"
+        assert s["net_on_wire"] == net, f"{key} Source 线必须带 net"
         # 网名必须在 Flag 或 Label
         carrier = [o for o in ops if (o["kind"] in ("flag", "label"))
                    and o["net"] == net]
@@ -331,11 +331,11 @@ def test_power_ground_pins_symbol_on_end_wire_net_by_symbol():
             end = s["line"][-1]
             assert (round(flag["x"]), round(flag["y"])) == (
                 round(end[0]), round(end[1])), f"{key} 符号必须贴折线终点"
-    # 信号脚：导线无 net，NetLabel 承载网名
+    # 信号脚：Source 线带 net；NetLabel 仍加（视觉+双保险）
     s = by_pin[("C2", "2")]
-    assert s["net_on_wire"] is None
+    assert s["net_on_wire"] == "ADC_CURRENT"
     labels = [o for o in ops if o["kind"] == "label" and o["net"] == "ADC_CURRENT"]
-    assert labels, "信号网必须有 NetLabel 承载网名"
+    assert labels, "信号网 NetLabel 仍应存在（视觉标注）"
     # 长度约束：折线总长就近（L 形两段合计 ≤60mil；点统一转 list）
     for s in stubs:
         line = [[p[0], p[1]] for p in s["line"]]
@@ -361,8 +361,8 @@ def test_flag_skip_falls_back_to_wire_net():
     placed = {"C1": {"primitiveId": "i1"}}
     stubs, ops, stat = eng._draw_stubs(plan, placed, tables, w, [])
     s = {(x["ref"], x["pin"]): x for x in stubs}[("C1", "1")]
-    # v11：导线无 net（create 单写）；电源网网名由 NetFlag 承载
-    assert s["net_on_wire"] is None
+    # 12-11 终案：Source 线一律带 net
+    assert s["net_on_wire"] == "3V3"
     flags = [o for o in ops if o["kind"] == "flag" and o["tag"].startswith("C1.1/")]
     assert flags and flags[0]["net"] == "3V3", "电源脚必须有 NetFlag 承载网名"
 

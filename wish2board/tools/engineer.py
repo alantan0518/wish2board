@@ -273,6 +273,14 @@ class SchematicEngineer:
         overlaps = self._overlap_check()
         self.log["overlaps"] = overlaps
 
+        # 5c. 持久化补写（12-11 定案 + 三层 bug 修复后内联回归）：
+        # create 的「神秘全挂」根因是 backfill_wires.js 的三层嵌套传参
+        # （create([[seg]]) 不报错但静默不落线，伪装成客户端崩坏）。
+        # 修复后 62/62 created、跨会话 53 组存活（线并组属正常）。
+        # 保留独立 persist 命令作为复检/重跑通道。
+        persist = self._persist_backfill(stubs)
+        self.log["steps"]["persist_backfill"] = persist
+
         # 6. 同会话导出图片
         files = self._export_images(project_name)
         self.log["steps"]["images"] = files
@@ -281,7 +289,8 @@ class SchematicEngineer:
                 if str(e.get("type")) in ("error", "fatal")]
         fatal = drc.get("fatal") or 0
         verdict = {
-            "ok": bool(closure["ok"] and fatal == 0 and not hard and overlaps.get("ok")),
+            "ok": bool(closure["ok"] and fatal == 0 and not hard and overlaps.get("ok")
+                       and persist.get("persist_ok") is not False),
             "closure_ok": closure["ok"],
             "closure_violations": closure["violations"],
             "net_endpoints": closure["net_endpoints"],
@@ -305,6 +314,7 @@ class SchematicEngineer:
             "symbols_skipped": stats["flag_skipped"],
             "rails": stats.get("rails", 0),
             "rail_drops": stats.get("rail_drops", 0),
+            "persist": persist,
             "net_by_symbol": stats["net_by_symbol"],
             "flag_skipped": self.log.get("flag_skipped", []),
             "interface_nets": stats["ports"],
@@ -634,12 +644,12 @@ class SchematicEngineer:
         # 没落符号的脚：导线带 net（电气兜底）。
         # add_wire 内部双写：Source 层（netlist 权威）+ 画布层（持久化）。
         _pguuid = getattr(self.s, "page_uuid", None)
-        # v11 定案（17:20）：导线一律**不带 net**（create 单写=持久化唯一通道，
-        # Source 互斥已删除）；**每个网的短桩端点放 NetLabel 承载网名**（网表
-        # 来源），电源/地网用 NetFlag（12-09 语义回归）。同会话网表靠
-        # Label/Flag 并网（agent-symbolnet 工程实测 15 网全对）。
+        # 12-11 终案：**Source 线一律带 net**（网表连接的权威承载——v11 的
+        # 「无 net+Label 承载」在簇脚场景失效：同簇第 2+ 脚的线终点虽在符号
+        # 锚点，但 Source 层网表不认「符号并网」，14 个簇脚成 $1N 实测）。
+        # NetLabel/NetFlag 仍照画（视觉+双保险），Source net 是网表判定依据。
         for i, g in enumerate(geo):
-            use_net = None
+            use_net = g["net"]
             if g.get("knee"):
                 # L 形/杆簇折线（脚 → 杆 x → 杆端符号）
                 line = [[g["px"], g["py"]], g["knee"], [g["ex"], g["ey"]]]
@@ -832,6 +842,75 @@ class SchematicEngineer:
         return {"ok": not pairs, "count": len(pairs),
                 "checkedCount": res.get("checkedCount"),
                 "pageUuid": res.get("pageUuid"), "pairs": pairs}
+
+    def _persist_backfill(self, stubs: list[dict]) -> dict[str, Any]:
+        """导线持久化补写（12-11 分会话定案）+ 跨会话验证。
+
+        三会话结构（会话边界隔离是稳定性的关键——同会话内「删线后 create」
+        全挂、build 会话内 create 假成功，均为实测定案）：
+          ① 删线会话：删除 build 期 Source 写入的导线（Source 线与 create 互斥）
+          ② 补写会话：批量 create（节流+重试）+ save——唯一真持久化通道
+          ③ 验证会话：回读 wireCount（防同会话假读）
+        失败不阻断（网表层语义已由 NetLabel/NetFlag + 审计完成），如实记录。
+        """
+        try:
+            lines = [s2["line"] for s2 in stubs]
+
+            def _new_session() -> None:
+                self.s.session_id = None
+                self.s.writer = None
+                time.sleep(3)
+                self.s.ensure_session()
+                self.s.ensure_session().reopen_project(self.s.project_uuid)
+
+            # 关 build 会话
+            if self.s.session_id:
+                try:
+                    self.eda.raw(["session", "close", "--session", self.s.session_id])
+                except Exception:  # noqa: BLE001
+                    pass
+            # ① 删线会话——已取消（12-11 终案：Source 线承载网表连接，删除会
+            #    丢 J1 簇脚网名（v14 实测 14 个 $1N）。改为补写线 +1mil 偏移，
+            #    与 Source 线视觉重合、互不冲突）
+            dlv = {}
+            # ② 补写会话
+            if self.s.session_id:
+                try:
+                    self.eda.raw(["session", "close", "--session", self.s.session_id])
+                except Exception:  # noqa: BLE001
+                    pass
+            _new_session()
+            res = self.eda.run_js(
+                self.s.session_id, JS_DIR / "backfill_wires.js",
+                {"projectUuid": self.s.project_uuid,
+                 "schematicName": self.s.schematic_name,
+                 "pageName": self.s.page_name,
+                 "pageUuid": self.s.page_uuid,
+                 "lines": lines}, 600000)
+            v = res.get("value") or {}
+            created = int(v.get("created") or 0)
+            failed = int(v.get("failed") or 0)
+            # ③ 验证会话
+            if self.s.session_id:
+                try:
+                    self.eda.raw(["session", "close", "--session", self.s.session_id])
+                except Exception:  # noqa: BLE001
+                    pass
+            _new_session()
+            chk = self.s.verify_persistence()
+            wire_count = int(chk.get("wireCount") or 0)
+            # wireCount 是**图元组数**（同簇线并组，62 根 → ~53 组属正常），
+            # 判定标准：零失败 + 跨会话有线（>0）
+            return {
+                "persist_ok": failed == 0 and wire_count > 0,
+                "created": created, "failed": failed,
+                "deleted_before": dlv.get("deletedBefore", "跳过（+1mil 偏移方案）"),
+                "cross_session_wireCount": wire_count,
+                "expected": len(lines),
+                "save": v.get("save"),
+            }
+        except Exception as exc:  # noqa: BLE001
+            return {"persist_ok": False, "error": str(exc)[:400]}
 
     def _export_images(self, project_name: str) -> list[str]:
         dest = self.out_dir / "schematic"

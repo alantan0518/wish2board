@@ -194,6 +194,10 @@ python -m wish2board check tests/fixtures/broken-board.json --project broken-dem
 
 # 3. 跑全部单元测试
 pytest tests/ -q
+
+# 4. ECO 增量改版审计（离线：两份网表 + 锁定清单）
+python -m wish2board eco 改版前.json 改版后.json -o report \
+       --lock-ref U1,J1 --lock-net GND,VBUS --change "改电压域"
 ```
 
 > **Windows 默认控制台（GBK）**：CLI 已内置 UTF-8 输出自动重配置，正常直接跑即可；
@@ -388,7 +392,8 @@ python run/rerun-engineer-1209.py v6
 
 ```
 wish2board/
-├── cli.py                 # 入口：doctor / providers / check / run / version
+├── cli.py                 # 入口：doctor / providers / check / run / draw / eco / version
+├── eco/                    # ECO 增量改版审计：网表 diff + 锁定约束 + 报告/日志（选题 #1 第 3 段）
 ├── config.py              # 配置与路径；异步屏障与收敛上限常量
 ├── pipeline.py            # 8 阶段端到端流水线 + 系统提示词 + 工具注册
 ├── agent/
