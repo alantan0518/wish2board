@@ -236,6 +236,9 @@ class SchematicEngineer:
         ops += self._decorate_ops(modules, plan)
         ops += [{"kind": "setname", "tag": f"name/{r}",
                  "primitiveId": e["primitiveId"]} for r, e in placed.items()]
+        # 保存 flag/label ops 供补写会话重放（v18b：create 补线会卷丢 NetFlag）
+        flag_ops = [o for o in ops if o.get("kind") == "flag"]
+        label_ops = [o for o in ops if o.get("kind") == "label"]
         dec = self._run_decorate(ops)
         self.log["steps"]["decorate"] = dec
         bad = dec.get("errors") or []
@@ -278,7 +281,7 @@ class SchematicEngineer:
         # （create([[seg]]) 不报错但静默不落线，伪装成客户端崩坏）。
         # 修复后 62/62 created、跨会话 53 组存活（线并组属正常）。
         # 保留独立 persist 命令作为复检/重跑通道。
-        persist = self._persist_backfill(stubs)
+        persist = self._persist_backfill(stubs, flag_ops, label_ops)
         self.log["steps"]["persist_backfill"] = persist
 
         # 6. 同会话导出图片
@@ -843,7 +846,9 @@ class SchematicEngineer:
                 "checkedCount": res.get("checkedCount"),
                 "pageUuid": res.get("pageUuid"), "pairs": pairs}
 
-    def _persist_backfill(self, stubs: list[dict]) -> dict[str, Any]:
+    def _persist_backfill(self, stubs: list[dict],
+                          flag_ops: list[dict] | None = None,
+                          label_ops: list[dict] | None = None) -> dict[str, Any]:
         """导线持久化补写（12-11 分会话定案）+ 跨会话验证。
 
         三会话结构（会话边界隔离是稳定性的关键——同会话内「删线后 create」
@@ -869,10 +874,18 @@ class SchematicEngineer:
                     self.eda.raw(["session", "close", "--session", self.s.session_id])
                 except Exception:  # noqa: BLE001
                     pass
-            # ① 删线会话——已取消（12-11 终案：Source 线承载网表连接，删除会
-            #    丢 J1 簇脚网名（v14 实测 14 个 $1N）。改为补写线 +1mil 偏移，
-            #    与 Source 线视觉重合、互不冲突）
-            dlv = {}
+            # ① 删线会话（v18c 恢复）：Source 线与补写线**精确同坐标重合**会触发
+            #    EDA 合并语义把 NetFlag 卷丢（v18 实测 symbols 22→0）。删掉
+            #    Source 线再补写——「删后 create 全挂」是三层嵌套 bug 时期的
+            #    误诊（bug 修复后未重试），删线的网名损失由 ②b 符号/标签重放兜住。
+            _new_session()
+            dl = self.eda.run_js(
+                self.s.session_id, JS_DIR / "delete_wires.js",
+                {"projectUuid": self.s.project_uuid,
+                 "schematicName": self.s.schematic_name,
+                 "pageName": self.s.page_name,
+                 "pageUuid": self.s.page_uuid}, 300000)
+            dlv = dl.get("value") or {}
             # ② 补写会话
             if self.s.session_id:
                 try:
@@ -890,6 +903,25 @@ class SchematicEngineer:
             v = res.get("value") or {}
             created = int(v.get("created") or 0)
             failed = int(v.get("failed") or 0)
+            # ②b 符号重放（v18b：create 补线卷丢 NetFlag——重放 Source 符号+save，
+            # v15-17 实证跨会话 netFlagCount=23 稳定）
+            flags_ok = labels_ok = 0
+            if flag_ops or label_ops:
+                rp = self.eda.run_js(
+                    self.s.session_id, JS_DIR / "replay_flags.js",
+                    {"projectId": self.s.project_uuid,
+                     "schematicName": self.s.schematic_name,
+                     "pageName": self.s.page_name,
+                     "pageUuid": self.s.page_uuid,
+                     "flags": [{"flagType": o["flagType"], "net": o["net"],
+                                "x": o["x"], "y": o["y"],
+                                "rotation": o.get("rotation", 0)} for o in flag_ops or []],
+                     "labels": [{"net": o["net"], "x": o["x"], "y": o["y"],
+                                 "rotation": o.get("rotation", 0)} for o in label_ops or []]},
+                    300000)
+                rpv = rp.get("value") or {}
+                flags_ok = int(rpv.get("flagsOk") or 0)
+                labels_ok = int(rpv.get("labelsOk") or 0)
             # ③ 验证会话
             if self.s.session_id:
                 try:
@@ -904,6 +936,9 @@ class SchematicEngineer:
             return {
                 "persist_ok": failed == 0 and wire_count > 0,
                 "created": created, "failed": failed,
+                "nets_fixed": v.get("netsFixed"),
+                "net_fix_err": v.get("netFixErr"),
+                "flags_replayed": flags_ok, "labels_replayed": labels_ok,
                 "deleted_before": dlv.get("deletedBefore", "跳过（+1mil 偏移方案）"),
                 "cross_session_wireCount": wire_count,
                 "expected": len(lines),

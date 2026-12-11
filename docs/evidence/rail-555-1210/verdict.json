@@ -23,9 +23,9 @@
   "overlap_count": 0,
   "overlap_checked": 21,
   "overlap_pairs": [],
-  "project": "W2B-Rail555-1211-111321",
-  "projectUuid": "dc34cd173cb347abb70ea0503587f2fc",
-  "session": "0b17110b-252d-497e-8add-ff10f4803a29",
+  "project": "W2B-Rail555-1211-120432",
+  "projectUuid": "b89dca4dc8284af487621f3c07b05e75",
+  "session": "ef7cc002-85f4-48af-b754-86af09bb2b46",
   "components": 21,
   "stubs": 62,
   "decorate_ops": 86,
@@ -61,7 +61,11 @@
     "persist_ok": true,
     "created": 62,
     "failed": 0,
-    "deleted_before": "跳过（+1mil 偏移方案）",
+    "nets_fixed": 0,
+    "net_fix_err": null,
+    "flags_replayed": 22,
+    "labels_replayed": 28,
+    "deleted_before": 0,
     "cross_session_wireCount": 54,
     "expected": 62,
     "save": true
@@ -119,7 +123,7 @@
   "pins_without_net": [],
   "total_pins": 70,
   "files": [
-    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1211-111321.png",
-    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1211-111321.svg"
+    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1211-120432.png",
+    "C:\\Users\\tan_k\\WorkBuddy\\2026-12-05-10-16-31\\Wish2Board\\docs\\evidence\\rail-555-1210\\schematic\\W2B-Rail555-1211-120432.svg"
   ]
 }
