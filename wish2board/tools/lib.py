@@ -122,10 +122,25 @@ class ComponentLibrary:
         source = "live"
         error = ""
 
-        try:
-            results = self._search_live(keyword, filters, limit)
-        except Exception as exc:  # noqa: BLE001 —— 网络/接口不可用时必须降级，不能让整条链路崩
-            error = f"{type(exc).__name__}: {exc}"
+        # 12-11 修复：DOCUMENT_NOT_READY（库列表冷启动未就绪）自动重试——
+        # 客户端刚开/长跑后库数据未就绪，search 全挂会让 Agent 直接放弃选型
+        # （第五轮 10 关键词全 ✗ 实测）。等待 2s × 3 次后仍失败才降级 preset。
+        for attempt in range(3):
+            try:
+                results = self._search_live(keyword, filters, limit)
+                error = ""
+                break
+            except Exception as exc:  # noqa: BLE001
+                if "DOCUMENT_NOT_READY" in str(exc) or "库列表尚未初始化" in str(exc):
+                    time.sleep(2)
+                    continue
+                error = f"{type(exc).__name__}: {exc}"
+                source = "preset"
+                results = self._search_preset(keyword, filters, limit)
+                break
+        else:
+            # 重试 3 次仍 NOT_READY：降级 preset（如实记录）
+            error = "DOCUMENT_NOT_READY ×3（库冷启动未就绪）"
             source = "preset"
             results = self._search_preset(keyword, filters, limit)
 
