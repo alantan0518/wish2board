@@ -63,6 +63,30 @@ def test_connect_pins_stub_mode():
     assert s.used_pins == {("U1", "8"), ("R1", "1")}
 
 
+def test_connect_pins_dedup_same_net():
+    """v19c：同引脚同网去重——LLM 反复连同一 GND 脚不堆桩（8 桩实测）。"""
+    s, w = _session()
+    # mock 引脚几何（同一引脚跨调用坐标一致）：J1.G1(100) U1.G2(200)
+    # U2.G3(300) U3.G4(400)
+    P = lambda x, num: {"x": x, "y": 100, "pinNumber": num, "side": "bottom"}  # noqa: E731
+    s._pin_point = MagicMock(side_effect=[
+        P(100, "G1"), P(200, "G2"),   # 连线1: J1.G1 ↔ U1.G2
+        P(100, "G1"), P(300, "G3"),   # 连线2: J1.G1 ↔ U2.G3（J1 重复参与）
+        P(300, "G3"), P(400, "G4"),   # 连线3: U2.G3 ↔ U3.G4（U2 已入网）
+    ])
+    s.eda = MagicMock()
+    s.eda.run_js.return_value = {"value": {"stubs": 2, "flags": 2, "errors": []}}
+    s.connect_pins("J1", "GND", "U1", "GND", "GND")
+    r2 = s.connect_pins("J1", "GND", "U2", "GND", "GND")  # J1.G1 重复参与
+    r3 = s.connect_pins("U2", "GND", "U3", "GND", "GND")  # U2.G3 已入网
+    # 去重生效：第二次 J1.G1 不再画桩（skipped 1），第三次 U2.G3 跳过（skipped 1）
+    assert r2["ok"] and r2["skipped_pins"] == 1
+    assert r3["ok"] and r3["skipped_pins"] == 1
+    # 桩总数：4 个不同引脚首次入网各 1 根 → 4 根
+    assert len(s.wire_records) == 4
+    assert len(s.used_pins) == 4
+
+
 def test_mark_unused_pins_only_marks_unconnected():
     """已连线的引脚不得打 X；其余全部 setNoConnect。"""
     s, w = _session()

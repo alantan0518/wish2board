@@ -44,6 +44,8 @@ class BoardSession:
         self.board_name: str | None = None
         self.placed: list[dict[str, Any]] = []     # 已放置器件（primitiveId/designator/lcsc）
         self._opened_projects: set[str] = set()    # 本会话已建/已开工程（防重名叠加）
+        # v19c：引脚 → 已入网记账（同引脚同 net 去重，防堆桩）
+        self.pin_nets: dict[tuple[str, str], str] = {}
         self.wires: int = 0
         # v18 架构（12-11）：导线明细记录（折线+net）——补写持久化的数据源。
         # Agent 链路（connect_pins）与引擎链路（_draw_stubs）共用补写通道。
@@ -219,10 +221,22 @@ class BoardSession:
             {"x": p2["x"], "y": p2["y"], "side": p2.get("side") or "right",
              "net": net, "kind": kind},
         ]
-        # v19b（12-11 第七轮教训）：eda_wire 是**追加不是覆盖**——LLM 连错重连
-        # 时旧桩残留（Q1 E/C 接反根因）。重连前先删这两个引脚的旧桩。
-        self._delete_pin_stubs(a, p1)
-        self._delete_pin_stubs(b, p2)
+        # v19c（16:39 用户截图反馈）：同引脚重复堆桩——LLM 把同一 GND 脚
+        # 与每个对端各连一次（8 根桩+8 颗符号实测）。闸门：引脚已在目标网
+        # 就不重画（引脚+net 记账在 self.pin_nets）；换网才走「删旧桩+重画」。
+        a_ref, b_ref = str(a).upper(), str(b).upper()
+        a_key = (a_ref, str(p1.get("pinNumber", "")))
+        b_key = (b_ref, str(p2.get("pinNumber", "")))
+        a_done = self.pin_nets.get(a_key) == net
+        b_done = self.pin_nets.get(b_key) == net
+        if a_done and b_done:
+            return {"ok": True, "net": net, "mode": "stub",
+                    "skipped_pins": 2, "note": "两引脚已在该网（去重）"}
+        # 重连删旧桩：只对「要改网」的引脚（v19b 语义保留）
+        if not a_done:
+            self._delete_pin_stubs(a, p1)
+        if not b_done:
+            self._delete_pin_stubs(b, p2)
         res = self.eda.run_js(
             self.session_id, JS_DIR / "add_stub.js",
             {"projectId": self.project_uuid,
@@ -232,9 +246,11 @@ class BoardSession:
         v = res.get("value") or {}
         if v.get("errors"):
             raise EDAError(f"短桩写入失败：{v['errors'][:2]}")
-        # 短桩记录（补写持久化数据源；line 用短桩几何）
-        for p in (p1, p2):
-            side = p.get("side") or "right"
+        # 短桩记录（补写持久化数据源；line 用短桩几何）——只记实际画的
+        for p, done in ((p1, a_done), (p2, b_done)):
+            if done:
+                continue          # v19c：已入网引脚不重画也不重复记账
+            side = p.get("side") or "right" 
             if side == "left":
                 line = [[p["x"], p["y"]], [p["x"] - 20, p["y"]]]
             elif side == "top":
@@ -247,9 +263,13 @@ class BoardSession:
                                       "kind": kind, "side": side})
             self.wires += 1
         # 记录已连线引脚，供 mark_unused_pins 判定哪些脚要打 X
-        self.used_pins.add((str(a).upper(), str(p1.get("pinNumber", ""))))
-        self.used_pins.add((str(b).upper(), str(p2.get("pinNumber", ""))))
+        self.used_pins.add(a_key)
+        self.used_pins.add(b_key)
+        # v19c 记账：引脚 → 当前网（同网去重依据）
+        self.pin_nets[a_key] = net
+        self.pin_nets[b_key] = net
         return {"ok": True, "net": net, "mode": "stub",
+                "skipped_pins": int(a_done) + int(b_done),
                 "flags": v.get("flags"), "stubs": v.get("stubs")}
 
     def clear_page(self) -> dict[str, Any]:
@@ -275,6 +295,7 @@ class BoardSession:
         self.wire_records = []
         self.wires = 0
         self.no_connect_pins = []
+        self.pin_nets = {}
         return v
 
     def backfill_wires(self) -> dict[str, Any]:
