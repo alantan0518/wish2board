@@ -44,6 +44,9 @@ class BoardSession:
         self.board_name: str | None = None
         self.placed: list[dict[str, Any]] = []     # 已放置器件（primitiveId/designator/lcsc）
         self.wires: int = 0
+        # v18 架构（12-11）：导线明细记录（折线+net）——补写持久化的数据源。
+        # Agent 链路（connect_pins）与引擎链路（_draw_stubs）共用补写通道。
+        self.wire_records: list[dict] = []   # [{line, net}]
         # 原理图规范（用户 2026-12-09 验收标准）：每个引脚要么有网络、要么打 X
         self.used_pins: set[tuple[str, str]] = set()   # (位号, pinNumber) 已连线
         self.no_connect_pins: list[dict[str, Any]] = []
@@ -187,10 +190,86 @@ class BoardSession:
                             self.page_name, line, net=net,
                             page_uuid=self.page_uuid)
         self.wires += 1
+        self.wire_records.append({"line": line, "net": net})
         # 记录已连线引脚，供 mark_unused_pins 判定哪些脚要打 X
         self.used_pins.add((str(a).upper(), str(p1.get("pinNumber", ""))))
         self.used_pins.add((str(b).upper(), str(p2.get("pinNumber", ""))))
         return {"ok": True, "net": net, "line": line, "wireId": result.get("wireId")}
+
+    def backfill_wires(self) -> dict[str, Any]:
+        """导线持久化补写（12-11 v18 架构，Agent 链路版）。
+
+        背景：write.add_wire 走 Source 层（同会话网表正确但线不持久化）；
+        真持久化 = 新会话画布 create 批量补写（引擎链路同款，v18j 全绿实证）。
+        流程：关当前会话 → 新会话 → backfill_wires.js（拆段 create 带净名 +
+        NetFlag 重放由调用方决定）→ 验证会话回读。
+        返回 {ok, created, failed, wireCount}。
+        """
+        import time as _time
+        from .write import JS_DIR
+        if not self.wire_records:
+            return {"ok": True, "created": 0, "failed": 0, "wireCount": 0,
+                    "note": "无导线记录（未连线）"}
+        lines = [{"line": r["line"], "__net": r.get("net")} for r in self.wire_records]
+        # 关当前会话（保留工程）
+        if self.session_id:
+            try:
+                self.eda.raw(["session", "close", "--session", self.session_id])
+            except Exception:  # noqa: BLE001
+                pass
+            self.session_id = None
+            self.writer = None
+        _time.sleep(3)
+        # ① 删线会话：删除全部已有导线（Source 线存在会让 create 精确坐标互斥；
+        #    且 Agent 幂等复用工程时旧线会造成网名混乱。删后换会话再补写）
+        w = self.ensure_session()
+        w.reopen_project(self.project_uuid)
+        dl = self.eda.run_js(
+            self.session_id, JS_DIR / "delete_wires.js",
+            {"projectUuid": self.project_uuid,
+             "schematicName": self.schematic_name,
+             "pageName": self.page_name,
+             "pageUuid": self.page_uuid}, 300000)
+        dlv = dl.get("value") or {}
+        # ② 补写会话（再换会话——删线后的会话 create 不稳，v18c 教训）
+        if self.session_id:
+            try:
+                self.eda.raw(["session", "close", "--session", self.session_id])
+            except Exception:  # noqa: BLE001
+                pass
+            self.session_id = None
+            self.writer = None
+        _time.sleep(3)
+        w = self.ensure_session()
+        w.reopen_project(self.project_uuid)
+        res = self.eda.run_js(
+            self.session_id, JS_DIR / "backfill_wires.js",
+            {"projectUuid": self.project_uuid,
+             "schematicName": self.schematic_name,
+             "pageName": self.page_name,
+             "pageUuid": self.page_uuid,
+             "lines": lines}, 600000)
+        v = res.get("value") or {}
+        created = int(v.get("created") or 0)
+        failed = int(v.get("failed") or 0)
+        # 验证会话（再换会话回读——防同会话假读）
+        if self.session_id:
+            try:
+                self.eda.raw(["session", "close", "--session", self.session_id])
+            except Exception:  # noqa: BLE001
+                pass
+            self.session_id = None
+            self.writer = None
+        _time.sleep(3)
+        self.ensure_session().reopen_project(self.project_uuid)
+        chk = self.verify_persistence()
+        wire_count = int(chk.get("wireCount") or 0)
+        return {"ok": failed == 0 and wire_count > 0,
+                "created": created, "failed": failed,
+                "deleted_before": dlv.get("deletedBefore"),
+                "deleted_after": dlv.get("deletedAfter"),
+                "wireCount": wire_count, "expected": len(lines),
+                **({"error": str(v.get("netFixErr"))[:200]} if v.get("netFixErr") else {})}
 
     def _find_placed(self, designator: str) -> dict[str, Any]:
         for entry in self.placed:
@@ -368,6 +447,7 @@ class BoardSession:
             "pcb": {"uuid": self.pcb_uuid, "board": self.board_name},
             "placed_components": self.placed,
             "wires_drawn": self.wires,
+            "wire_records": self.wire_records,
             "used_pins": sorted([list(x) for x in self.used_pins]),
             "no_connect_pins": self.no_connect_pins,
             "last_sch_drc": self.last_sch_drc,

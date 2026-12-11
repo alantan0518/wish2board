@@ -897,16 +897,29 @@ def build_tools(
         x = session.mark_unused_pins()
         w.save_schematic()
         v = session.verify_schematic()
+        # 2026-12-11 v18 架构：Source 线不持久化（同会话网表对、跨会话丢）——
+        # finalize 自动执行「三会话补写」（新会话画布 create 批量重写导线，
+        # 引擎链路 v18j 全绿实证），然后复验持久化。
+        backfill = {"skipped": "无导线记录"}
+        if session.wire_records:
+            try:
+                backfill = session.backfill_wires()
+            except Exception as exc:  # noqa: BLE001
+                backfill = {"ok": False, "error": str(exc)[:300]}
         # 2026-12-10 铁律沉淀：写后回读（同会话）只证明渲染层；真持久化必须跨会话验证。
         try:
             p = session.verify_persistence()
             persist = {"ok": True, "wireCount": p.get("wireCount"),
                        "netCount": p.get("netCount"),
-                       "componentCount": p.get("componentCount")}
-            persist_note = "跨会话持久化验证通过"
+                       "componentCount": p.get("componentCount"),
+                       "backfill": {k: backfill.get(k) for k in
+                                    ("ok", "created", "failed", "wireCount", "error")}
+                       if backfill.get("created") is not None else backfill}
+            persist_note = "跨会话持久化验证通过（含补写）"
         except Exception as exc:  # noqa: BLE001
-            persist = {"ok": False, "error": str(exc)[:500]}
-            persist_note = f"跨会话持久化验证失败：{str(exc)[:300]}"
+            persist = {"ok": False, "error": str(exc)[:500],
+                       "backfill": backfill}
+            persist_note = f"跨会话持久化验证失败（补写后仍未通过）：{str(exc)[:300]}"
         last_persist.clear()
         last_persist.update({"ok": persist.get("ok"), "ts": time.time(),
                              **{k: v for k, v in persist.items() if k != "ok"}})
