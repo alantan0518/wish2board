@@ -202,6 +202,21 @@ def _infer_category(refdes: str) -> str:
     return _CATEGORY_BY_PREFIX.get(letters, "")
 
 
+def _parse_desc_params(desc: str) -> dict[str, str]:
+    """Description 字段的分号键值对（阻值:5.1kΩ;精度:±1%）→ params dict。
+
+    v23：规则引擎的阻值/容值判定兜底数据源（props.Value 缺失时）。
+    """
+    out: dict[str, str] = {}
+    for seg in desc.split(";"):
+        seg = seg.strip()
+        if ":" not in seg:
+            continue
+        k, _, v = seg.partition(":")
+        out[k.strip()] = v.strip()
+    return out
+
+
 def parse_jlceda(data: dict[str, Any]) -> Netlist:
     """解析嘉立创EDA `sch_Netlist.getNetlist('JLCEDA')` 的真实 JSON。
 
@@ -233,12 +248,18 @@ def parse_jlceda(data: dict[str, Any]) -> Netlist:
         parts.append(
             Part(
                 refdes=refdes,
-                value=str(props.get("LCSC Part Name") or props.get("DeviceName") or ""),
+                # v23（12-15 收官轮误报根因）：真实网表的值在 props.Value
+                # （'5.1kΩ'/'10uF'），Description 里还有分号键值对
+                # （阻值:5.1kΩ;容值:10uF）。旧字段名（LCSC Part Name/
+                # DeviceName）在实测网表里不存在 → USB-001/PWR-002 全盲。
+                value=str(props.get("Value")
+                          or props.get("LCSC Part Name")
+                          or props.get("DeviceName") or ""),
                 footprint=str(props.get("Supplier Footprint") or props.get("FootprintName") or ""),
                 lcsc=str(props.get("Supplier Part") or ""),
                 category=_infer_category(refdes),
                 pins=pins,
-                params={},
+                params=_parse_desc_params(str(props.get("Description") or "")),
             )
         )
 

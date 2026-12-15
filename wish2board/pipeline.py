@@ -100,8 +100,9 @@ STAGES: list[Stage] = [
             "并选其它候选（贴片优先），不要把同一系列反复试 8 次。"
         ),
         allowed_tools=["eda_new_project", "eda_place_component", "eda_get_pin_table",
-                       "eda_wire", "eda_save_schematic", "eda_finalize_schematic",
-                       "eda_verify_persist", "eda_export_netlist", "ask_user"],
+                       "eda_wire", "eda_disconnect_pin", "eda_save_schematic",
+                       "eda_finalize_schematic", "eda_verify_persist",
+                       "eda_export_netlist", "ask_user"],
     ),
     Stage(
         name="verify",
@@ -129,6 +130,11 @@ STAGES: list[Stage] = [
             "调用顺序：导入布局 → **eda_set_design_rules（改规则）** → 板框 → "
             "布线 → 铺铜 → DRC → 采集快照 → 发现 ASM-001 重叠时调 "
             "eda_move_pcb_components 散开。"
+            "**布线后严禁重导入铁律**：eda_import_changes 会触发自动布局——把"
+            "已摆好的器件重排，而布好的走线留在原位 → 走线/焊盘全部错位"
+            "（187 错实测）。布线后发现问题只允许：move_pcb_components 挪器件"
+            "→ set_design_rules 改规则 → 重跑 autoroute（全拆重布），"
+            "绝不允许再调 import_changes。"
             "铺铜返回 ok=false 时如实记录、不得谎报；采集快照是让 PCB-001 / ASM-001 "
             "两条规则能真正执行的唯一数据来源。"
         ),
@@ -142,6 +148,8 @@ STAGES: list[Stage] = [
         instruction=(
             "第 7 步·收敛：DRC 有错就按根因聚类修复后重跑，最多 8 轮。"
             "可用手段：apply_fix（规则级修复计划）+ 重跑 eda_run_drc。"
+            "**布线后严禁调用 eda_import_changes**（触发重布局 → 走线焊盘"
+            "错位 → DRC 爆炸；要重布线直接重跑 eda_autoroute，它会替换全部走线）。"
             "DRC 清零后【必须】调用 run_rule_scan 复跑一次完整规则扫描："
             "此时已有 PCB 数据快照，会执行 16 条校验器（14 条网表侧 + PCB-001 / ASM-001）。"
             "读返回的 rules_executed / pcb_rules_executed / summary；"
@@ -927,6 +935,27 @@ def build_tools(
             "required": ["from_ref", "from_pin", "to_ref", "to_pin", "net"],
         },
         handler=_eda_wire,
+    )
+
+    def _eda_disconnect_pin(ref: str, pin: str) -> dict[str, Any]:
+        return session.disconnect_pin(ref, pin)
+
+    tools["eda_disconnect_pin"] = ToolDef(
+        name="eda_disconnect_pin",
+        description=(
+            "把某引脚从当前网络断开（删它的短桩和网络符号）。用途：发现连错"
+            "（如射随器集电极误连 GND）要改接别的网时，先调本工具退网，"
+            "再 eda_wire 连正确的网。net 冲突报错里会提示这个流程。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "ref": {"type": "string", "description": "位号，如 Q1"},
+                "pin": {"type": "string", "description": "引脚名或引脚号，如 C"},
+            },
+            "required": ["ref", "pin"],
+        },
+        handler=_eda_disconnect_pin,
     )
 
     def _eda_save_schematic() -> dict[str, Any]:

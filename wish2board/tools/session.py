@@ -295,9 +295,9 @@ class BoardSession:
             raise EDAError(
                 "网络冲突（该引脚已属于另一网络，强行连接会造成电源短接）："
                 + "；".join(clash)
-                + "。处理：同一引脚必须使用与已连网一致的 net 名"
-                  f"（如该脚已在 GND 就传 net='GND'）；"
-                  "若确实要改网，先梳理电路逻辑——引脚物理上只能属于一个网络。")
+                + "。处理：①同网连线请用已连网名（该脚已在 GND 就传 net='GND'）；"
+                  "②确实要【改接别的网】（如连错脚修正）：调用 eda_disconnect_pin"
+                  " 先退网，再 eda_wire 连新网。")
         if a_done and b_done:
             return {"ok": True, "net": net, "mode": "stub",
                     "skipped_pins": 2, "note": "两引脚已在该网（去重）"}
@@ -340,6 +340,29 @@ class BoardSession:
         return {"ok": True, "net": net, "mode": "stub",
                 "skipped_pins": int(a_done) + int(b_done),
                 "flags": v.get("flags"), "stubs": v.get("stubs")}
+
+    def disconnect_pin(self, ref: str, pin: str) -> dict[str, Any]:
+        """引脚退网（删该引脚的短桩+NetFlag，v23 收官轮补）。
+
+        场景：LLM 连错脚后发现（如 Q1 集电极误连 GND）——旧网名拦截让它
+        无法改网。退网后该引脚回到未连状态，可重新 eda_wire。
+        """
+        w = self.ensure_session()
+        self.require_project()
+        p = self._pin_point(ref, pin)
+        self._delete_pin_stubs(ref, p)
+        # 记账清理
+        key = (str(ref).upper(), str(p.get("pinNumber", "")))
+        self.pin_nets.pop(key, None)
+        self.used_pins.discard(key)
+        # wire_records 清理（该引脚坐标的桩）
+        x, y = p["x"], p["y"]
+        self.wire_records = [r for r in self.wire_records
+                             if not (abs(r["line"][0][0] - x) < 25
+                                     and abs(r["line"][0][1] - y) < 25)]
+        self.wires = len(self.wire_records)
+        return {"ok": True, "ref": ref, "pin": str(p.get("pinNumber")),
+                "note": "已退网（短桩与符号已删），可重新 eda_wire 连接"}
 
     def clear_page(self) -> dict[str, Any]:
         """清空当前工程原理图页（Agent 自救工具，12-11）。
