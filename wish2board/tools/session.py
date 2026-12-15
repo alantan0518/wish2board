@@ -196,9 +196,12 @@ class BoardSession:
         n = len(self.placed)
         # 翻车 #14：一行 10 颗会把 x 推到 1820，超出 A4 图框右边界
         # （DRC 报「网络图元超出图纸外」）。改为每行 5 颗，x 最大 920。
-        row, col = divmod(n, 5)
-        x = 200 + col * 180
-        y = 150 + row * 160
+        # v22（12-15 亲测 28 器件 6 行 y=950+本体 200 超框）：每行 6 颗、
+        # 行距 150 收紧——28 器件 → 5 行，y_max = 150+4*150+300 = 1050 框内；
+        # x_max = 200+5*160 = 1000 也在左半区（留右侧给网络标签）。
+        row, col = divmod(n, 6)
+        x = 200 + col * 160
+        y = 150 + row * 150
         result = w.place_component(
             self.project_uuid, self.schematic_name, self.page_name,
             library_uuid=comp.library_uuid, name=comp.name,
@@ -274,6 +277,23 @@ class BoardSession:
         b_key = (b_ref, str(p2.get("pinNumber", "")))
         a_done = self.pin_nets.get(a_key) == net
         b_done = self.pin_nets.get(b_key) == net
+        # v22（12-15 用户亲测 NET-002 根因）：同一引脚被连进【另一个不同的网】
+        # ——短桩物理接触导致两网短接（GND,VBAT,VBUS 全局短接 18 条 DRC 实测）。
+        # 硬拦截：报错并指引 LLM 用原网名（不静默短接）。
+        a_other = self.pin_nets.get(a_key)
+        b_other = self.pin_nets.get(b_key)
+        clash = []
+        if a_other and a_other != net:
+            clash.append(f"{a}.{a_pin} 已在网络 {a_other}（本次传入 {net}）")
+        if b_other and b_other != net:
+            clash.append(f"{b}.{b_pin} 已在网络 {b_other}（本次传入 {net}）")
+        if clash:
+            raise EDAError(
+                "网络冲突（该引脚已属于另一网络，强行连接会造成电源短接）："
+                + "；".join(clash)
+                + "。处理：同一引脚必须使用与已连网一致的 net 名"
+                  f"（如该脚已在 GND 就传 net='GND'）；"
+                  "若确实要改网，先梳理电路逻辑——引脚物理上只能属于一个网络。")
         if a_done and b_done:
             return {"ok": True, "net": net, "mode": "stub",
                     "skipped_pins": 2, "note": "两引脚已在该网（去重）"}

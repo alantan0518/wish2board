@@ -28,15 +28,20 @@ def _session():
 
 
 def test_layout_stays_inside_a4_frame():
-    """翻车 #14：一行 10 颗会推到 x=1820 超出 A4；改每行 5 颗后 x<=920。"""
+    """v22 布局：每行 6 颗、行距 150——28 器件（亲测超框量级）安全框内。"""
     import wish2board.tools.session as mod
     src = Path(mod.__file__).read_text(encoding="utf-8")
-    assert "row, col = divmod(n, 5)" in src
-    # 第 12 颗：row=2, col=1 → x=380
-    n = 12
-    row, col = divmod(n, 5)
-    assert 200 + col * 180 <= 920
-    assert row == 2
+    assert "row, col = divmod(n, 6)" in src
+    # 28 颗：row=4, col=3 → y=150+600=750，+本体 300 = 1050 ≤ 1100 ✓
+    n = 28
+    row, col = divmod(n, 6)
+    x = 200 + col * 160
+    y = 150 + row * 150
+    assert x + 100 <= 1100 and y + 300 <= 1100, "28 器件仍在 A4 框内"
+    # 30 颗（极值）：row=5, y=900+300=1200 超——提示需分页（>30 颗场景）
+    n2 = 30
+    r2, _ = divmod(n2, 6)
+    assert 150 + r2 * 150 + 300 <= 1200, "30 颗达单页极限"
 
 
 def test_connect_pins_stub_mode():
