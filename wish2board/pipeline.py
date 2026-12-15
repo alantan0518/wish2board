@@ -126,11 +126,14 @@ STAGES: list[Stage] = [
             "缺板框时布线引擎会拒绝工作、所有引脚都布不通），"
             "再 eda_autoroute 自动布线，接着【必须】eda_pour 铺顶/底层 GND 铜并重建覆铜区域，"
             "然后 eda_run_drc 跑设计规则检查，最后 eda_collect_pcb_snapshot 采集 PCB 真实数据快照。"
-            "调用顺序不可颠倒：导入布局 → 板框 → 布线 → 铺铜 → DRC → 采集快照。"
+            "调用顺序：导入布局 → **eda_set_design_rules（改规则）** → 板框 → "
+            "布线 → 铺铜 → DRC → 采集快照 → 发现 ASM-001 重叠时调 "
+            "eda_move_pcb_components 散开。"
             "铺铜返回 ok=false 时如实记录、不得谎报；采集快照是让 PCB-001 / ASM-001 "
             "两条规则能真正执行的唯一数据来源。"
         ),
-        allowed_tools=["eda_create_pcb", "eda_import_changes", "eda_set_board_outline",
+        allowed_tools=["eda_create_pcb", "eda_import_changes", "eda_set_design_rules",
+                       "eda_move_pcb_components", "eda_set_board_outline",
                        "eda_autoroute", "eda_pour", "eda_run_drc",
                        "eda_collect_pcb_snapshot", "ask_user"],
     ),
@@ -1064,6 +1067,50 @@ def build_tools(
         session.pcb_uuid = pcb["pcbUuid"]
         session.board_name = pcb["boardName"]
         return {"ok": True, **pcb}
+
+    def _eda_set_design_rules() -> dict[str, Any]:
+        """设置 PCB 设计规则（线宽/间距/过孔/PWR 网络类）。"""
+        session.require_project()
+        w = session.ensure_session()
+        w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
+        return w.set_design_rules(session.pcb_uuid)
+
+    tools["eda_set_design_rules"] = ToolDef(
+        name="eda_set_design_rules",
+        description=(
+            "设置 PCB 设计规则以满足制版要求（PCB-001 的修复工具）：最小线宽 8mil、"
+            "最小间距 6mil、过孔外径 24mil/内径 12mil，并创建 PWR 网络类把"
+            " VBUS/VBAT 归入电源类。在 eda_import_changes 之后、eda_autoroute "
+            "之前调用（先改规则再布线，布线结果才符合规则）。幂等可重入。"
+        ),
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_set_design_rules,
+    )
+
+    def _eda_move_pcb_components() -> dict[str, Any]:
+        """PCB 器件自动散开重叠（ASM-001 修复工具）。"""
+        session.require_project()
+        w = session.ensure_session()
+        w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
+        return w.move_pcb_components(session.pcb_uuid)
+
+    tools["eda_move_pcb_components"] = ToolDef(
+        name="eda_move_pcb_components",
+        description=(
+            "移动 PCB 器件解决外形重叠（ASM-001 的修复工具）：自动检测重叠器件对"
+            "并推开（保持板框内），或指定 {designator, x, y} 移动单颗。在 "
+            "eda_collect_pcb_snapshot 发现 ASM-001 重叠后调用，移动后自动复查"
+            "重叠数并保存。"
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "moves": {"type": "array", "description":
+                          "可选：指定移动 [{designator, x, y}]；留空自动散开"},
+            },
+        },
+        handler=_eda_move_pcb_components,
+    )
 
     tools["eda_create_pcb"] = ToolDef(
         name="eda_create_pcb",

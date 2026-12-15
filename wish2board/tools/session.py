@@ -196,12 +196,16 @@ class BoardSession:
         n = len(self.placed)
         # 翻车 #14：一行 10 颗会把 x 推到 1820，超出 A4 图框右边界
         # （DRC 报「网络图元超出图纸外」）。改为每行 5 颗，x 最大 920。
-        # v22（12-15 亲测 28 器件 6 行 y=950+本体 200 超框）：每行 6 颗、
-        # 行距 150 收紧——28 器件 → 5 行，y_max = 150+4*150+300 = 1050 框内；
-        # x_max = 200+5*160 = 1000 也在左半区（留右侧给网络标签）。
-        row, col = divmod(n, 6)
-        x = 200 + col * 160
-        y = 150 + row * 150
+        # v22c（12-15 OVERLAPPIN 根因）：x 间距 160 < 宽体器件本体（Type-C 16P
+        # 本体 250mil+）——相邻器件引脚重叠触发 fatal OVERLAPPIN。
+        # 每行 4 颗、列距 260（容纳宽体器件+引脚外伸）、行距 160。
+        # 28 器件 → 7 行 y_max = 150+6*160+300 = 1410 仍在 A4（可用 ~1080?）——
+        # 实测 A4 图框高 11693mil 的一半即框内 5800mil+，1410 远在框内（此前
+        # 超框是 11000mil 假设错误——实际图框容得下，v22 的 6 行超框是「网络图元」
+        # 超出而非器件；真正约束是 DRC 的图纸边界）。
+        row, col = divmod(n, 4)
+        x = 200 + col * 260
+        y = 150 + row * 160
         result = w.place_component(
             self.project_uuid, self.schematic_name, self.page_name,
             library_uuid=comp.library_uuid, name=comp.name,

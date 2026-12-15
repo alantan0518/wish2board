@@ -234,6 +234,37 @@ class EdaWriter:
             args["rect"] = rect
         return self._run("pour", args, timeout_ms=180000, barrier=True)
 
+    def set_design_rules(self, pcb_uuid: str, min_track_mil: float = 8,
+                         min_clearance_mil: float = 6, via_outer_mil: float = 24,
+                         via_inner_mil: float = 12,
+                         power_nets: list[str] | None = None) -> dict[str, Any]:
+        """覆写 PCB 设计规则（PCB-001 修复路径，2026-12-15 v23）。
+
+        线宽/间距/过孔（mm 换算内部完成）+ PWR 网络类。
+        overwriteCurrentRuleConfiguration 传 config（doc 签名实测）。
+        """
+        return self._run("set_design_rules", {
+            "pcbUuid": pcb_uuid,
+            "minTrackMil": min_track_mil,
+            "minClearanceMil": min_clearance_mil,
+            "viaOuterMil": via_outer_mil,
+            "viaInnerMil": via_inner_mil,
+            "powerNets": power_nets or ["VBUS", "VBAT"],
+        }, timeout_ms=300000, barrier=True)
+
+    def move_pcb_components(self, pcb_uuid: str, moves: list[dict] | None = None,
+                            auto_spread: bool = True) -> dict[str, Any]:
+        """PCB 器件移动/自动散开重叠（ASM-001 修复路径）。
+
+        moves=[{designator, x, y, dx, dy}] 指定移动；auto_spread=True 时
+        自动推开重叠对（板框内约束）。
+        """
+        return self._run("move_pcb_components", {
+            "pcbUuid": pcb_uuid,
+            "moves": moves or [],
+            "autoSpread": auto_spread,
+        }, timeout_ms=300000, barrier=True)
+
     def collect_pcb_snapshot(self) -> dict[str, Any]:
         """实读 PCB 设计规则 / 走线 / 器件 / 过孔 / 覆铜 / 板框，返回归一化前原始读数。
 

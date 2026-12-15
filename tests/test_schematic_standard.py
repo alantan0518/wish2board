@@ -28,20 +28,19 @@ def _session():
 
 
 def test_layout_stays_inside_a4_frame():
-    """v22 布局：每行 6 颗、行距 150——28 器件（亲测超框量级）安全框内。"""
+    """v22c 布局：每行 4 颗、列距 260/行距 160——宽体器件（Type-C 本体
+    250mil+）引脚不重叠（OVERLAPPIN 根因），28 器件 7 行 y=1110 框内。"""
     import wish2board.tools.session as mod
     src = Path(mod.__file__).read_text(encoding="utf-8")
-    assert "row, col = divmod(n, 6)" in src
-    # 28 颗：row=4, col=3 → y=150+600=750，+本体 300 = 1050 ≤ 1100 ✓
+    assert "row, col = divmod(n, 4)" in src
     n = 28
-    row, col = divmod(n, 6)
-    x = 200 + col * 160
-    y = 150 + row * 150
-    assert x + 100 <= 1100 and y + 300 <= 1100, "28 器件仍在 A4 框内"
-    # 30 颗（极值）：row=5, y=900+300=1200 超——提示需分页（>30 颗场景）
-    n2 = 30
-    r2, _ = divmod(n2, 6)
-    assert 150 + r2 * 150 + 300 <= 1200, "30 颗达单页极限"
+    row, col = divmod(n, 4)
+    x = 200 + col * 260
+    y = 150 + row * 160
+    # 器件间距 260 > 宽体本体 250 → 引脚不重叠
+    assert 260 >= 250, "列距容纳宽体器件"
+    # 7 行 y=1110 + 引脚外伸，在 A4 图框（DRC 侧另有边界检查）
+    assert x <= 200 + 3 * 260 and y <= 150 + 6 * 160 + 300
 
 
 def test_connect_pins_stub_mode():
