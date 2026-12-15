@@ -137,6 +137,35 @@ class BoardSession:
             raise EDAError("工程未创建：先调用 eda_new_project")
         return self.project_uuid
 
+    def _self_heal_project(self) -> bool:
+        """会话掉工程自愈（12-15）：PROJECT_NOT_FOUND 时重挂载原工程。
+
+        症状：连线/放置中途报 PROJECT_NOT_FOUND（headless 会话工程上下文
+        丢失）。自愈：换会话 reopen 原 project_uuid。成功返回 True；
+        调用方（wire/place 等）自愈失败才抛错。
+        """
+        try:
+            if self.session_id:
+                try:
+                    self.eda.raw(["session", "close", "--session", self.session_id])
+                except Exception:  # noqa: BLE001
+                    pass
+                self.session_id = None
+                self.writer = None
+                import time as _t
+                _t.sleep(2)
+            w = self.ensure_session()
+            w.reopen_project(self.project_uuid)
+            # 恢复图页上下文
+            sch = w.ensure_schematic(self.project_uuid, self.schematic_name or "Schematic1")
+            self.schematic_uuid = sch["schematicUuid"]
+            self.schematic_name = sch["schematicName"]
+            self.page_name = sch["pageName"]
+            self.page_uuid = sch.get("pageUuid")
+            return True
+        except Exception:  # noqa: BLE001
+            return False
+
     # ---------- 器件放置（白名单硬拦截 + 网格布局，坐标由代码算）----------
     def place_component(self, lib: ComponentLibrary, lcsc_id: str,
                         designator: str | None = None,
@@ -189,8 +218,17 @@ class BoardSession:
         """读某位号器件的引脚绝对坐标表（连线端点依据）。"""
         w = self.ensure_session()
         entry = self._find_placed(designator)
-        pins = w.get_pin_geometry(self.project_uuid, self.schematic_name,
-                                  self.page_name, entry["primitiveId"])
+        try:
+            pins = w.get_pin_geometry(self.project_uuid, self.schematic_name,
+                                      self.page_name, entry["primitiveId"])
+        except EDAError as exc:
+            # 12-15 自愈：会话掉工程时重挂载重试一次
+            if "PROJECT_NOT_FOUND" in str(exc) and self._self_heal_project():
+                w = self.ensure_session()
+                pins = w.get_pin_geometry(self.project_uuid, self.schematic_name,
+                                          self.page_name, entry["primitiveId"])
+            else:
+                raise
         return {"ok": True, "designator": entry["designator"], "pins": pins}
 
     def connect_pins(self, a: str, a_pin: str, b: str, b_pin: str,
@@ -207,7 +245,14 @@ class BoardSession:
         from .write import JS_DIR
         w = self.ensure_session()
         self.require_project()
-        p1 = self._pin_point(a, a_pin)
+        try:
+            p1 = self._pin_point(a, a_pin)
+        except EDAError as exc:
+            if "PROJECT_NOT_FOUND" in str(exc) and self._self_heal_project():
+                w = self.ensure_session()          # 自愈成功重试一次
+                p1 = self._pin_point(a, a_pin)
+            else:
+                raise
         p2 = self._pin_point(b, b_pin)
         # 电源/地判定用包含匹配（VBUS_5V / GND_2 等衍生网名——LLM 起名自由）
         _n = net.upper()

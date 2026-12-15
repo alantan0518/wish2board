@@ -1,0 +1,561 @@
+{
+  "session": "556bb121-1743-4db5-aaf5-32273cbc32cc",
+  "project": {
+    "uuid": "9f7cc5d1f8724632aeb985da0ff373dc",
+    "name": "Type-C 555 呼吸灯 1215-0945"
+  },
+  "schematic": {
+    "uuid": "eeb451f53e5de262",
+    "name": "Schematic1",
+    "page": "P1"
+  },
+  "pcb": {
+    "uuid": "177f4c8dc163ca38",
+    "board": "Board1"
+  },
+  "placed_components": [
+    {
+      "primitiveId": "fc364ae9b1fabda0",
+      "designator": "U1",
+      "lcsc_id": "C191323",
+      "name": "TP4056X",
+      "x": 200,
+      "y": 150
+    },
+    {
+      "primitiveId": "eb97ec017c10ab09",
+      "designator": "U2",
+      "lcsc_id": "C434506",
+      "name": "ICM7555M/TR",
+      "x": 380,
+      "y": 150
+    },
+    {
+      "primitiveId": "89832240da064b54",
+      "designator": "U3",
+      "lcsc_id": "C1021553",
+      "name": "STC8G1K08-36I-SOP16",
+      "x": 560,
+      "y": 150
+    },
+    {
+      "primitiveId": "870fb333435cabf6",
+      "designator": "U4",
+      "lcsc_id": "C173386",
+      "name": "AMS1117-3.3V_C173386",
+      "x": 740,
+      "y": 150
+    },
+    {
+      "primitiveId": "2102ab5fc8899803",
+      "designator": "J1",
+      "lcsc_id": "C2908238",
+      "name": "type-c母座16pin",
+      "x": 920,
+      "y": 150
+    },
+    {
+      "primitiveId": "d0738a2761c6306d",
+      "designator": "J2",
+      "lcsc_id": "C7086625",
+      "name": "BH-127A-1",
+      "x": 200,
+      "y": 310
+    },
+    {
+      "primitiveId": "554c3a8e8f6da164",
+      "designator": "SW1",
+      "lcsc_id": "C2823525",
+      "name": "8531TCBE2",
+      "x": 380,
+      "y": 310
+    },
+    {
+      "primitiveId": "0748fda4924b5f16",
+      "designator": "RV1",
+      "lcsc_id": "C48642205",
+      "name": "3266X-203",
+      "x": 560,
+      "y": 310
+    },
+    {
+      "primitiveId": "2d553e3a4586c405",
+      "designator": "D1",
+      "lcsc_id": "C28105",
+      "name": "发光二极管（黄绿色）",
+      "x": 740,
+      "y": 310
+    },
+    {
+      "primitiveId": "49929704d5650618",
+      "designator": "Q1",
+      "lcsc_id": "C5221635",
+      "name": "S8050H",
+      "x": 920,
+      "y": 310
+    },
+    {
+      "primitiveId": "192d18f649d60482",
+      "designator": "R1",
+      "lcsc_id": "C269716",
+      "name": "RMC06035.1K1%N",
+      "x": 200,
+      "y": 470
+    },
+    {
+      "primitiveId": "b7ebdb1fdc05d570",
+      "designator": "R2",
+      "lcsc_id": "C269716",
+      "name": "RMC06035.1K1%N",
+      "x": 380,
+      "y": 470
+    },
+    {
+      "primitiveId": "46301281d04529b3",
+      "designator": "R3",
+      "lcsc_id": "C269421",
+      "name": "RMC06032K1%N",
+      "x": 560,
+      "y": 470
+    },
+    {
+      "primitiveId": "e0e1a4f6b6dce911",
+      "designator": "R4",
+      "lcsc_id": "C269699",
+      "name": "RMC0603100K1%N",
+      "x": 740,
+      "y": 470
+    },
+    {
+      "primitiveId": "0228cc1da94a2eea",
+      "designator": "R5",
+      "lcsc_id": "C269699",
+      "name": "RMC0603100K1%N",
+      "x": 920,
+      "y": 470
+    },
+    {
+      "primitiveId": "7e6c99735e96c176",
+      "designator": "R6",
+      "lcsc_id": "C269704",
+      "name": "RMC06031K1%N",
+      "x": 200,
+      "y": 630
+    },
+    {
+      "primitiveId": "62afb119c190d04e",
+      "designator": "R7",
+      "lcsc_id": "C269445",
+      "name": "RMC06032201%N",
+      "x": 380,
+      "y": 630
+    },
+    {
+      "primitiveId": "df88e7399cc23aca",
+      "designator": "R8",
+      "lcsc_id": "C269701",
+      "name": "RMC060310KFN",
+      "x": 560,
+      "y": 630
+    },
+    {
+      "primitiveId": "1b25d4bd05b475c6",
+      "designator": "R9",
+      "lcsc_id": "C269701",
+      "name": "RMC060310KFN",
+      "x": 740,
+      "y": 630
+    },
+    {
+      "primitiveId": "5c8e3fd82b065aed",
+      "designator": "R10",
+      "lcsc_id": "C269701",
+      "name": "RMC060310KFN",
+      "x": 920,
+      "y": 630
+    },
+    {
+      "primitiveId": "df2bd6ed8d6d9609",
+      "designator": "C1",
+      "lcsc_id": "C19702",
+      "name": "CL10A106KP8NNNC",
+      "x": 200,
+      "y": 790
+    },
+    {
+      "primitiveId": "42a273ca9f63f0e2",
+      "designator": "C2",
+      "lcsc_id": "C19702",
+      "name": "CL10A106KP8NNNC",
+      "x": 380,
+      "y": 790
+    },
+    {
+      "primitiveId": "b5c63cdf86b4f456",
+      "designator": "C3",
+      "lcsc_id": "C19702",
+      "name": "CL10A106KP8NNNC",
+      "x": 560,
+      "y": 790
+    },
+    {
+      "primitiveId": "9e7c1290728d9e70",
+      "designator": "C4",
+      "lcsc_id": "C19702",
+      "name": "CL10A106KP8NNNC",
+      "x": 740,
+      "y": 790
+    },
+    {
+      "primitiveId": "c3cf2649b31b9fab",
+      "designator": "C5",
+      "lcsc_id": "C2803384",
+      "name": "CL10B104KB8VPJC",
+      "x": 920,
+      "y": 790
+    },
+    {
+      "primitiveId": "f530ee7676f6a6da",
+      "designator": "C6",
+      "lcsc_id": "C2803384",
+      "name": "CL10B104KB8VPJC",
+      "x": 200,
+      "y": 950
+    },
+    {
+      "primitiveId": "1c6f7caa4c64afcf",
+      "designator": "C7",
+      "lcsc_id": "C19702",
+      "name": "CL10A106KP8NNNC",
+      "x": 380,
+      "y": 950
+    },
+    {
+      "primitiveId": "38b7238b63601496",
+      "designator": "C8",
+      "lcsc_id": "C19702",
+      "name": "CL10A106KP8NNNC",
+      "x": 560,
+      "y": 950
+    },
+    {
+      "primitiveId": "02f23105146a7958",
+      "designator": "C9",
+      "lcsc_id": "C1623",
+      "name": "CL10B474KA8NNNC",
+      "x": 740,
+      "y": 950
+    }
+  ],
+  "wires_drawn": 16,
+  "wire_records": [
+    {
+      "line": [
+        [
+          875,
+          165
+        ],
+        [
+          855,
+          165
+        ]
+      ],
+      "net": "VBUS_5V",
+      "kind": "Power",
+      "side": "left"
+    },
+    {
+      "line": [
+        [
+          140,
+          130
+        ],
+        [
+          120,
+          130
+        ]
+      ],
+      "net": "VBUS_5V",
+      "kind": "Power",
+      "side": "left"
+    },
+    {
+      "line": [
+        [
+          875,
+          155
+        ],
+        [
+          855,
+          155
+        ]
+      ],
+      "net": "CC1",
+      "kind": null,
+      "side": "left"
+    },
+    {
+      "line": [
+        [
+          180,
+          470
+        ],
+        [
+          160,
+          470
+        ]
+      ],
+      "net": "CC1",
+      "kind": null,
+      "side": "left"
+    },
+    {
+      "line": [
+        [
+          965,
+          165
+        ],
+        [
+          985,
+          165
+        ]
+      ],
+      "net": "CC2",
+      "kind": null,
+      "side": "right"
+    },
+    {
+      "line": [
+        [
+          360,
+          470
+        ],
+        [
+          340,
+          470
+        ]
+      ],
+      "net": "CC2",
+      "kind": null,
+      "side": "left"
+    },
+    {
+      "line": [
+        [
+          220,
+          470
+        ],
+        [
+          240,
+          470
+        ]
+      ],
+      "net": "GND",
+      "kind": "Ground",
+      "side": "right"
+    },
+    {
+      "line": [
+        [
+          875,
+          175
+        ],
+        [
+          855,
+          175
+        ]
+      ],
+      "net": "GND",
+      "kind": "Ground",
+      "side": "left"
+    },
+    {
+      "line": [
+        [
+          400,
+          470
+        ],
+        [
+          420,
+          470
+        ]
+      ],
+      "net": "GND",
+      "kind": "Ground",
+      "side": "right"
+    },
+    {
+      "line": [
+        [
+          140,
+          140
+        ],
+        [
+          120,
+          140
+        ]
+      ],
+      "net": "GND",
+      "kind": "Ground",
+      "side": "left"
+    },
+    {
+      "line": [
+        [
+          140,
+          150
+        ],
+        [
+          120,
+          150
+        ]
+      ],
+      "net": "PROG",
+      "kind": null,
+      "side": "left"
+    },
+    {
+      "line": [
+        [
+          540,
+          470
+        ],
+        [
+          520,
+          470
+        ]
+      ],
+      "net": "PROG",
+      "kind": null,
+      "side": "left"
+    },
+    {
+      "line": [
+        [
+          260,
+          130
+        ],
+        [
+          280,
+          130
+        ]
+      ],
+      "net": "VBAT",
+      "kind": "Power",
+      "side": "right"
+    },
+    {
+      "line": [
+        [
+          180,
+          310
+        ],
+        [
+          160,
+          310
+        ]
+      ],
+      "net": "VBAT",
+      "kind": "Power",
+      "side": "left"
+    },
+    {
+      "line": [
+        [
+          260,
+          160
+        ],
+        [
+          280,
+          160
+        ]
+      ],
+      "net": "VBUS_5V",
+      "kind": "Power",
+      "side": "right"
+    },
+    {
+      "line": [
+        [
+          260,
+          120
+        ],
+        [
+          280,
+          120
+        ]
+      ],
+      "net": "GND",
+      "kind": "Ground",
+      "side": "right"
+    }
+  ],
+  "used_pins": [
+    [
+      "J1",
+      "A1 B12"
+    ],
+    [
+      "J1",
+      "A4 B9"
+    ],
+    [
+      "J1",
+      "A5"
+    ],
+    [
+      "J1",
+      "B5"
+    ],
+    [
+      "J2",
+      "1"
+    ],
+    [
+      "R1",
+      "1"
+    ],
+    [
+      "R1",
+      "2"
+    ],
+    [
+      "R2",
+      "1"
+    ],
+    [
+      "R2",
+      "2"
+    ],
+    [
+      "R3",
+      "1"
+    ],
+    [
+      "U1",
+      "2"
+    ],
+    [
+      "U1",
+      "3"
+    ],
+    [
+      "U1",
+      "4"
+    ],
+    [
+      "U1",
+      "5"
+    ],
+    [
+      "U1",
+      "8"
+    ],
+    [
+      "U1",
+      "9"
+    ]
+  ],
+  "no_connect_pins": [],
+  "last_sch_drc": {}
+}

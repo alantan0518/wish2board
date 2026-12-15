@@ -80,10 +80,19 @@ STAGES: list[Stage] = [
             "然后 eda_get_pin_table 查引脚名，"
             "用 eda_wire 按【位号+引脚名】连线（同名 net 自动并入同一网络；"
             "导线两端都必须落在引脚端点，不要留悬挂线头）。"
+            "**连线彻底性铁律**：放完全部器件后必须一口气把所有网连完再收尾——"
+            "每一颗 IC 的电源脚（VCC/VDD）和 GND 脚都必须连（漏一个芯片就不工作）、"
+            "每个信号网两端都要接、全部电阻电容都要接入电路。禁止只连了部分就调用"
+            " finalize——半成品连线比断线更难修。数量自检：连线数应 ≥ 器件数 × 1.5。"
             "全部连完后依次调用 eda_save_schematic → eda_finalize_schematic "
             "（自动给未用引脚打 X、跑原理图 DRC、**跨会话持久化验证**）→ eda_export_netlist 导出网表。"
+            "**空网表硬闸门**：finalize 返回的 netlist 若 components 为空或引脚大面积无网络，"
+            "说明器件/连线未真正落图——此时必须重放器件重连（工程上下文在 session 里没丢），"
+            "严禁导出空网表进入下一阶段。"
             "原理图 DRC 未清零（sch_drc.passed=false）或持久化验证未通过（persisted.ok=false）时"
             "不得进入 PCB 阶段，须在遗留问题里如实标注（可用 eda_verify_persist 复检）。"
+            "若中途报 PROJECT_NOT_FOUND（会话掉工程）：系统会自动重挂载原工程并重试，"
+            "你**不要**调 eda_new_project 新建（那会丢掉已放的器件）——继续下一步即可。"
             "若某颗料报 DEVICE_NOT_FOUND，按返回的 action 换关键词重新 search_components 实查"
             "并选其它候选（贴片优先），不要把同一系列反复试 8 次。"
         ),
@@ -774,6 +783,19 @@ def build_tools(
     # ================= eda.* 回写动作（经 BoardSession）=================
 
     def _eda_new_project(name: str) -> dict[str, Any]:
+        # 12-15 幂等修复：会话中途丢工程（PROJECT_NOT_FOUND）后 LLM 重调本工具
+        # 会建**新空工程**（33 器件丢失实测）。已有工程 → 直接重挂载原工程。
+        if session.project_uuid:
+            try:
+                w = session.ensure_session()
+                w.reopen_project(session.project_uuid)
+                lib.session_id = session.session_id
+                return {"ok": True, "projectUuid": session.project_uuid,
+                        "projectName": session.project_name,
+                        "recovered": True,
+                        "note": "工程已存在，已重挂载原工程（未新建——防止器件丢失）"}
+            except Exception:  # noqa: BLE001 —— 重挂载失败才走新建
+                pass
         result = session.ensure_project(name)
         # lib 与 session 共用同一 headless 会话，避免重复 open
         lib.session_id = session.session_id
@@ -999,6 +1021,27 @@ def build_tools(
     def _eda_export_netlist() -> dict[str, Any]:
         result = session.export_netlist()
         _cache_netlist(result["text"])
+        # 12-15 空网表硬闸门（代码强制，不靠 LLM 自觉）：你交互实测里空网表
+        # 「规则引擎判 can_export=true」的假通过导致硬闯 PCB。这里拦截并给
+        # 可操作指引（重放重连，而非新建工程）。
+        try:
+            import json as _json
+            data = _json.loads(result.get("text") or "{}")
+            n_comps = len(data.get("components") or {})
+            if n_comps == 0 and session.placed:
+                return {
+                    "ok": False,
+                    "gate": "EMPTY_NETLIST",
+                    "detail": (f"网表 components 为空，但 session 记录已放 "
+                               f"{len(session.placed)} 颗器件——落图与网表不一致。"),
+                    "action": ("工程上下文未丢（session.placed 在）：不要调 eda_new_project 新建。"
+                               "先 eda_get_pin_table 抽查一颗器件验证工程挂载；"
+                               "若 PRIMITIVE_NOT_FOUND 则整个重放器件重连。"
+                               "严禁把空网表传给 run_rule_scan 或进入 PCB。"),
+                    "raw_ok": result.get("ok"),
+                }
+        except Exception:  # noqa: BLE001 —— 解析失败不阻断原返回
+            pass
         return result
 
     tools["eda_export_netlist"] = ToolDef(

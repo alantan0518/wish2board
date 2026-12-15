@@ -1,0 +1,4644 @@
+{
+  "ok": true,
+  "total_admitted": 279,
+  "queries": [
+    {
+      "keyword": "TP4056 锂电充电管理",
+      "filters": {},
+      "source": "live",
+      "hits": 9,
+      "error": "",
+      "ms": 1666
+    },
+    {
+      "keyword": "ICM7555 定时器",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 913
+    },
+    {
+      "keyword": "Type-C 16P 母座 贴片",
+      "filters": {},
+      "source": "live",
+      "hits": 3,
+      "error": "",
+      "ms": 898
+    },
+    {
+      "keyword": "锂电池座 18650 或 电池座",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 940
+    },
+    {
+      "keyword": "TP4056",
+      "filters": {},
+      "source": "live",
+      "hits": 8,
+      "error": "",
+      "ms": 964
+    },
+    {
+      "keyword": "电池座 锂电池 连接器",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 1558
+    },
+    {
+      "keyword": "8位单片机 MCU SOP-8",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 998
+    },
+    {
+      "keyword": "NPN 三极管 SOT-23 射随器",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 940
+    },
+    {
+      "keyword": "单片机",
+      "filters": {},
+      "source": "live",
+      "hits": 9,
+      "error": "",
+      "ms": 1102
+    },
+    {
+      "keyword": "三极管",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 956
+    },
+    {
+      "keyword": "轻触按键 贴片",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1140
+    },
+    {
+      "keyword": "电位器 可调电阻",
+      "filters": {},
+      "source": "live",
+      "hits": 8,
+      "error": "",
+      "ms": 1168
+    },
+    {
+      "keyword": "按键开关",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 1625
+    },
+    {
+      "keyword": "贴片电阻 0603",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1259
+    },
+    {
+      "keyword": "贴片电容 0603",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1486
+    },
+    {
+      "keyword": "LED 发光二极管 0603",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1070
+    },
+    {
+      "keyword": "电阻 0603",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1106
+    },
+    {
+      "keyword": "电容 0603",
+      "filters": {},
+      "source": "live",
+      "hits": 1,
+      "error": "",
+      "ms": 1163
+    },
+    {
+      "keyword": "LED",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 991
+    },
+    {
+      "keyword": "LDO 稳压 3.3V",
+      "filters": {},
+      "source": "live",
+      "hits": 7,
+      "error": "",
+      "ms": 856
+    },
+    {
+      "keyword": "贴片电阻",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 903
+    },
+    {
+      "keyword": "发光二极管",
+      "filters": {},
+      "source": "live",
+      "hits": 1,
+      "error": "",
+      "ms": 1062
+    },
+    {
+      "keyword": "电阻 10k",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1192
+    },
+    {
+      "keyword": "3.3V 稳压器 SOT-23",
+      "filters": {},
+      "source": "live",
+      "hits": 1,
+      "error": "",
+      "ms": 862
+    },
+    {
+      "keyword": "电阻",
+      "filters": {},
+      "source": "live",
+      "hits": 7,
+      "error": "",
+      "ms": 1062
+    },
+    {
+      "keyword": "RES 0603 1%",
+      "filters": {},
+      "source": "live",
+      "hits": 1,
+      "error": "",
+      "ms": 1184
+    },
+    {
+      "keyword": "厚膜电阻",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 981
+    },
+    {
+      "keyword": "陶瓷电容 100nF",
+      "filters": {},
+      "source": "live",
+      "hits": 8,
+      "error": "",
+      "ms": 1187
+    },
+    {
+      "keyword": "R0603 10kΩ",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 909
+    },
+    {
+      "keyword": "R0603 1kΩ",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1067
+    },
+    {
+      "keyword": "C0603 100nF",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 990
+    },
+    {
+      "keyword": "C0603 10uF",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 940
+    },
+    {
+      "keyword": "R0603 电阻",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1054
+    },
+    {
+      "keyword": "C0603 电容",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1067
+    },
+    {
+      "keyword": "贴片电容 MLCC",
+      "filters": {},
+      "source": "live",
+      "hits": 8,
+      "error": "",
+      "ms": 1134
+    },
+    {
+      "keyword": "R0805 电阻",
+      "filters": {},
+      "source": "live",
+      "hits": 1,
+      "error": "",
+      "ms": 1098
+    },
+    {
+      "keyword": "电阻 0603 1% 10k",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1733
+    },
+    {
+      "keyword": "电容 0603 100nF 50V",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1504
+    },
+    {
+      "keyword": "SMD 电阻 贴片 厚膜 0603",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1293
+    },
+    {
+      "keyword": "SMD 电容 贴片 陶瓷 0603",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1344
+    },
+    {
+      "keyword": "电阻器",
+      "filters": {},
+      "source": "live",
+      "hits": 8,
+      "error": "",
+      "ms": 1093
+    },
+    {
+      "keyword": "电容器",
+      "filters": {},
+      "source": "live",
+      "hits": 7,
+      "error": "",
+      "ms": 1134
+    },
+    {
+      "keyword": "R0603",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 931
+    },
+    {
+      "keyword": "C0603",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 997
+    },
+    {
+      "keyword": "电阻 0603 贴片 1% 10kΩ 100mW",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1975
+    },
+    {
+      "keyword": "电容 0603 贴片 100nF 50V X7R",
+      "filters": {},
+      "source": "live",
+      "hits": 0,
+      "error": "",
+      "ms": 1687
+    },
+    {
+      "keyword": "RMC0603",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 923
+    },
+    {
+      "keyword": "CL10B104",
+      "filters": {},
+      "source": "live",
+      "hits": 8,
+      "error": "",
+      "ms": 988
+    },
+    {
+      "keyword": "RMC0603 10K",
+      "filters": {},
+      "source": "live",
+      "hits": 5,
+      "error": "",
+      "ms": 1032
+    },
+    {
+      "keyword": "RMC0603 1K",
+      "filters": {},
+      "source": "live",
+      "hits": 2,
+      "error": "",
+      "ms": 1046
+    },
+    {
+      "keyword": "CL10B105",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 918
+    },
+    {
+      "keyword": "CL10A106",
+      "filters": {},
+      "source": "live",
+      "hits": 9,
+      "error": "",
+      "ms": 927
+    },
+    {
+      "keyword": "RMC0603 5.1K",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 1023
+    },
+    {
+      "keyword": "RMC0603 2K",
+      "filters": {},
+      "source": "live",
+      "hits": 7,
+      "error": "",
+      "ms": 1001
+    },
+    {
+      "keyword": "RMC0603 100K",
+      "filters": {},
+      "source": "live",
+      "hits": 7,
+      "error": "",
+      "ms": 1198
+    },
+    {
+      "keyword": "CL10B474",
+      "filters": {},
+      "source": "live",
+      "hits": 9,
+      "error": "",
+      "ms": 908
+    },
+    {
+      "keyword": "CL10A226",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 908
+    },
+    {
+      "keyword": "AMS1117 3.3V",
+      "filters": {},
+      "source": "live",
+      "hits": 9,
+      "error": "",
+      "ms": 917
+    },
+    {
+      "keyword": "RMC0603 4.7K",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 1022
+    },
+    {
+      "keyword": "RMC0603 220",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 959
+    },
+    {
+      "keyword": "STC8 SOP-16",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 923
+    },
+    {
+      "keyword": "STC15 SOP-16",
+      "filters": {},
+      "source": "live",
+      "hits": 10,
+      "error": "",
+      "ms": 988
+    },
+    {
+      "keyword": "HK32F030 SOP",
+      "filters": {},
+      "source": "live",
+      "hits": 9,
+      "error": "",
+      "ms": 1007
+    }
+  ],
+  "out_of_stock": [],
+  "stock_unknown": [
+    {
+      "lcsc_id": "C1880307",
+      "name": "BQ51013AYFPT",
+      "package": "DSBGA-28_L3.0_W1.9-R4-C6-P0.4-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ff4e81abb7044576a5dfbf8542d75a8a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出功率:5W;工作电压:5V;"
+    },
+    {
+      "lcsc_id": "C2156179",
+      "name": "BD57015GWL-E2",
+      "package": "UCSP50L4C-63_L4.1-W3.2-R7-C9-P0.40-TL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7696a491cdc249478d22758f680ae354",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作电压:0V~17.4V;"
+    },
+    {
+      "lcsc_id": "C472427",
+      "name": "CWT-1000",
+      "package": "QFN-40_L5.0-W5.0-P0.40-BL-EP3.4",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1764a38b686846fb84914af918c9b24a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C80227",
+      "name": "BQ501210RGCR",
+      "package": "QFN-64_L9.0-W9.0-P0.50-BL-EP7.2",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1e460b87d0984c2dacdf488b657ab2a6",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "BQ501210 功率传输为 15W 的 WPC 1.2 无线电源发射器管理器"
+    },
+    {
+      "lcsc_id": "C2944429",
+      "name": "CCX1121A",
+      "package": "QFN-16_L3.0-W3.0-P0.50-BL-EP1.7",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1e61cd78b2854a44abc49683aab7c0bb",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C3188677",
+      "name": "BQ51013BQWRHLRQ1",
+      "package": "VQFN-20_L4.5-W3.5-P0.50-BL-EP_BQ24100RHLR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "90a116b9bd1f40c2b7c718ab374e7271",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作电压:4V~7V;"
+    },
+    {
+      "lcsc_id": "C3189598",
+      "name": "BQ500211ARGZR",
+      "package": "VQFN-48_L7.0-W7.0-P0.50-TL-EP5.5",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "daa293aa9155474684126e784224d3ba",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作电压:3V~3.6V;"
+    },
+    {
+      "lcsc_id": "C3177760",
+      "name": "MWCT1011VLH557",
+      "package": "LQFP-64_L10.0-W10.0-P0.50-LS12.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "91d5b5d8c60044cd8bcb204f3fd428fe",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C17395126",
+      "name": "MWCT1011BVLH557",
+      "package": "LQFP-64_L10.0-W10.0-P0.50-LS12.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a405139c3ced442186b7df6209f95f2c",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "WCT101x是一款无线电源发射控制器，集成了符合WPC 'Qi'标准的所有功能。它支持宽范围的直流输入电压（5V至24V），并支持双向通信。"
+    },
+    {
+      "lcsc_id": "C3301036",
+      "name": "ICM7555IJA",
+      "package": "DIP-8_L10.1-W6.3-P2.54-LS7.6-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "8f8c933201314c939fd96e624da82b82",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C434506",
+      "name": "ICM7555M/TR",
+      "package": "SOP-8_L4.9-W3.9-P1.27-LS6.0-BL",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "40f61ac5ee2545d48de3fbd114f8d893",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "ICM7555是CMOS版本555系列通用定时器。该ICM7555可提供产生精确的时间延迟和频率，具有非常低的功率损耗和电源电流尖峰。当芯片作为触发延时使用时，时间延时由一个单一的外部电阻和电容精确控制。在稳定模式下，振荡频率和占空比准确由两个外接电阻和一个电容器设定。"
+    },
+    {
+      "lcsc_id": "C2649346",
+      "name": "ICM7555IBAZ-T",
+      "package": "SOIC-8_L5.0-W4.0-P1.27-LS6.1-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "d9030698e96d4ef28821dc6eda9c789a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C3304404",
+      "name": "ICM7555CBA-T",
+      "package": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "27b0c4e6cc1846648f683b44b682017b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C3304411",
+      "name": "ICM7555CBA",
+      "package": "SOIC-8_L5.0-W4.0-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "170b59c9d264479a93bbcc2b3fcd14bc",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C5145347",
+      "name": "ICM7555DRG",
+      "package": "SOP-8_L4.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c146522fc87e491da8b47102093572af",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "频率:1MHz;是否可编程:-;"
+    },
+    {
+      "lcsc_id": "C2651357",
+      "name": "ICM7555ESA+T",
+      "package": "SOIC-8_L5.0-W4.0-P1.27-LS6.1-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c9444b150e4f476bbda3b4726a964817",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "MaXim ICM7555 和 ICM7556 分别是单功能和双功能通用 RC 定时器，能够生成精确的时间延迟或频率。其主要特点是极低的电源电流，使得该器件非常适合电池供电系统。其他特点包括低阈值、触发和复位电流，宽工作电源电压范围，以及在高频下的改进性能。这些 CMOS 低功耗器件相比标准的 555 和 556 双极定时器提供了显著的性能优势。低功耗加上输出转换期间几乎不存在的电流尖峰，使这些定时器成为许多应用中的最佳解决方案。"
+    },
+    {
+      "lcsc_id": "C3304074",
+      "name": "ICM7555IPA",
+      "package": "DIP-8_L10.1-W6.3-P2.54-LS7.6-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ad7521e3c7b54f70814373434f81d08e",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C3304417",
+      "name": "ICM7555IBAT",
+      "package": "SOIC-8_L4.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "846d0455677341f1b41c6784c89f4bfd",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C5160092",
+      "name": "ICM7555MM/TR",
+      "package": "MSOP-8_L3.0-W3.0-P0.65-LS4.9-BL",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1a7b7a328add4a509c181fff819ef339",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "ICM7555是CMOS版本555系列通用定时器。该ICM7555可提供产生精确的时间延迟和频率，具有非常低的功率损耗和电源电流尖峰。当芯片作为触发延时使用时，时间延时由一个单一的外部电阻和电容精确控制。在稳定模式下，振荡频率和占空比准确由两个外接电阻和一个电容器设定。"
+    },
+    {
+      "lcsc_id": "C2908238",
+      "name": "type-c母座16pin",
+      "package": "USB-C-SMD_TYPE-C-16P",
+      "category": "connector",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "d8e6f667540744ef8d18feb53095438e",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "连接器类型:Type-C;协议标准:-;公母:-;安装方式:卧贴;触点数量:16P;端口数量:1;额定电流 - 电源:3A;工作温度:-40℃~+85℃;"
+    },
+    {
+      "lcsc_id": "C2894751",
+      "name": "TYPE-C16PIN四脚插板母座5A大电流",
+      "package": "USB-SMD_TYPE-C16PIN-1",
+      "category": "connector",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1f5a873daa2a4ed2817921260448defc",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C2931349",
+      "name": "Type-C 母座单排16P四脚插板",
+      "package": "USB-C-SMD_TYPE-C16PIN-SHOUHAN",
+      "category": "connector",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ca1c48d5b9424f7b8a1cc1bc304dc415",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "连接器类型:Type-C;标准:-;公母:-;端口数量:1;触点数量:16P;安装方式:卧贴;额定电流 - 电源:3A;触头材质:-;触头镀层:-;工作温度范围:-55℃~+85℃;焊接温度(最大值):-;"
+    },
+    {
+      "lcsc_id": "C7473158",
+      "name": "TP4056-MS",
+      "package": "SOP-8_L4.9-W3.9-P1.27-LS6.0-TL-EP",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ea90c3b0927146ebb74f4986c7111285",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作电压:4.2V~5.5V;最大充电电流:1A;电池类型:锂电池;电池节数:1;"
+    },
+    {
+      "lcsc_id": "C56208850",
+      "name": "TP4056A",
+      "package": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP-1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "81d49defd7c241e5b2e272290a65eb07",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作电压:4V~6V;电池类型:锂电池;"
+    },
+    {
+      "lcsc_id": "C191323",
+      "name": "TP4056X",
+      "package": "SOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "6e1ce3f21fd64d92903003ac5a315e34",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "单节锂离子电池充电专用IC，本芯片(TP4056X)属于改进型，与拓微的老版本TP4056相比主要是增加：带电池正负极反接保护、输入电源正负极反接保护。"
+    },
+    {
+      "lcsc_id": "C49208531",
+      "name": "MSTP4056H",
+      "package": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP-1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "002fe6722e3f4a12a65feb16630c062b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作电压:-;最大充电电流:1A;电池类型:锂电池;电池节数:1;"
+    },
+    {
+      "lcsc_id": "C17702041",
+      "name": "TP4056_C17702041",
+      "package": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP-1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0a1a4a187c034740b1549b1537757ff3",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作电压:4V~8V;最大充电电流:1A;电池类型:锂电池;电池节数:1;"
+    },
+    {
+      "lcsc_id": "C3294513",
+      "name": "TP4056X-435-ESOP8",
+      "package": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "f3887e4240344d60b63a4f8f7e87cbfb",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作电压:4V~8V;最大充电电流:1A;电池类型:锂电池;电池节数:1;"
+    },
+    {
+      "lcsc_id": "C21417",
+      "name": "TP4056-42-EMSOP8",
+      "package": "MSOP-8_L3.0-W3.0-P0.65-LS5.0-BL-EP",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "4d472f29b80b4dcd9a90c14a2e679c6d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作电压:4V~8V;最大充电电流:1A;电池类型:锂电池;电池节数:1;"
+    },
+    {
+      "lcsc_id": "C54863579",
+      "name": "TP4056-MS-N1",
+      "package": "ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EP-1",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7d3d3a3f1a7245c8b12041d4bdfa6112",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "TP4056-MS-N1为1A线性锂电池充电芯片，是TP4056-MS的升级版，更适配便携设备，支持USB与适配器供电。内置防反充电路，无需外接隔离二极管，充电截止电压 4.2V，充电电流可外接电阻调节。电流降至设定值十分之一即停止充电，断电后超低功耗待机，耗电低于 1μA，带电停机电流仅 50μA"
+    },
+    {
+      "lcsc_id": "C7086625",
+      "name": "BH-127A-1",
+      "package": "BAT-TH_BH-127A-1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "418c60879a91479e9358647caa9b5c6e",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C3683058",
+      "name": "MPS-04-01-01-L-RA-SD",
+      "package": "CONN-TH_MPS-04-01-01-L-RA-SD",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "729356d0f314405a8b83f557eed53822",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "触头材质:铜合金;触头镀层:金;工作温度:-55℃~+125℃;"
+    },
+    {
+      "lcsc_id": "C3683494",
+      "name": "UMPT-10-01.5-L-V-S-W-TR",
+      "package": "CONN-SMD_10P-P2.00_SAMTEC_UMPT-10-01.5-L-V-S-W-TR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "89e4c28cc87448889e0a9285d417cd4a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "触头材质:铜合金;触头镀层:金;工作温度:-55℃~+125℃;"
+    },
+    {
+      "lcsc_id": "C6131016",
+      "name": "BAT-HLD-006-SMT",
+      "package": "BAT-SMD_BAT-HLD-006-SMT",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ec832f0a5f2b4b2db0a2bd8a676599aa",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C7218785",
+      "name": "BA3AAPC",
+      "package": "BAT-TH_BA3AAPC",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "3460b646bc6e496c845cedb88260fb7a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作温度:-10℃~+100℃;"
+    },
+    {
+      "lcsc_id": "C21476950",
+      "name": "UMPS-02-05.5-G-V-S-TR",
+      "package": "CONN-SMD_UMPS-02-05.5-G-V-S-TR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "032a7987993b4c90bac6e76a6c29c742",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C5458642",
+      "name": "009155003541006",
+      "package": "BAT-SMD_3P-P2.50-009155003541006",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e11cbc1360da4f28893782ee30cd1e9f",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "触头材质:铜铍;触点电镀:金;"
+    },
+    {
+      "lcsc_id": "C5596639",
+      "name": "BH-CR2-PC",
+      "package": "BAT-TH_L37.1-W17.3_BH-CR2-PC",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0f13b2502241493fb64d6601e3eb5252",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作温度:-55℃~+180℃;"
+    },
+    {
+      "lcsc_id": "C19525581",
+      "name": "10116040-001LF",
+      "package": "CONN-SMD_10116040-001LF",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "86ddf976f6ca46039c25d3d026c03364",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C6470501",
+      "name": "BHC-2",
+      "package": "BAT-TH_L60.1-W28.1_BHC-2",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1a3b623c4f194440a207a99aa3ca4ef5",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C53327628",
+      "name": "STM32F103VBT6+TD",
+      "package": "LQFP-100_L14.0-W14.0-P0.50-LS16.0-TL_1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e78ea723db574fc9881ac3757d03c50c",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "32位MCU，封装：LQFP100，3个12位ADC，2个12位DAC，"
+    },
+    {
+      "lcsc_id": "C504852",
+      "name": "STC12LE5204AD-35I-SOP28",
+      "package": "SOP-28_L17.9-W7.5-P1.27-LS10.3-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "9cef51aa6d0d435cafc6c8576cb6e2e2",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU最大主频:35MHz;"
+    },
+    {
+      "lcsc_id": "C52225",
+      "name": "STC89C516RD+40I-PDIP40",
+      "package": "DIP-40_L52.3-W13.9-P2.54-LS15.2-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c5ccae8187eb4adc87c06fcb8b4f4fa9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU最大主频:40MHz;CPU位数:8 Bit;"
+    },
+    {
+      "lcsc_id": "C14550",
+      "name": "STC12C5A60S2-35I-PDIP40",
+      "package": "DIP-40_L52.3-W13.9-P2.54-LS15.2-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e4795edec25d411c88f345f41f21bbd6",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU最大主频:35MHz;CPU位数:8 Bit;"
+    },
+    {
+      "lcsc_id": "C33576234",
+      "name": "HK32M050F4P7",
+      "package": "TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c273d6ba087741e29c462aa92a7c9bca",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "ARM® Cortex®-M0GPIO：18工作电压 2.5V~5.5V工作温度 -40°C ~ +105°CFlash(Kbyte)：16SRAM(Kbyte)：4工作频率： 64MHz"
+    },
+    {
+      "lcsc_id": "C33573413",
+      "name": "HK32L088CBU6",
+      "package": "QFN-48_L7.0-W7.0-P0.50-BL-EP5.6",
+      "category": "connector",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "29d86463db4e441a866b5757c8688998",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "ARM®Cortex®-M0\nGPIO:39\n工作电压 1.8V~4.2V\n工作温度 -40°C~+85°C\nFlash(Kbyte):128\nSRAM(Kbyte):20\n工作频率 48MHz\nUSB:1\nCAN:1"
+    },
+    {
+      "lcsc_id": "C54819471",
+      "name": "TD32F103CBT6-TD",
+      "package": "LQFP-48_L7.0-W7.0-P0.50-LS9.0-BL_1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a0bbb4acaf5044c59d1f86e7009f3ce4",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:ARM Cortex-M3;CPU最大主频:96MHz;CPU位数:32Bit;"
+    },
+    {
+      "lcsc_id": "C54819472",
+      "name": "TD32F103VET6+TD",
+      "package": "LQFP-100_L14.0-W14.0-P0.50-LS16.0-TL_1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "af190f2f30144f78a02a850c54622b1b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:ARM Cortex-M3;CPU最大主频:96MHz;CPU位数:32Bit;"
+    },
+    {
+      "lcsc_id": "C33573425",
+      "name": "HK32F103CET6A",
+      "package": "LQFP-48_L7.0-W7.0-P0.50-LS9.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "325e749ab85246e6b6eca7e78b7a2944",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:ARM Cortex-M3;CPU最大主频:120MHz;CPU位数:32 Bit;"
+    },
+    {
+      "lcsc_id": "C2987754",
+      "name": "2SC945",
+      "package": "TO-92-3_L4.9-W3.7-P1.27-L",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "6925b12e9d814732af73a8d34034936f",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C5221635",
+      "name": "S8050H",
+      "package": "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "30b629f99811410c9a5b2e7d70343177",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶体管类型:NPN;集电极电流(Ic):500mA;集射极击穿电压(Vceo):25V;耗散功率(Pd):300mW;直流电流增益(hFE):400;"
+    },
+    {
+      "lcsc_id": "C2961236",
+      "name": "BD441",
+      "package": "TO-126_L7.8-W2.7-P2.30-L",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "77a9168d4425478eaeda1e8a1b5c95b6",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶体管类型:NPN;集电极电流(Ic):4A;集射极击穿电压(Vceo):80V;耗散功率(Pd):1.25W;直流电流增益(hFE):40~475；15;"
+    },
+    {
+      "lcsc_id": "C5367565",
+      "name": "MMBTA92-2D",
+      "package": "SOT-23-3_L2.9-W1.3-P1.90-LS2.6-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7078f85ebdde4bd58a45fde9f976c003",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶体管类型:PNP;集电极电流(Ic):200mA;集射极击穿电压(Vceo):300V;耗散功率(Pd):300mW;直流电流增益(hFE):200;"
+    },
+    {
+      "lcsc_id": "C22751479",
+      "name": "2N3906-338",
+      "package": "TO-92-3_L4.8-W3.7-P1.27-L-1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "36d825c7aa1247ceb1b9de3a60fc2fc3",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶体管类型:PNP;集电极电流(Ic):200mA;集射极击穿电压(Vceo):40V;耗散功率(Pd):0.625mW;直流电流增益(hFE):400;"
+    },
+    {
+      "lcsc_id": "C49384258",
+      "name": "DTC114ECA_C49384258",
+      "package": "SOT-23-3_L3.0-W1.6-P1.90-LS2.8-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "fff08651c3c3460a95015b1c5306bb50",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "数量:1个NPN-预偏置;集射极击穿电压(Vceo):50V;集电极电流(Ic):100mA;耗散功率(Pd):200mW;直流电流增益(hFE):30;"
+    },
+    {
+      "lcsc_id": "C5367612",
+      "name": "2SD882-D882",
+      "package": "TO-126F-3L_L8.0-W3.2-P2.30-L",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "75a633c66e134fc5b0b8caba7331d631",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶体管类型:NPN;集电极电流(Ic):3A;集射极击穿电压(Vceo):30V;耗散功率(Pd):625mW;直流电流增益(hFE):400;"
+    },
+    {
+      "lcsc_id": "C22751488",
+      "name": "ALJ13001",
+      "package": "TO-92-3_L4.9-W3.7-P1.27-L",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7e91dc2ec62a4819b9d18fb08cf1a9e0",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶体管类型:NPN;集电极电流(Ic):200mA;集射极击穿电压(Vceo):450V;耗散功率(Pd):1.25W;直流电流增益(hFE):40;"
+    },
+    {
+      "lcsc_id": "C22751466",
+      "name": "S9015C331",
+      "package": "TO-92-3_L4.8-W3.7-P1.27-L",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "3ee5517aad5d47dca7ba2dd28ece8b76",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶体管类型:PNP;集电极电流(Ic):100mA;集射极击穿电压(Vceo):45V;耗散功率(Pd):450mW;直流电流增益(hFE):300;"
+    },
+    {
+      "lcsc_id": "C5187771",
+      "name": "MJD112_C5187771",
+      "package": "TO-252-2_L6.6-W6.1-P4.58-LS9.7-BR-1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "40bad88cffb74434b8ff792c84bcb5d9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C17464961",
+      "name": "PTL01-15R0-103B1",
+      "package": "SW-TH_L35.0-W9.0_PTL30-19G1-103B2",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "10kΩ",
+        "tolerance": "±20%",
+        "power": "200"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "50ebefc1e6f2462eba164dcffd9178c9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:10kΩ;精度:±20%;功率:200mW;"
+    },
+    {
+      "lcsc_id": "C48642205",
+      "name": "3266X-203",
+      "package": "RES-ADJ-TH_3266X-1-103LF",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "20kΩ",
+        "tolerance": "±10%",
+        "power": "500"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "aaea573d14414344b0dd9e26ff788512",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:20kΩ;精度:±10%;功率:500mW;温度系数:±250ppm/℃;"
+    },
+    {
+      "lcsc_id": "C48642273",
+      "name": "3266X-203-LF",
+      "package": "RES-ADJ-TH_3266X-1-103LF",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "20kΩ",
+        "tolerance": "±10%",
+        "power": "500"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "bf4860a84eb442c983e6c42a1105ad25",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:20kΩ;精度:±10%;功率:500mW;温度系数:±250ppm/℃;"
+    },
+    {
+      "lcsc_id": "C6808233",
+      "name": "3386S-1-402LF",
+      "package": "RES-ADJ-TH_3P-L9.5-W4.9_3386S",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "4kΩ",
+        "tolerance": "±10%",
+        "power": "500"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ac58d01d5ec64a96bf4be6acc6976737",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:4kΩ;精度:±10%;功率:500mW;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C5829774",
+      "name": "PT6KH-203A2020",
+      "package": "RES-ADJ-TH_PT6KH-104A1010-PM",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "20kΩ",
+        "tolerance": "±20%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1154d0153cfa4ea2a6011e44ad4ec7c9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:20kΩ;精度:±20%;功率:100mW;温度系数:±300ppm/℃;"
+    },
+    {
+      "lcsc_id": "C5705578",
+      "name": "P160KNPD-0QA17B1K",
+      "package": "RES-TH_P160KNPD-2QC25B2K",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "1kΩ",
+        "tolerance": "±20%",
+        "power": "200"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "da682cb595f647aca070478cf3fc8296",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:1kΩ;精度:±20%;功率:200mW;"
+    },
+    {
+      "lcsc_id": "C52033402",
+      "name": "JER625VC-203",
+      "package": "RES-ADJ-TH_3P-L6.8-W3.7_JER625VC-503",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "20kΩ",
+        "tolerance": "±20%",
+        "power": "250"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "146a22bddf784429ba284d0d6e7195cf",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:20kΩ;精度:±20%;功率:250mW;"
+    },
+    {
+      "lcsc_id": "C5501296",
+      "name": "3386H-1-501LF",
+      "package": "RES-ADJ-TH_3386H-XXX",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "500Ω",
+        "tolerance": "±10%",
+        "power": "500"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ab99fe07a7b241ee879f6e9e26c1a3c0",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:500Ω;精度:±10%;功率:500mW;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C55064105",
+      "name": "PS850-06L175E1-JF",
+      "package": "SW-TH_6P-L8.5-W8.5-P2.50",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1e92fcae82744a00bff47b35a9d0c49d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "6只端子、自锁、底座黑色、手柄白色，头为3.3*3.3"
+    },
+    {
+      "lcsc_id": "C19283447",
+      "name": "TL4201OAYA",
+      "package": "SW-TH_TL4201OAYA",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "dcd4bd6462b247b4a208d762f3bb4e2a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C7428613",
+      "name": "UK-G0701B-ZS",
+      "package": "SW-TH_6P-L5.8-W5.8-P2.00-LS4.5-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {
+        "voltage": "30"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "8badb6bcec0646a7985626d54614f423",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电路结构:双刀双掷;自锁/无锁:自锁;安装方式:直插;触点电流:100mA;额定电压:30V;作用力:1.8N;"
+    },
+    {
+      "lcsc_id": "C7428620",
+      "name": "UK-G0702T-WS",
+      "package": "SW-SMD_6P-L5.8-W5.8-P2.00-LS8.3_UK-G0702T-WS",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {
+        "voltage": "30"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ceeb2bf23b034986868646ef9a9d6172",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电路结构:双刀双掷;自锁/无锁:无锁;安装方式:立贴;触点电流:100mA;额定电压:30V;作用力:2N;"
+    },
+    {
+      "lcsc_id": "C19582872",
+      "name": "CFPB-1CC-5G2W",
+      "package": "KEY-TH_4P-L14.8-W14.8-P12.7-LS12.7",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "741e28119142416da791960282d3fd96",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C5155611",
+      "name": "PS-8556DVB-6PN",
+      "package": "SW-TH_6P-L8.5-W8.5-P2.50-LS5.5-BL_PS-8556",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {
+        "voltage": "24"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "d345736449064213ad0deac42850cb2e",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "自锁/无锁:无锁;安装方式:-;触点电流:500mA;额定电压:24V;带灯:不带;作用力:2.5N;工作寿命:3万次;"
+    },
+    {
+      "lcsc_id": "C509417",
+      "name": "K8-5856S-L1",
+      "package": "SW-SMD_K8-5856S-N1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {
+        "voltage": "30"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0b846a79ed6348a7896ca7325ea57e7d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电路结构:-;自锁/无锁:自锁;安装方式:立贴;触点电流:100mA;额定电压:30V;带灯:不带;作用力:1.8N;工作寿命:1万次;"
+    },
+    {
+      "lcsc_id": "C2823525",
+      "name": "8531TCBE2",
+      "package": "SW-TH_8531TCGE2",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "149362d2ea834c41a3bcd8bbdb02f7b9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电路结构:单刀单掷-常开;安装方式:直插;"
+    },
+    {
+      "lcsc_id": "C2823472",
+      "name": "8125MHABE",
+      "package": "SW-TH_CK_812XXXAXX",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c8b059f0ca9b4c7485a6847896dcfa15",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C470384",
+      "name": "SPUJ191500",
+      "package": "SW-TH_SPUJ191500",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {
+        "voltage": "30"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "fa53acebaeae4498881a25d091d80773",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电路结构:双刀双掷;自锁/无锁:无锁;安装方式:弯插;触点电流:100mA;额定电压:30V;带灯:-;作用力:1.5N;机械寿命:1万次;"
+    },
+    {
+      "lcsc_id": "C46804",
+      "name": "250V 0.1uF 5% CBB电容",
+      "package": "CAP-TH_L10.0-W4.5-P7.50-D0.6",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "-",
+        "voltage": ""
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e413c909daf248bcbcc580df60a5ac79",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:-;额定电压:-;"
+    },
+    {
+      "lcsc_id": "C6933570",
+      "name": "XC6501D49AMR-G",
+      "package": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "de53c3d274294e658db6724e5f038c30",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出类型:固定;工作电压:6V;输出电压:4.95V;输出电流:-;电源纹波抑制比(PSRR):-;输出极性:正极;"
+    },
+    {
+      "lcsc_id": "C903160",
+      "name": "MC79L15ACPRAG",
+      "package": "TO-92-3_L4.9-W3.7-P1.27-L",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ebdf3770595646b2ba4ee3a29402bd89",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:负极;工作电压:30V;输出电压:15V;输出电流:100mA;电源纹波抑制比(PSRR):39dB@(120Hz);输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C7460778",
+      "name": "MAX6770TALD2+T",
+      "package": "TDFN-8_L3.0-W3.0-P0.65-BL-EP2.3",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "db4304491cab40698b7c2a796a2a8764",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C2902002",
+      "name": "NCV8187AMTWADJTAG",
+      "package": "WDFN-6_L3.0-W3.0-P0.95-BL-EP",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "71d498beb4f147cfaa1ce4642ccb8dd4",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:5.5V;输出电压:800mV~5.2V;输出电流:1.2A;电源纹波抑制比(PSRR):75dB@(1kHz);输出类型:可调;"
+    },
+    {
+      "lcsc_id": "C2887775",
+      "name": "BCT2020EUK18-TR",
+      "package": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "81d8a5bc05a04b5a910b3f157af89823",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:5.5V;输出电压:1.8V;输出电流:300mA;电源纹波抑制比(PSRR):70dB@(1kHz);输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C2887808",
+      "name": "BCT2057EUK25-TR",
+      "package": "SOT-23-5_L2.9-W1.6-P0.95-LS2.8-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "76c4c26d162a4c178e939683533eecc7",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:5.5V;输出电压:2.5V;输出电流:1A;电源纹波抑制比(PSRR):60dB@(1kHz);输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C2887835",
+      "name": "BCT2203EJR33-TR",
+      "package": "SOT-89-3_L4.5-W2.5-P1.50-LS4.1-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "47625316a2894676ac88a9b777c173fe",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:36V;输出电压:3.3V;输出电流:150mA;电源纹波抑制比(PSRR):55dB@(217Hz);输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C28105",
+      "name": "发光二极管（黄绿色）",
+      "package": "LED0805-RD",
+      "category": "led",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "cfc034436b0a4e79a44d3b0d41c10754",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C580438",
+      "name": "LTC1754ES6-5#TRMPBF",
+      "package": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+      "category": "regulator",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0063a16a22fb456da5d64ea73c04f546",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "采用 SOT-23 封装并具停机功能的微功率、稳压 3.3V 充电泵"
+    },
+    {
+      "lcsc_id": "C2862788",
+      "name": "LM57TQPWRQ1",
+      "package": "TSSOP-8_L4.4-W3.0-P0.65-LS6.4-BL-2",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0b177fbe85b44fd088beb80079ecc31d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "动作温度:150℃;复位温度:-;"
+    },
+    {
+      "lcsc_id": "C19846184",
+      "name": "ZSSC3241DI3W",
+      "package": "QFN-24_L4.0-W4.0-P0.50-TL-EP2.5",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0691ae33ad71428aa41e788e69b4830e",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "接口类型:单总线；I2C；SPI;数据速率:10Kbps;"
+    },
+    {
+      "lcsc_id": "C1322552",
+      "name": "RD602B004A",
+      "package": "RES-ADJ-TH_RD602B004A",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {
+        "dielectric": "旋转位置传感器"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "dd9a15692e8d461d8f3c7608bfdc1e5c",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "类型:旋转位置传感器;接口类型:-;旋转角度范围:0°~360°;线性范围:-;"
+    },
+    {
+      "lcsc_id": "C5220641",
+      "name": "TMAG5328A1DQDBVR",
+      "package": "SOT-23-6_L2.9-W1.6-P0.95-LS2.9-BL",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "cf347124779543ea81613a31c0f36d7c",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "TMAG5328 电阻器可调节的低功耗霍尔效应开关"
+    },
+    {
+      "lcsc_id": "C152210",
+      "name": "MCP9509CT-E/OT",
+      "package": "SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {
+        "tolerance": "±0.5℃"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "61af2034b0c2491f9afbc9e3bfebd57f",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "检测温度:-40℃~+125℃;精度:±0.5℃;接口类型:-;"
+    },
+    {
+      "lcsc_id": "C1521441",
+      "name": "AR1011-I/SS_C1521441",
+      "package": "SSOP-20_L7.2-W5.3-P0.65-LS7.8-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c27bb048af7a4b8484f4a5b1b07bcd15",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "分辨率(位):10位;接口类型:UART;工作电压:2.5V~5V;"
+    },
+    {
+      "lcsc_id": "C3208311",
+      "name": "MAX6510HAUT",
+      "package": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "73d6503def6f4a9aad1ddaa90248ce2d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "MAX6509/MAX6510是完全集成的、可通过外部电阻编程的温度开关，其阈值由外部电阻设定。它们只需要一个外部电阻即可在-40°C至+125°C的宽温度范围内设置温度阈值。MAX6509提供开漏输出。MAX6510具有三种可选输出选项：低电平有效、高电平有效和带有内部上拉电阻的开漏输出。这些开关可在+2.7V至+5.5V单电源下工作，同时提供±0.5°C（典型值）或±4.7°C（最大值）的温度阈值精度。它们通常消耗32µA的电源电流。回差可以通过引脚选择为2°C或10°C。MAX6509/MAX651"
+    },
+    {
+      "lcsc_id": "C325629",
+      "name": "RMC06037501%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "750Ω",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "685f3b86a8dc488e8bc47acadd058c3e",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:750Ω;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C6306834",
+      "name": "MOX200001007JE",
+      "package": "RES-TH_BD2.2-L6.5-LS11.5-D0.6",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "1000MΩ",
+        "tolerance": "±5%",
+        "power": "250"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "647b3fe1b894484a9b92b0f4126d03e1",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:1000MΩ;精度:±5%;功率:250mW;温度系数:±200ppm/℃;"
+    },
+    {
+      "lcsc_id": "C6227757",
+      "name": "MOX-2-121804G",
+      "package": "RES-TH_BD7.9-L53.9-P57.90-D1.0",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "1.8MΩ",
+        "tolerance": "±2%",
+        "power": "5"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ca6f00a195204eba91f3bab5700100f3",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:1.8MΩ;精度:±2%;功率:5W;温度系数:±25ppm/℃;"
+    },
+    {
+      "lcsc_id": "C6227753",
+      "name": "MOX-1-126004JE",
+      "package": "RES-TH_BD7.9-L28.5-P33.00-D1.0",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "6MΩ",
+        "tolerance": "±5%",
+        "power": "2.5"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e66eb355cf5d4b3986e621b8d432f4cf",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:6MΩ;精度:±5%;功率:2.5W;温度系数:±50ppm/℃;"
+    },
+    {
+      "lcsc_id": "C42396619",
+      "name": "RK73H2BT2491F-CN",
+      "package": "R1206",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "2.49kΩ",
+        "tolerance": "±1%",
+        "power": "250"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "88cc2386c26646af89f4d2f33036668c",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:2.49kΩ;精度:±1%;功率:250mW;"
+    },
+    {
+      "lcsc_id": "C19443444",
+      "name": "TBH25P24R0J",
+      "package": "TO-220-2_L10.2-W4.7-P5.00-L",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "24Ω",
+        "tolerance": "±5%",
+        "power": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7e445b2bf6b34576981383f49a9130a9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:24Ω;精度:±5%;功率:25W;温度系数:±50ppm/℃;"
+    },
+    {
+      "lcsc_id": "C19459020",
+      "name": "TBH25P7R50J",
+      "package": "TO-220-2_L10.2-W4.7-P5.00-L",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "7.5Ω",
+        "tolerance": "±5%",
+        "power": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "086d3cbe15d34aa2bd3a8dd5407812a4",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:7.5Ω;精度:±5%;功率:25W;温度系数:±200ppm/℃;"
+    },
+    {
+      "lcsc_id": "C22399458",
+      "name": "HVLR1905J1G00K9",
+      "package": "RES-TH_BD6.6-L19.1-P25.00-D0.8",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "1000MΩ",
+        "tolerance": "±5%",
+        "power": "1"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "86332b5e93c641dfac544b768a2796ab",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:1000MΩ;精度:±5%;功率:1W;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C19568740",
+      "name": "MOX-300001005F",
+      "package": "RES-TH_BD3.3-L9.0-P13.00-D0.6",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "10MΩ",
+        "tolerance": "±1%",
+        "power": "500"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "56ba53fb2119440180750528c9a03d4a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:10MΩ;精度:±1%;功率:500mW;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C3366086",
+      "name": "MOX-1-134004FE",
+      "package": "RES-TH_BD8.8-L29.0-P33.00-D1.0",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "4MΩ",
+        "tolerance": "±1%",
+        "power": "2"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "00b4abd8a127438d96ba35d5189f5ede",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:4MΩ;精度:±1%;功率:2W;温度系数:±50ppm/℃;"
+    },
+    {
+      "lcsc_id": "C5675382",
+      "name": "MOX-750422005F1",
+      "package": "RES-TH_BD3.6-L20.8-P24.80-D1.0",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "20MΩ",
+        "tolerance": "±1%",
+        "power": "700"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "5abcb35950c64f7697074a39ef302273",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:20MΩ;精度:±1%;功率:700mW;温度系数:±25ppm/℃;"
+    },
+    {
+      "lcsc_id": "C59256",
+      "name": "高压陶瓷电容 222/3kv",
+      "package": "CAP-TH_L8.5-W3.0-P7.50-D1.0",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "-",
+        "voltage": ""
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "247707d8ecc74d1690bc88d41b06cdd9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:-;额定电压:-;温度系数:-;"
+    },
+    {
+      "lcsc_id": "C42379495",
+      "name": "CW201-01",
+      "package": "ANT-SMD_L2.0-W1.2_CW201",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "f55cfc85c5ae4c5b9c293a5a8f9c2658",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C42379499",
+      "name": "CW324S-01",
+      "package": "ANT-SMD_L3.2-W1.6_CW324S-01",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b7bd1ac0cd0c4741b116a93ee4e5d9b4",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C42431870",
+      "name": "CW324S-03",
+      "package": "ANT-SMD_L3.2-W1.6_CW324S-01",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "de870b4213154f3a95b0a1ca32206093",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C42379493",
+      "name": "AA088-01",
+      "package": "ANT-SMD_L3.2-W1.6",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "5023ee6bf7064e07a344be2f1be31304",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C42379500",
+      "name": "CW324S-02",
+      "package": "ANT-SMD_L3.2-W1.6_CW324S-01",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "f245248e3bc148e1af15fec519d4155b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C42431878",
+      "name": "LXC5QL2520241223018",
+      "package": "ANT-TH_L25.0-W25.0_C9900042034",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b3515763b23a4a74b2e3202842624bb9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C42379496",
+      "name": "CW201-02",
+      "package": "ANT-SMD_L2.0-W1.2_CW201",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b58b741814dd4d1993cbb7f66d133936",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C49158198",
+      "name": "Y503224MLCC2X",
+      "package": "CRYSTAL-SMD_L5.0-W3.2-1",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "fbb9f03c6b2c42228cecb1d7e20d552d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶振类型:贴片晶振;频率:24MHz;常温频差:±10ppm;负载电容:20pF;频率稳定度:±20ppm;"
+    },
+    {
+      "lcsc_id": "C49363537",
+      "name": "Y503212MLCC2S",
+      "package": "CRYSTAL-SMD_L5.0-W3.2",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e5818c70e3434834a31193ee88fe4f66",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶振类型:贴片晶振;频率:12MHz;常温频差:±20ppm;负载电容:20pF;频率稳定度:±30ppm;"
+    },
+    {
+      "lcsc_id": "C49158197",
+      "name": "Y503211.0592MLCC2X",
+      "package": "CRYSTAL-SMD_L5.0-W3.2_Y503211.0592MLCC2S",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "8c6f8c93614f4dfdaccfe8b169f5a442",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶振类型:贴片晶振;频率:11.0592MHz;常温频差:±20ppm;负载电容:20pF;频率稳定度:±30ppm;"
+    },
+    {
+      "lcsc_id": "C20613305",
+      "name": "TJ-S3528UG2W9TBMLCCYRGB-A5",
+      "package": "LED-SMD_TJ-S3528UG2W9TBMLCCYRGB-A5",
+      "category": "led",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "fa821c33a0304eeda2ad79776f9932c7",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "SMD3528灯珠共阳RGB黑面。"
+    },
+    {
+      "lcsc_id": "C20613291",
+      "name": "TJ-S2012SW8TWMLCCYRGB-A5",
+      "package": "LED-SMD_4P-L2.0-W1.3_TJ-S2012SW8TWMLCCYRGB-A5",
+      "category": "led",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "2eb27e7a1576498a85f827eb0c09da7b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "SMD0805灯珠共阳RGB雾面。"
+    },
+    {
+      "lcsc_id": "C52205486",
+      "name": "Y50328.704MLCC4X",
+      "package": "CRYSTAL-SMD_4P-L5.0-W3.2-BL_Y50328",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "6e060ecf7e1840d0af26bceece85071b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶振类型:贴片晶振;频率:8.704MHz;常温频差:±20ppm;负载电容:20pF;频率稳定度:±20ppm;"
+    },
+    {
+      "lcsc_id": "C52205494",
+      "name": "Y49SM8.192MLCCX",
+      "package": "HC-49S-SMD_L11.4-W4.8-LS12.7_SWXJHBCVH0-6.780000",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "10a562758da84f97809f04dd71d50aa2",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶振类型:直插晶振;频率:8.192MHz;常温频差:±20ppm;负载电容:20pF;频率稳定度:±30ppm;"
+    },
+    {
+      "lcsc_id": "C49158449",
+      "name": "Y49S3.579545MLCCX",
+      "package": "HC-49S_L11.5-W4.5-P4.88-D0.5",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "9175c618b8554a298d04698393967922",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶振类型:直插晶振;频率:3.579545MHz;常温频差:±20ppm;负载电容:20pF;频率稳定度:±30ppm;"
+    },
+    {
+      "lcsc_id": "C2844177",
+      "name": "HOHM0805KA2GT40A",
+      "package": "R0805",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "135ce8da10aa4967bb13ede7ab868f63",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C36017227",
+      "name": "TMAG5328A1ZQDBVR",
+      "package": "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "9f0fe3338e7e49e48031030f01bb81c5",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "是一款高精度、低功耗、电阻器可调的低压霍尔效应开关传感器。外部电阻器设置器件工作的BOP值。根据一个简单的公式，用户可计算出为其设计设置正确的BOP值所需的阻值。迟滞值是固定的，因此BRP值被定义为BOP迟滞值。可调节阀值特性可帮助用户快速进行原型设计，并在发生意外变化时在最后一刻进行修改，从而实现跨不同平台重用。当施加的磁通密度超过BOP阈值时，器件会输出低电压。输出会保持低电平，直到磁通密度低于BRP，随后输出将驱动高电压。通过集成内部振荡器，该器件对磁场进行采样，并以指定的速率更新输出。具有全极磁响"
+    },
+    {
+      "lcsc_id": "C42416907",
+      "name": "LT5400BIMS8E-1#PBF",
+      "package": "MSOP-8_L3.0-W3.0-P0.65-LS4.9-BL-EP-1.9",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "10kΩ",
+        "tolerance": "±15%"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "21292ed3d02f451e8b5de8cc427ac36e",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻器数:4;阻值:10kΩ;精度:±15%;"
+    },
+    {
+      "lcsc_id": "C3020612",
+      "name": "RK11K112000P_C3020612",
+      "package": "RES-ADJ-TH_RK11K1120060",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "10kΩ",
+        "tolerance": "±20%"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "6b683a4bd7f247b0a7d8c51616e12883",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:10kΩ;精度:±20%;"
+    },
+    {
+      "lcsc_id": "C17592485",
+      "name": "PTL45-19A1-502B1",
+      "package": "RES-ADJ-TH_PTL45-19A1-502B1",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5kΩ",
+        "tolerance": "±20%",
+        "power": "125"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e11e2cfbc3a243f9a1c3094cae91e8af",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:5kΩ;精度:±20%;功率:125mW;"
+    },
+    {
+      "lcsc_id": "C6483338",
+      "name": "91VR100KLF",
+      "package": "RES-ADJ-TH_3P_TTELECT_91VRXXXKLF",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "100kΩ",
+        "tolerance": "±20%",
+        "power": "500"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "01b933d353e44b0b9f021e6fa783773c",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:100kΩ;精度:±20%;功率:500mW;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C470507",
+      "name": "RK27112A00AK",
+      "package": "RES-ADJ-TH_RK27112A00CC",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "100kΩ",
+        "tolerance": "±20%",
+        "power": "50"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a13a590cbe98465d8ad683371a51f3c2",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:100kΩ;精度:±20%;功率:50mW;"
+    },
+    {
+      "lcsc_id": "C6256663",
+      "name": "PV36Y103C01B00",
+      "package": "RES-ADJ-TH_3P-L9.5-W4.8-P2.54_PV36Y503C01B00",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "10kΩ",
+        "tolerance": "±10%",
+        "power": "500"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "408da2149c464da09af5d75c438d31a2",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:10kΩ;精度:±10%;功率:500mW;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C84289",
+      "name": "LT3750EMS#PBF",
+      "package": "MSOP-10_L3.0-W3.0-P0.50-LS5.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "344db21dba0148af849f605da6c22abd",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "工作电压:3V~24V;开关频率:100kHz~300kHz;输出电流:-;晶体管耐压:-;"
+    },
+    {
+      "lcsc_id": "C389410",
+      "name": "SCE5R5V474",
+      "package": "CAP-TH_L11.5-W4.5-P5.00-D1.2-R-RD",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "0.47F",
+        "tolerance": "-20%~+80%",
+        "voltage": "5"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0e9f18d8083b4d55b7011893d8453348",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:0.47F;精度:-20%~+80%;额定电压:5V;漏电流:8uA@24hrs;等效串联电阻(ESR):20Ω@1kHz;"
+    },
+    {
+      "lcsc_id": "C2834756",
+      "name": "CSD01MT2R7105MC04YT-M",
+      "package": "CAP-TH_BD8.0-P3.50-D0.6-FD",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1F",
+        "tolerance": "±20%",
+        "voltage": "2.7"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "2f85748b8d5942018ad48db5937d8a8e",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1F;精度:±20%;额定电压:2.7V;漏电流:6uA@72hrs;等效串联电阻(ESR):-;"
+    },
+    {
+      "lcsc_id": "C46550340",
+      "name": "GDW02R7K256LG1625",
+      "package": "CAP-TH_BD16.0-P7.70-D0.8-RD",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "25F",
+        "tolerance": "-10%~+30%",
+        "voltage": "2.7"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a5b1fcf5333c4b8f868f5f837d2bf1cc",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:25F;精度:-10%~+30%;额定电压:2.7V;漏电流:60uA@72hrs;等效串联电阻(ESR):25mΩ@1kHz;"
+    },
+    {
+      "lcsc_id": "C46550325",
+      "name": "GDW02R7K205L0816RD",
+      "package": "CAP-TH_BD8.0-P3.50-D0.6-FD",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "2F",
+        "tolerance": "-10%~+30%",
+        "voltage": "2.7"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "502f8d26c2184621bd170c86375343ab",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:2F;精度:-10%~+30%;额定电压:2.7V;漏电流:10uA@72hrs;等效串联电阻(ESR):130mΩ@1kHz;"
+    },
+    {
+      "lcsc_id": "C5251116",
+      "name": "CSP-6R0L606R-TW",
+      "package": "CAP-TH_L36.0-W18.0-P26.00-D1.0-FD",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "60F",
+        "tolerance": "-10%~+30%",
+        "voltage": "6"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b14c9e8b098e4c65926403f5d5f482c2",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:60F;精度:-10%~+30%;额定电压:6V;漏电流:280uA@72hrs;等效串联电阻(ESR):24mΩ@1kHz;"
+    },
+    {
+      "lcsc_id": "C37634117",
+      "name": "FH5R5V105T",
+      "package": "CAP-TH_L19.2-W5.0-P5.00",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1F",
+        "tolerance": "-20%~+80%",
+        "voltage": "5.5"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1a88f838e5ee4c69904a365c0bdabeca",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1F;精度:-20%~+80%;额定电压:5.5V;等效串联电阻(ESR):15Ω@1kHz;"
+    },
+    {
+      "lcsc_id": "C325750",
+      "name": "RMC06033M5%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "3MΩ",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "f56925cc585b4498bc9fc2d4eafc57ef",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:3MΩ;精度:±5%;功率:100mW;工作电压:50V;温度系数:±200ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325714",
+      "name": "RMC060331%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "3Ω",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "fa5119bee99841d1b275d4ecc0b26acd",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:3Ω;精度:±1%;功率:100mW;工作电压:50V;温度系数:±400ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269491",
+      "name": "RMC06033.161%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "3.16Ω",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "6e22e6b5eeeb4bee9b4936141946eaf8",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:3.16Ω;精度:±1%;功率:100mW;工作电压:50V;温度系数:±400ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269529",
+      "name": "RMC060391K5%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "91kΩ",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a970feff0a47481982bf2b96862d4a91",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:91kΩ;精度:±5%;功率:100mW;"
+    },
+    {
+      "lcsc_id": "C269413",
+      "name": "RMC06031911%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "191Ω",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "3a8bee95be184653ae87b653b1b51189",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:191Ω;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269465",
+      "name": "RMC06031741%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "174Ω",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "32b17fcb64244634bd11f431b0031425",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:174Ω;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269497",
+      "name": "RMC06034.31%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "4.3Ω",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ff4530e1e0e84b9eb3e5e6cc1796f00f",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:4.3Ω;精度:±1%;功率:100mW;工作电压:50V;温度系数:±400ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269907",
+      "name": "RMC060368K5%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "68kΩ",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "508f343611164e869734b436e53dff7a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:68kΩ;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269651",
+      "name": "RMC0603576K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "576kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b5bdaeb0728747d78c27aea251aa8377",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:576kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C41381232",
+      "name": "CL10B104FB8NNNC",
+      "package": "C0603",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "18d6d7f27d99467ab1634513ba291733",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C2803384",
+      "name": "CL10B104KB8VPJC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "100nF",
+        "tolerance": "±10%",
+        "voltage": "50"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7ea8f677975546a48fd8d1bd722a0b89",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C16194176",
+      "name": "CL10B104KB8NNWC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "100nF",
+        "tolerance": "±10%",
+        "voltage": "50"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "84925898846b4fbd92ae5da7dec5f1e0",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C570192",
+      "name": "CL10B104KB8SNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "100nF",
+        "tolerance": "±10%",
+        "voltage": "50"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0b2207c53f24462eaba448c9c5048a84",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:100nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C346190",
+      "name": "CL10B104KA8WPNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "100nF",
+        "tolerance": "±10%",
+        "voltage": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c685e0d3bf2542a19c080c5b46465cdf",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:100nF;精度:±10%;额定电压:25V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C730441",
+      "name": "CL10B104MB8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "100nF",
+        "tolerance": "±20%",
+        "voltage": "50"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "d1a61c1da2734f69a3b084698c4b92c9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:100nF;精度:±20%;额定电压:50V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C307349",
+      "name": "CL10B104KC8VPNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "100nF",
+        "tolerance": "±10%",
+        "voltage": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7c1b961f83ad499a8d498ae72bf378b9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:100nF;精度:±10%;额定电压:100V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C307478",
+      "name": "CL10B104KO8NFNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "100nF",
+        "tolerance": "±10%",
+        "voltage": "16"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "d34531b956b6431d87caff3956df8735",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:100nF;精度:±10%;额定电压:16V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C269701",
+      "name": "RMC060310KFN",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "10kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "bb4d0e50ea3d42fab720396861fe7025",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269684",
+      "name": "RMC060310K5%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "10kΩ",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "3e120240197840ec9fcebd65aca986e6",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:10kΩ;精度:±5%;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325736",
+      "name": "RMC0603510K5%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "510kΩ",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "4e716bb35b1c4810b4c44554a5fb67f3",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:510kΩ;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325721",
+      "name": "RMC0603910K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "910kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "295351ae37e44a20a21c28d11f870118",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:910kΩ;精度:±1%;功率:100mW;"
+    },
+    {
+      "lcsc_id": "C325738",
+      "name": "RMC0603110K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "110kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ddc0c380cb1244f1bf82f8222d41fef3",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:110kΩ;精度:±1%;功率:100mW;"
+    },
+    {
+      "lcsc_id": "C269704",
+      "name": "RMC06031K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "1kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "27fac3db8b8e4bde89463c95ffb8c4a5",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:1kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269685",
+      "name": "RMC06031K5%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "1kΩ",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "92bc0523452f4589a00b24fcc0bc02be",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:1kΩ;精度:±5%;功率:100mW;"
+    },
+    {
+      "lcsc_id": "C16194019",
+      "name": "CL10B105JA8VPNC",
+      "package": "C0603",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7ca6b388f6dd4fce95bb72fcf72d15c6",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C105524",
+      "name": "CL10B105KQ8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1uF",
+        "tolerance": "±10%",
+        "voltage": "6.3"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c6397fae0ee64f4a9b2aeca9d75ae101",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1uF;精度:±10%;额定电压:6.3V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C730442",
+      "name": "CL10B105KA8NNWC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1uF",
+        "tolerance": "±10%",
+        "voltage": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "4f6b507788d9483f9babcbbd786996fe",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1uF;精度:±10%;额定电压:25V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C307479",
+      "name": "CL10B105KA8NFNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1uF",
+        "tolerance": "±10%",
+        "voltage": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "eb8ccb2da27e426491a2ad5378b0041d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1uF;精度:±10%;额定电压:25V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C5199872",
+      "name": "CL10B105KB8NQNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1uF",
+        "tolerance": "±10%",
+        "voltage": "50"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e88f647e7857425ca96ff66bbd89603e",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1uF;精度:±10%;额定电压:50V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C730443",
+      "name": "CL10B105MA8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1uF",
+        "tolerance": "±20%",
+        "voltage": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "4aeab8a8b8784b5cb03c68aabe9a0115",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1uF;精度:±20%;额定电压:25V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C59782",
+      "name": "CL10B105KO8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1uF",
+        "tolerance": "±10%",
+        "voltage": "16"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0b21e86a788d4cfb88f041d37c799d43",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1uF;精度:±10%;额定电压:16V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C16194026",
+      "name": "CL10B105KB9VPNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1uF",
+        "tolerance": "±10%",
+        "voltage": "50"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "49f2113fbae147ffacb8a0cfbcf7647d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1uF;精度:±10%;额定电压:50V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C95843",
+      "name": "CL10B105KP8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1uF",
+        "tolerance": "±10%",
+        "voltage": "10"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "51bbe4ed6f4f4cca8b1a2b185ebd85fa",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1uF;精度:±10%;额定电压:10V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C2762597",
+      "name": "CL10B105KO8NNNL",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "1uF",
+        "tolerance": "±10%",
+        "voltage": "16"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a4b28a63ec4842b6860fcf520d21a25b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:1uF;精度:±10%;额定电压:16V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C16193879",
+      "name": "CL10A106ML8NRNC",
+      "package": "C0603",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "6fce5c7f11f74b399f404c83d5b1f9e5",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C19702",
+      "name": "CL10A106KP8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "10uF",
+        "tolerance": "±10%",
+        "voltage": "10"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "05254382fb9c403fb13b612218a7ea4f",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:10uF;精度:±10%;额定电压:10V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C307460",
+      "name": "CL10A106MQ8NNND",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "10uF",
+        "tolerance": "±20%",
+        "voltage": "6.3"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a3f8bc47970641b187be465ca42e5f4d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:10uF;精度:±20%;额定电压:6.3V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C307459",
+      "name": "CL10A106MP8NNND",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "10uF",
+        "tolerance": "±20%",
+        "voltage": "10"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "40c0d3560c4b4751aaa2789ece690233",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:10uF;精度:±20%;额定电压:10V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C307458",
+      "name": "CL10A106KP8NNND",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "10uF",
+        "tolerance": "±10%",
+        "voltage": "10"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "4311284a68664a099decf946a42b8f6f",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:10uF;精度:±10%;额定电压:10V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C95839",
+      "name": "CL10A106KQ8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "10uF",
+        "tolerance": "±10%",
+        "voltage": "6.3"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0012de4ece1842099f76c859b9d0bcb8",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:10uF;精度:±10%;额定电压:6.3V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C3871759",
+      "name": "CL10A106KQ8NNNL",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "10uF",
+        "tolerance": "±10%",
+        "voltage": "6.3"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "bf82978c75744768a05b5367c5902b3c",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:10uF;精度:±10%;额定电压:6.3V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C85713",
+      "name": "CL10A106MP8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "10uF",
+        "tolerance": "±20%",
+        "voltage": "10"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "161dc83f8cc542189f84ca55f710876c",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:10uF;精度:±20%;额定电压:10V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C962136",
+      "name": "CL10A106KO8NQNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "10uF",
+        "tolerance": "±10%",
+        "voltage": "16"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a11568cbf6474422839b6e1b3a6cad9b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:10uF;精度:±10%;额定电压:16V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C269696",
+      "name": "RMC06035.1K5%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5.1kΩ",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "f58c414836f04a9d8a3bdc6b272df51c",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±5%;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269716",
+      "name": "RMC06035.1K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5.1kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "702715618baa46e19b6664a83cf5dec8",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269748",
+      "name": "RMC08055.1K1%N",
+      "package": "R0805",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5.1kΩ",
+        "tolerance": "±1%",
+        "power": "125"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e3120a86101641efbd9b491cf542c3e7",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325521",
+      "name": "RMC04025.1K1%N",
+      "package": "R0402",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5.1kΩ",
+        "tolerance": "±1%",
+        "power": "62.5"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "4e7fc35b340148be97eb60b86937039b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±1%;功率:62.5mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C265609",
+      "name": "MELF-MFR02041/4WS5.1KΩFT50",
+      "package": "RES-SMD_L3.5-W1.5",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5.1kΩ",
+        "tolerance": "±1%",
+        "power": "250"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1d2d8906546049cd9260096e2b50f620",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:金属膜电阻;阻值:5.1kΩ;精度:±1%;工作电压:200V;功率:250mW;温度系数:±50ppm/℃;"
+    },
+    {
+      "lcsc_id": "C127110",
+      "name": "WXD3-13-2W 5.1K",
+      "package": "RES-ADJ-TH_WXD3-11-1K",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5.1kΩ",
+        "tolerance": "±5%",
+        "power": "2"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "53174cd7a8784e61b88b70601849bf57",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:5.1kΩ;精度:±5%;功率:2W;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C713916",
+      "name": "MF1/8W-5.1KΩ±1%T52",
+      "package": "RES-TH_BD1.8-L3.2-P7.20-D0.4",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5.1kΩ",
+        "tolerance": "±1%",
+        "power": "125"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "79a1df6edcec491b8beffc85f3e3f6e9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:金属膜电阻;阻值:5.1kΩ;精度:±1%;功率:125mW;温度系数:±200ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269736",
+      "name": "RMC08055.1K5%N",
+      "package": "R0805",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5.1kΩ",
+        "tolerance": "±5%",
+        "power": "125"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a65228447fe5434eb4279931a9aae385",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:5.1kΩ;精度:±5%;功率:125mW;工作电压:150V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C119340",
+      "name": "MF1/4W-5.1KΩ±1% T",
+      "package": "RES-TH_BD2.3-L6.5-P10.50-D0.5",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5.1kΩ",
+        "tolerance": "±1%",
+        "power": "250"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "bf122a0566cd494e9a8838a96b3686af",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:金属膜电阻;阻值:5.1kΩ;精度:±1%;功率:250mW;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C2912599",
+      "name": "HoAR0805-1/8W-5.1KR-1%-TCR25",
+      "package": "R0805",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "5.1kΩ",
+        "tolerance": "±1%",
+        "power": "125"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "297848f2108c44c9a28fdf0c266e46ca",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:陶瓷电阻;阻值:5.1kΩ;精度:±1%;功率:125mW;工作电压:150V;温度系数:±25ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269421",
+      "name": "RMC06032K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "2kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "bd92f3beb4174c1695ed2b65247dfa23",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:2kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C781003",
+      "name": "GBL608",
+      "package": "GBL_4P-L20.0-W3.5-P5.00",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a0e09fc12d3242a7963e94847c22151a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "正向压降(Vf):1V@3A;直流反向耐压(Vr):800V;整流电流:6A;非重复峰值浪涌电流(Ifsm):150A;"
+    },
+    {
+      "lcsc_id": "C698446",
+      "name": "GBL208",
+      "package": "2KBJ_L20.2-W3.5-P5.08-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "a9f1053d7e3142fdba93ea323a899e92",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "正向压降(Vf):1V@1A;直流反向耐压 (Vr):800V;整流电流:2A;非重复峰值浪涌电流 (Ifsm):90A;"
+    },
+    {
+      "lcsc_id": "C781002",
+      "name": "GBL606",
+      "package": "2KBJ_L20.2-W3.5-P5.08-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "6a632ec26cef488580c4154024cb1fae",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "正向压降(Vf):1V@3A;直流反向耐压(Vr):600V;整流电流:6A;非重复峰值浪涌电流(Ifsm):150A;"
+    },
+    {
+      "lcsc_id": "C780989",
+      "name": "GBJ210",
+      "package": "2KBJ_L20.2-W3.5-P5.08-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "687a5f4a990540cdb089ef1563ae6332",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "正向压降(Vf):1V@1A;直流反向耐压(Vr):1kV;整流电流:2A;非重复峰值浪涌电流(Ifsm):90A;"
+    },
+    {
+      "lcsc_id": "C780999",
+      "name": "GBL210",
+      "package": "GBL_4P-L20.7-W3.4-P5.00",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "d1e3953741de4adda8cbb3680d334125",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "正向压降(Vf):1V@1A;直流反向耐压(Vr):1kV;整流电流:2A;非重复峰值浪涌电流(Ifsm):90A;"
+    },
+    {
+      "lcsc_id": "C698449",
+      "name": "GBL410_C698449",
+      "package": "2KBJ_L20.2-W3.5-P5.08-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1fb6f302d1dc4836a1cd6a0a5609c7f7",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "正向压降(Vf):1V@2A;直流反向耐压(Vr):1kV;整流电流:4A;非重复峰值浪涌电流(Ifsm):135A;"
+    },
+    {
+      "lcsc_id": "C269682",
+      "name": "RMC0603100K5%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "100kΩ",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "1830fa627b154d71ba1131057f828832",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:100kΩ;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269699",
+      "name": "RMC0603100K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "100kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "2d3341779c574f04b2ca08e849296a78",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:100kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C7323668",
+      "name": "P0925N-FA15AR100K",
+      "package": "RES-ADJ-TH_P0925N-FA15AR100K",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "100kΩ",
+        "tolerance": "±20%",
+        "power": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "096304a0aff6493e8e6c77cd2d314f63",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:100kΩ;精度:±20%;功率:25mW;"
+    },
+    {
+      "lcsc_id": "C6729145",
+      "name": "P160KN2-0QC20B100K",
+      "package": "RES-ADJ-TH_P160KN2-0QC20B100K",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "100kΩ",
+        "tolerance": "±20%",
+        "power": "200"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "cc9a7dd381c743098741d0d26f326032",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:100kΩ;精度:±20%;功率:200mW;"
+    },
+    {
+      "lcsc_id": "C6402791",
+      "name": "68WR100KLF",
+      "package": "RES-ARRAY-TH_L9.5-W6.2-P2.50_68WR100KLF",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "100kΩ",
+        "tolerance": "±10%",
+        "power": "500"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "eec847f330b441c586ecb4acab7cf852",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:100kΩ;精度:±10%;功率:500mW;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C19270080",
+      "name": "HVLR1279F100KK9",
+      "package": "RES-TH_HVLR1279F100KK9",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "100kΩ",
+        "tolerance": "±1%",
+        "power": "12"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b1c1af0b69ad43fea16f1faa4083c7ae",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:100kΩ;精度:±1%;功率:12W;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C53436012",
+      "name": "RV09BF-40-20K-B100K",
+      "package": "RES-ADJ-TH_RV09BF-40-20K-B100K",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "100kΩ",
+        "tolerance": "-",
+        "power": ""
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b59e4ac10233403c98445389d39e04e0",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:100kΩ;精度:-;功率:-;温度系数:-;"
+    },
+    {
+      "lcsc_id": "C307491",
+      "name": "CL10B474KP8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "470nF",
+        "tolerance": "±10%",
+        "voltage": "10"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "63b0492052634f1c8ee76c85918a4297",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:470nF;精度:±10%;额定电压:10V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C105526",
+      "name": "CL10B474KO8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "470nF",
+        "tolerance": "±10%",
+        "voltage": "16"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "cfc1214377df441fb33d5e79666d49f6",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:470nF;精度:±10%;额定电压:16V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C22371068",
+      "name": "CL10B474KB8VPNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "470nF",
+        "tolerance": "±10%",
+        "voltage": "50"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "cd3efd3f8bd74640803553a7881b0cc9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:470nF;精度:±10%;额定电压:50V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C730448",
+      "name": "CL10B474MO8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "470nF",
+        "tolerance": "±20%",
+        "voltage": "16"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "f62828eb801e4db0bd7fb1f12876a0e6",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:470nF;精度:±20%;额定电压:16V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C318640",
+      "name": "CL10B474KA8NFNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "470nF",
+        "tolerance": "±10%",
+        "voltage": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "17c5be6abcae4f66bdfb482daf18ee97",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:470nF;精度:±10%;额定电压:25V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C472773",
+      "name": "CL10B474KA8VPNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "470nF",
+        "tolerance": "±10%",
+        "voltage": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "351ff533994a43f481fe2581c3977eca",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:470nF;精度:±10%;额定电压:25V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C730447",
+      "name": "CL10B474KO8NYNL",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "470nF",
+        "tolerance": "±10%",
+        "voltage": "16"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "94643cbe4faf4995aece42fad04b1008",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:470nF;精度:±10%;额定电压:16V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C1623",
+      "name": "CL10B474KA8NNNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "470nF",
+        "tolerance": "±10%",
+        "voltage": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "27a759d4560749a39292a5b4b2e66eb1",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:470nF;精度:±10%;额定电压:25V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C3852362",
+      "name": "CL10B474KA84PNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "470nF",
+        "tolerance": "±10%",
+        "voltage": "25"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "de8be29e249b41eebf0ca8b17ee759db",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:470nF;精度:±10%;额定电压:25V;温度系数:X7R;"
+    },
+    {
+      "lcsc_id": "C2980799",
+      "name": "CL10A226MQ8NRNC_C2980799",
+      "package": "C0603",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ddf231ae4f0540449419214ba3ed9712",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C159801",
+      "name": "CL10A226MQ8NRNE",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "22uF",
+        "tolerance": "±20%",
+        "voltage": "6.3"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "57d6d443a746482083fd47209b4921e9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:22uF;精度:±20%;额定电压:6.3V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C327470",
+      "name": "CL10A226MQ8NRNL",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "22uF",
+        "tolerance": "±20%",
+        "voltage": "6.3"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "5cf04125592f4c8d8c0350055e634f37",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:22uF;精度:±20%;额定电压:6.3V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C2980159",
+      "name": "CL10A226MP8NRNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "22uF",
+        "tolerance": "±20%",
+        "voltage": "10"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0b173b3675ae4a17acf09fc15bfbdadd",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:22uF;精度:±20%;额定电压:10V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C59461",
+      "name": "CL10A226MQ8NRNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "22uF",
+        "tolerance": "±20%",
+        "voltage": "6.3"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c3d3b8c2884b42b5949bd523e24c1ab3",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:22uF;精度:±20%;额定电压:6.3V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C5355402",
+      "name": "CL10A226MPCNUBE",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "22uF",
+        "tolerance": "±20%",
+        "voltage": "10"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "6a009b870cb4438bad0350d9c2fd22ff",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:22uF;精度:±20%;额定电压:10V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C2762594",
+      "name": "CL10A226MO7JZNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "22uF",
+        "tolerance": "±20%",
+        "voltage": "16"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "d9b8792db0c94b8198e5a34e66a52209",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:22uF;精度:±20%;额定电压:16V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C478860",
+      "name": "CL10A226MR8NQNC",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "22uF",
+        "tolerance": "±20%",
+        "voltage": "4"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "67aadb56419a436fabdb244b9882b027",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:22uF;精度:±20%;额定电压:4V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C307465",
+      "name": "CL10A226MQ8NRJE",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "22uF",
+        "tolerance": "±20%",
+        "voltage": "6.3"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "9de04bb6c29b4ab186866480570c89fc",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:22uF;精度:±20%;额定电压:6.3V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C86295",
+      "name": "CL10A226MP8NUNE",
+      "package": "C0603",
+      "category": "capacitor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "capacitance": "22uF",
+        "tolerance": "±20%",
+        "voltage": "10"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "651586877e3e43078a462e651e99b45b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "容值:22uF;精度:±20%;精度:±20%;额定电压:10V;温度系数:X5R;"
+    },
+    {
+      "lcsc_id": "C55488493",
+      "name": "AMS1117-3.3V_C55488493",
+      "package": "SOT-223_L6.3-W3.5-P2.30-LS7.0-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b5747f47ff534606871b468d91be14d5",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:15V;输出电压:3.3V;输出电压:3.3V;输出电流:1.2A;电源纹波抑制比(PSRR):-;输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C5120796",
+      "name": "AMS1117-3.3V_C5120796",
+      "package": "SOT-89-3_L4.5-W2.5-P1.50-LS4.2-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "2703114faa5247e5a6fb7fb41d8500ef",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:15V;输出电压:3.3V;输出电流:1A;电源纹波抑制比(PSRR):-;输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C50379993",
+      "name": "AMS1117-3.3V_C50379993",
+      "package": "SOT-223-3_L6.5-W3.4-P2.30-LS7.0-BR-1",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "184d91f467954d8b880209ebaa919d14",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:15V;输出电压:3.3V;输出电流:1A;电源纹波抑制比(PSRR):-;输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C5205141",
+      "name": "AMS1117-3.3V_C5205141",
+      "package": "SOT-223-3_L6.5-W3.4-P2.30-LS7.0-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "082d2698a02c433f8e0a0a564c0ad844",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:15V;输出电压:3.3V;输出电流:1.2A;电源纹波抑制比(PSRR):-;输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C17702043",
+      "name": "AMS1117-3.3V_C17702043",
+      "package": "SOT-223-3_L6.5-W3.4-P2.30-LS7.0-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "9899ad7dc88b4bd8b772548d8a8c75c8",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:15V;输出电压:3.3V;输出电流:1A;电源纹波抑制比(PSRR):-;输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C173386",
+      "name": "AMS1117-3.3V_C173386",
+      "package": "SOT-223_L6.5-W3.5-P2.30-LS7.0-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "160701342f7c4c92a9f236bcbdcb4412",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:12V;输出电压:3.3V;输出电流:800mA;电源纹波抑制比(PSRR):75dB@(10kHz);输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C18190088",
+      "name": "AMS1117-3.3V-JSM",
+      "package": "SOT-89-3_L4.5-W2.5-P1.50-LS4.2-TL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "fac8191a2790452e9656274e06c1dabb",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:15V;输出电压:3.3V;输出电流:1.2A;电源纹波抑制比(PSRR):-;输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C20611856",
+      "name": "AMS1117-3.3V_C20611856",
+      "package": "SOT-223-3_L6.5-W3.4-P2.30-LS7.0-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "df0f250584b54db5ae480ef548026b41",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:12V;输出电压:3.3V;输出电流:1A;电源纹波抑制比(PSRR):-;输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C2688239",
+      "name": "AMS1117-3.3V_C2688239",
+      "package": "SOT-223-4_L6.5-W3.5-P2.30-LS7.0-BR",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7b42e1ea0e9842cdbfa0eb76279f675f",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "输出极性:正极;工作电压:12V;输出电压:3.3V;输出电压:3.3V;输出电流:1A;电源纹波抑制比(PSRR):70dB@(120Hz);输出类型:固定;"
+    },
+    {
+      "lcsc_id": "C269694",
+      "name": "RMC06034K7JN",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "4.7kΩ",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "633534f6e1e9410e95d5defa47217e61",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:4.7kΩ;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269713",
+      "name": "RMC06034K7FN",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "4.7kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e1ae5106bc9b4e2a95bf150a459b6135",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:4.7kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325728",
+      "name": "RMC06033905%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "390Ω",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b2bc03a6ac3f4c64a52d0900f4bc73f4",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:390Ω;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325676",
+      "name": "RMC0603270K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "270kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "8bba79362b544317b7f51758e74c50c9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:270kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325614",
+      "name": "RMC0603330K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "330kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ad3ea5bd67e648a8970c09a5c84b8067",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:330kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325600",
+      "name": "RMC0603160K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "160kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "41efe4d1fa574488a8c4783a6cc32237",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:160kΩ;精度:±1%;功率:100mW;"
+    },
+    {
+      "lcsc_id": "C325718",
+      "name": "RMC06036201%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "620Ω",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "646c41f0ee224e189600eb6c4a92d1f4",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:620Ω;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325659",
+      "name": "RMC060316K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "16kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0684ce92f790417cb5d215518d9150e0",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:16kΩ;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C269494",
+      "name": "RMC0603464K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "464kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "5cba5c0c0701499abb0c144cd4f680bf",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:464kΩ;精度:±1%;功率:100mW;"
+    },
+    {
+      "lcsc_id": "C269445",
+      "name": "RMC06032201%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "220Ω",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "8b01b5b585d44be4949351a2ccd94735",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:220Ω;精度:±1%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325590",
+      "name": "RMC06032205%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "220Ω",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b4b5fcb60a184d4d96e3b59bf1471a3e",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:220Ω;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C325608",
+      "name": "RMC0603220K1%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "220kΩ",
+        "tolerance": "±1%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "d72bb11142704d38a84b0e138bb7dc73",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "阻值:220kΩ;精度:±1%;功率:100mW;"
+    },
+    {
+      "lcsc_id": "C325734",
+      "name": "RMC0603220K5%N",
+      "package": "R0603",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "resistance": "220kΩ",
+        "tolerance": "±5%",
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "337879a8918d4638ac98c461faae0b94",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "电阻类型:厚膜电阻;阻值:220kΩ;精度:±5%;功率:100mW;工作电压:50V;温度系数:±100ppm/℃;"
+    },
+    {
+      "lcsc_id": "C115847",
+      "name": "IPA65R190E6XKSA1",
+      "package": "TO-220F-3_L10.5-W4.7-P2.54-L",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "59da23c44baf43609e1474e5416a472b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "数量:1个N沟道;漏源电压(Vdss):650V;连续漏极电流(Id):20.2A;导通电阻(RDS(on)):190mΩ@10V;耗散功率(Pd):34W;阈值电压(Vgs(th)):3.5V;"
+    },
+    {
+      "lcsc_id": "C139712",
+      "name": "MBRF40100CT",
+      "package": "TO-220F-3_L10.2-W4.7-P2.54-L",
+      "category": "diode",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "6ab99ace065a44cdbef6896e6985e409",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "二极管配置:1对共阴极;正向压降(Vf):880mV@20A;直流反向耐压(Vr):100V;整流电流:20A;"
+    },
+    {
+      "lcsc_id": "C85203",
+      "name": "MBR1645-E3/45",
+      "package": "TO-220AC_L10.0-W4.5-P5.08-T",
+      "category": "diode",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "6e9aefcb523a48f587cf942b1cf28fde",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "二极管配置:1个独立式;正向压降(Vf):630mV@16A;直流反向耐压(Vr):45V;整流电流:16A;"
+    },
+    {
+      "lcsc_id": "C209273",
+      "name": "FIR7N65FG_C209273",
+      "package": "",
+      "category": "resistor",
+      "stock": null,
+      "price": null,
+      "params": {
+        "dielectric": "N沟道"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "02ce407581b54dd6ac97e9e6daf59e6a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "类型:N沟道;漏源电压(Vdss):650V;连续漏极电流(Id):7A;功率(Pd):35W;导通电阻(RDS(on)@Vgs,Id):1.5Ω@10V,2A;阈值电压(Vgs(th)@Id):4V@250uA;"
+    },
+    {
+      "lcsc_id": "C5666",
+      "name": "TIP41CTU-F129",
+      "package": "TO-220-3_L10.0-W4.5-P2.54-L",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "09345165a27c4fcc9987abcc590bd507",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "晶体管类型:NPN;集电极电流(Ic):6A;集射极击穿电压(Vceo):100V;功率(Pd):65W;"
+    },
+    {
+      "lcsc_id": "C263168",
+      "name": "ER1006-PEC",
+      "package": "TO-220AC-2_L10.0-W4.5-P5.08-T",
+      "category": "diode",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "7aba4f91f0714d0d91e36e04cc0b77b9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "二极管配置:-;正向压降(Vf):-;直流反向耐压(Vr):-;平均整流电流(Io):-;反向恢复时间(trr):-;"
+    },
+    {
+      "lcsc_id": "C147783",
+      "name": "STC8F2K16S2-28I-SOP16",
+      "package": "SOIC-16_L9.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "8339d75d53a24b3b987137556391eadb",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;应用领域:-;"
+    },
+    {
+      "lcsc_id": "C20416476",
+      "name": "STC8H1K08T-33I-SOP16",
+      "package": "SOP-16_L9.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "3ee622e15d8b4aa9b9727bdc4c21d5d0",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU最大主频:33MHz;CPU位数:8 Bit;"
+    },
+    {
+      "lcsc_id": "C1021553",
+      "name": "STC8G1K08-36I-SOP16",
+      "package": "SOP-16_L9.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "fd3b3965083147bb9c54a3a9615c02de",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C18212990",
+      "name": "STC8H8K64U-45I-SOP16",
+      "package": "SOP-16_L9.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c25dcdd325244be2a07001ac2ea53b01",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU最大主频:45MHz;CPU位数:8 Bit;"
+    },
+    {
+      "lcsc_id": "C20612322",
+      "name": "STC8H1K08-36I-SOP16",
+      "package": "SOP-16_L9.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "69a7b476056246399075fa4cec58c2c0",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C20416473",
+      "name": "STC8H2K08U-45I-SOP16",
+      "package": "SOP-16_L9.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "feacde5494134730813d6b349b8148f9",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU最大主频:45MHz;CPU位数:8 Bit;"
+    },
+    {
+      "lcsc_id": "C150547",
+      "name": "STC8F2K08S2-28I-SOP16",
+      "package": "SOIC-16_L9.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0fa767fda1954ec9a70c613548a38913",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "SOP16 两个独立串口"
+    },
+    {
+      "lcsc_id": "C2901876",
+      "name": "STC8G1K08-38I-SOP16",
+      "package": "SOP-16_L9.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "969bfd200ec04a46a5f3e6843382d883",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU最大主频:38MHz;CPU位数:8 Bit;"
+    },
+    {
+      "lcsc_id": "C2901877",
+      "name": "STC8G1K17-38I-SOP16",
+      "package": "SOP-16_L10.0-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "82d304fc2028408580df8dccdbfdc1d8",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU位数:8 Bit;"
+    },
+    {
+      "lcsc_id": "C2840656",
+      "name": "STC8G1K17-SOP16",
+      "package": "SOP-16_L9.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0ff5dba8d56b4a76881fc3d042816d98",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C43463",
+      "name": "STC15W201S-35I-SOP16",
+      "package": "SOP-16_L9.9-W3.9-P1.27-LS6.1-BL",
+      "category": "crystal",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ba00b72d59284e81a8c539dfc099b8d0",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "特性：大容量4096字节片内RAM数据存储器。高速：1个时钟/1机器周期，增强型8051片核，速度比传统8051快7～12倍，比STC早期的IT系列单片机速度快20%。宽电压：2.5V-6.5V。低功耗设计：低速模式，空闲模式，掉电模式(可由外部中断或内部掉电唤醒电路唤醒)。不需外部复位的单片机，ISP编程时16级复位门推出压可选，内置高可靠复位定时器。不需外部晶振的单片机，ISP编程时内部时钟从5MHz-30MHz可设(相当于普通8051，60～360MHz)。内部高精度R/C时钟(±0.3%)，±1%"
+    },
+    {
+      "lcsc_id": "C65499",
+      "name": "STC15W401AS-35C-SOP16",
+      "package": "SOP-16_L10.0-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "d337cb3c66894a8ba4d2dcd5780c758d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "8位单片机"
+    },
+    {
+      "lcsc_id": "C54946",
+      "name": "STC15W408AS-35I-SOP16",
+      "package": "SOP-16_L10.0-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "dfdce66852304756afb95266244473d5",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU最大主频:35MHz;CPU位数:8 Bit;"
+    },
+    {
+      "lcsc_id": "C19363",
+      "name": "STC15W202S-35I-SOP16",
+      "package": "SOP-16_L10.0-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "ab3024fa260046f7b01ef877a53663bd",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;应用领域:-;"
+    },
+    {
+      "lcsc_id": "C54180",
+      "name": "STC15W404AS-35I-SOP16",
+      "package": "SOP-16_L10.0-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "8be1b46ab1814deea331042bba1e4b71",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;"
+    },
+    {
+      "lcsc_id": "C21220",
+      "name": "STC15W204S-35I-SOP16",
+      "package": "SOP-16_L10.0-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c8d62dad2c0a4b4c9fd9c03bffea0ff7",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU最大主频:35MHz;CPU位数:8 Bit;"
+    },
+    {
+      "lcsc_id": "C91405",
+      "name": "STC15W402AS-35I-SOP16",
+      "package": "SOP-16_L10.0-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "e71e973a1ac04db6a761fb1068dbe51a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": ""
+    },
+    {
+      "lcsc_id": "C20068",
+      "name": "STC15W204S-35I-SOP16_C20068",
+      "package": "SOIC-16_L9.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "3c03e96a512546bcbefb9ebe142eeb00",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:51系列;CPU最大主频:35MHz;CPU位数:8 Bit;"
+    },
+    {
+      "lcsc_id": "C20592579",
+      "name": "SM1210RGY",
+      "package": "LED-SMD_4P-L3.2-W2.7-TL_LTST-C155GEKT",
+      "category": "led",
+      "stock": null,
+      "price": null,
+      "params": {
+        "power": ""
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b6ab202c08344a10809d4a10f3f0825d",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "灯头类型:-;发光颜色:红色,黄色,绿色;正向压降(Vf):2.1V；2.1V；1.9V;功率:-;正向电流:20mA;波长:-;二极管配置:-;透镜颜色:无色透明透镜;色温:-;发光强度:15mcd；16mcd；10mcd;发光角度:140°;载带方式:-;工作温度:-25℃~+85℃;"
+    },
+    {
+      "lcsc_id": "C913080",
+      "name": "LTST-C155GEKT",
+      "package": "LED-SMD_4P-L3.2-W2.7-TL_LTST-C155GEKT",
+      "category": "led",
+      "stock": null,
+      "price": null,
+      "params": {
+        "power": "100"
+      },
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "d5c97421767d41be8cba5fc9a43b2965",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "灯头类型:-;发光颜色:橙红色,黄绿色;正向压降(Vf):2V；2.1V;功率:100mW;正向电流:20mA;波长:621nm；569nm;二极管配置:独立二极管;透镜颜色:无色透明透镜;色温:-;发光强度:7mcd；6mcd;发光角度:130°;载带方式:-;工作温度:-55℃~+85℃;"
+    },
+    {
+      "lcsc_id": "C482572",
+      "name": "HK32F030F4P6",
+      "package": "TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "0c2dbb598e704917a84d56b5364a7f92",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:ARM Cortex-M0;CPU最大主频:72MHz;CPU位数:32 Bit;"
+    },
+    {
+      "lcsc_id": "C482570",
+      "name": "HK32F030C6T6",
+      "package": "LQFP-48_L7.0-W7.0-P0.50-LS9.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "b2cdb454d69648898ddcc6cd02be0ae3",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:ARM-M0;CPU最大主频:72MHz;应用领域:-;"
+    },
+    {
+      "lcsc_id": "C907709",
+      "name": "HK32F030MJ4M6",
+      "package": "SO-8_L4.9-W3.9-P1.27-LS6.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "06d09982510e4a2996ad47b2fc1e344a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:ARM Cortex-M0;CPU最大主频:32MHz;CPU位数:32 Bit;"
+    },
+    {
+      "lcsc_id": "C707444",
+      "name": "HK32F030MF4P6",
+      "package": "TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "412f28ce7a9741d591d22cb2362c1394",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:ARM Cortex-M0;CPU最大主频:32MHz;CPU位数:32 Bit;"
+    },
+    {
+      "lcsc_id": "C482571",
+      "name": "HK32F030K6T6",
+      "package": "LQFP-32_L7.0-W7.0-P0.80-LS9.0-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "9ceff76959ce40c0890351978b07b75b",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:ARM Cortex-M0;CPU最大主频:72MHz;CPU位数:32 Bit;"
+    },
+    {
+      "lcsc_id": "C6281848",
+      "name": "HK32F0301MF6N7A",
+      "package": "QFN-20_L3.0-W3.0-P0.40-BL-EP1.7",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "8ba40cbc312c4d998b8700555fc4de98",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "HK32F030MxxxxA 和HK32F0301MxxxxA MCU 使用ARM Cortex-M0 内核，最高工作频率分别为32 和48 MHz，内置16/32 KByte Flash、432 Byte EEPROM 和4 KByte SRAM。通过配置Flash 控制器的寄存器，可实现中断向量在32 KByte 空间内的重映射。 HK32F030MxxxxA/HK32F0301MxxxxA 除电源、地以外的所有引脚都可以作为GPIO、外设IO 或外部中断输入；在引脚数量受限应用场景中，该MCU 提供"
+    },
+    {
+      "lcsc_id": "C5368955",
+      "name": "HK32F0301MF6P7A",
+      "package": "TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "c9366a993399422893ade7c16d2dabbe",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "CPU内核:ARM Cortex-M0;CPU最大主频:48MHz;CPU位数:32 Bit;"
+    },
+    {
+      "lcsc_id": "C33576215",
+      "name": "HK32F030F4P6A",
+      "package": "TSSOP-20_L6.5-W4.4-P0.65-LS6.4-BL",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "83d63ec9935f4f08b4f467dc4547754a",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "ARM® Cortex®-M0工作频率 96 MHzGPIO:15工作电压1.8 V - 3.6 V工作温度 -40°C - +105°CFlash (Kbyte) :32SRAM (Kbyte) 10"
+    },
+    {
+      "lcsc_id": "C33576219",
+      "name": "HK32F0301MG6U7A",
+      "package": "QFN-28_L4.0-W4.0-P0.40-BL-EP2.6",
+      "category": "ic",
+      "stock": null,
+      "price": null,
+      "params": {},
+      "library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "symbol_uuid": "955d6586ec0c49019eebea1ee01ebefb",
+      "symbol_library_uuid": "0819f05c4eef4c71ace90d822a990e87",
+      "description": "ARM® Cortex®-M0GPIO：26工作频率：48MHz工作电压 1.8V~3.6V工作温度 -40°C~+105°CFlash(Kbyte)：32SRAM(Kbyte)：4EEPROM(Byte)：432"
+    }
+  ]
+}

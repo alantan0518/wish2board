@@ -1,0 +1,41 @@
+{
+  "design_rules": {
+    "clearance_mil": 4.0157,
+    "min_width_mil": 5.0,
+    "default_width_mil": 10.0,
+    "power_rule_name": "",
+    "power_rule_width_mil": null,
+    "power_rule_min_width_mil": null,
+    "power_class_name": "",
+    "power_class_nets": [],
+    "via_outer_mil": 19.685,
+    "via_inner_mil": 11.811
+  },
+  "tracks": [],
+  "parts": [],
+  "outline": null,
+  "required_positions": {},
+  "power_nets": [],
+  "expected_outline": null,
+  "params": {},
+  "meta": {
+    "rule_config_name": "JLCPCB Capability(Two Layers Board)",
+    "counts": {
+      "nets": 0,
+      "tracks": 0,
+      "parts": 0,
+      "vias": 0,
+      "pours": 0,
+      "net_classes": 0,
+      "has_outline": false
+    },
+    "warnings": [
+      "未读到 layer 11 板框折线：ASM-001 将判「PCB 没有板框」"
+    ],
+    "all_nets": [],
+    "pours": [],
+    "vias": [],
+    "net_classes": [],
+    "source": "lceda-pro invoke / collect_pcb_snapshot.js（真数据，非仿真）"
+  }
+}
