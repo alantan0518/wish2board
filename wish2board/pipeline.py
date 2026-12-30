@@ -1103,22 +1103,50 @@ def build_tools(
         session.board_name = pcb["boardName"]
         return {"ok": True, **pcb}
 
-    def _eda_set_design_rules() -> dict[str, Any]:
-        """设置 PCB 设计规则（线宽/间距/过孔/PWR 网络类）。"""
+    def _eda_set_design_rules(min_track_mil: float = 8,
+                              min_clearance_mil: float = 6,
+                              via_outer_mil: float = 24,
+                              via_inner_mil: float = 12,
+                              power_nets: list[str] | None = None,
+                              **_ignored: Any) -> dict[str, Any]:
+        """设置 PCB 设计规则（线宽/间距/过孔/PWR 网络类）。
+
+        v23 修复：handler 之前写成无参（schema 空 properties），LLM 按描述
+        传 clearance_mil/power_rule_name 直接 TypeError，PCB-001 的修复路径
+        永远走不通。现在按 write.set_design_rules 的真实签名接收参数并下传；
+        **_ignored 宽容接收 LLM 臆造的别名参数（不因多余参数崩掉整次调用）。
+        """
         session.require_project()
         w = session.ensure_session()
         w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
-        return w.set_design_rules(session.pcb_uuid)
+        return w.set_design_rules(
+            session.pcb_uuid,
+            min_track_mil=float(min_track_mil),
+            min_clearance_mil=float(min_clearance_mil),
+            via_outer_mil=float(via_outer_mil),
+            via_inner_mil=float(via_inner_mil),
+            power_nets=power_nets,
+        )
 
     tools["eda_set_design_rules"] = ToolDef(
         name="eda_set_design_rules",
         description=(
             "设置 PCB 设计规则以满足制版要求（PCB-001 的修复工具）：最小线宽 8mil、"
-            "最小间距 6mil、过孔外径 24mil/内径 12mil，并创建 PWR 网络类把"
-            " VBUS/VBAT 归入电源类。在 eda_import_changes 之后、eda_autoroute "
-            "之前调用（先改规则再布线，布线结果才符合规则）。幂等可重入。"
+            "最小间距 6mil、过孔外径 24mil/内径 12mil，并创建 PWR 网络类把电源网"
+            "（power_nets，默认 VBUS/VBAT）归入。在 eda_import_changes 之后、"
+            "eda_autoroute 之前调用（先改规则再布线，布线结果才符合规则）。幂等可重入。"
         ),
-        parameters={"type": "object", "properties": {}},
+        parameters={
+            "type": "object",
+            "properties": {
+                "min_track_mil": {"type": "number", "description": "最小线宽（mil），默认 8"},
+                "min_clearance_mil": {"type": "number", "description": "最小间距（mil），默认 6"},
+                "via_outer_mil": {"type": "number", "description": "过孔外径（mil），默认 24"},
+                "via_inner_mil": {"type": "number", "description": "过孔内径（mil），默认 12"},
+                "power_nets": {"type": "array", "items": {"type": "string"},
+                               "description": "须归入 PWR 网络类的电源网络名列表"},
+            },
+        },
         handler=_eda_set_design_rules,
     )
 
