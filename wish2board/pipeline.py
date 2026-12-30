@@ -117,9 +117,16 @@ STAGES: list[Stage] = [
             "（确定性代码，不要自己判断对错），读它的结构化输出；"
             "对 fix_kind=deterministic 的命中调用 apply_fix 拿修复计划并如实执行/报告，"
             "tool/manual 类如实写进报告。最后 write_review_report 生成中文审查报告。"
+            "**原理图 DRC 必须补跑**：若 schematic 阶段没能调用 eda_finalize_schematic"
+            "（如连线用满轮次），本阶段【必须】调用它补做原理图收尾——"
+            "未用引脚打 X、原理图 DRC（sch_drc.passed）、跨会话持久化验证（persisted.ok）。"
+            "读取 sch_drc.passed 与 persisted.ok；任一未通过如实记入遗留问题，"
+            "原理图 DRC 未清零不得进入 PCB。本阶段已含该工具与 eda_export_netlist。"
             "禁止跳过校验直接进入 PCB。"
         ),
-        allowed_tools=["run_rule_scan", "apply_fix", "write_review_report", "ask_user"],
+        allowed_tools=["run_rule_scan", "apply_fix", "write_review_report", "ask_user",
+                       # v24：原理图 DRC 补跑（schematic 轮次用满时 finalize 没跑成）
+                       "eda_finalize_schematic", "eda_export_netlist"],
         confirm_after=True,          # ← 确认点 2：网表审查报告
     ),
     Stage(

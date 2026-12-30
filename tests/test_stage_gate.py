@@ -146,3 +146,32 @@ def test_drc_netlist_consistent_includes_pin_diff():
     i = src.find("_eda_run_drc")
     seg = src[i:i + 2200]
     assert 'not nc.get("pin_diff")' in seg
+
+
+# ---------- E. 原理图 DRC 补跑（第 9 跑：schematic 轮次用满 finalize 没跑成）----------
+
+def test_verify_whitelist_allows_finalize_schematic():
+    """verify 阶段必须能补跑 eda_finalize_schematic（原理图 DRC + 持久化验证）。"""
+    verify = next(s for s in STAGES if s.name == "verify")
+    assert "eda_finalize_schematic" in verify.allowed_tools
+    assert "eda_export_netlist" in verify.allowed_tools
+
+
+def test_verify_instruction_mentions_finalize_backfill():
+    verify = next(s for s in STAGES if s.name == "verify")
+    assert "eda_finalize_schematic" in verify.instruction
+    assert "原理图 DRC" in verify.instruction
+    assert "补跑" in verify.instruction
+
+
+def test_finalize_recorded_in_session_state():
+    """_eda_finalize_schematic 会把 sch_drc 写进 session（last_sch_drc）。
+
+    这里以源码断言锁定：finalize handler 存在并读写 sch_drc 相关字段，
+    供 verify 补跑时 write_acceptance 判定 sch_drc_ok。
+    """
+    src = (ROOT / "wish2board" / "pipeline.py").read_text(encoding="utf-8")
+    assert "def _eda_finalize_schematic" in src
+    assert "sch_drc" in src
+    # verify stage 的 finalize 调用链：session.verify_schematic() 产出 drc
+    assert "session.verify_schematic()" in src
