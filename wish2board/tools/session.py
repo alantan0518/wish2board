@@ -261,6 +261,33 @@ class BoardSession:
             else:
                 raise
         p2 = self._pin_point(b, b_pin)
+        # v24（12-30 555 第 7 跑 NET-002 塌缩根因）：v22b 密集检测只看「本批 stubs」
+        # （每次 connect_pins 只传 2 个引脚）——U2(TP4056 ESOP-8) 引脚间距 ≈20mil，
+        # 但相邻脚分散在不同调用的对端里，检测永不触发 → 20mil 桩越过相邻脚
+        # 把 VCC/BAT/CE/EP 串进 GND。修法：用器件【全部引脚几何】预判密集，
+        # 结果随 stub 传给 JS（dense=True 覆盖其本地判断）。
+        def _pin_neighbors_near(geom: list[dict[str, Any]], pin: dict[str, Any]) -> bool:
+            for g in geom:
+                if g is pin:
+                    continue
+                if (abs(float(g.get("x", 0)) - float(pin.get("x", 0))) <= 25
+                        and abs(float(g.get("y", 0)) - float(pin.get("y", 0))) <= 25):
+                    return True
+            return False
+
+        def _geom_of(ref: str) -> list[dict[str, Any]]:
+            try:
+                entry = self._find_placed(ref)
+                return self.ensure_session().get_pin_geometry(
+                    self.project_uuid, self.schematic_name, self.page_name,
+                    entry["primitiveId"]) or []
+            except Exception:  # noqa: BLE001 —— 几何取不到就不预判，交给 JS 判断
+                return []
+
+        g_a = _geom_of(a)
+        g_b = _geom_of(b)
+        _dense_a = _pin_neighbors_near(g_a, p1)
+        _dense_b = _pin_neighbors_near(g_b, p2)
         # 电源/地判定用包含匹配（VBUS_5V / GND_2 等衍生网名——LLM 起名自由）
         _n = net.upper()
         _is_power = any(t in _n for t in ("VBUS", "VBAT", "3V3", "VCC", "VDD",
@@ -269,9 +296,9 @@ class BoardSession:
         kind = "Power" if _is_power else ("Ground" if _is_gnd else None)
         stubs = [
             {"x": p1["x"], "y": p1["y"], "side": p1.get("side") or "right",
-             "net": net, "kind": kind},
+             "net": net, "kind": kind, "dense": _dense_a},
             {"x": p2["x"], "y": p2["y"], "side": p2.get("side") or "right",
-             "net": net, "kind": kind},
+             "net": net, "kind": kind, "dense": _dense_b},
         ]
         # v19c（16:39 用户截图反馈）：同引脚重复堆桩——LLM 把同一 GND 脚
         # 与每个对端各连一次（8 根桩+8 颗符号实测）。闸门：引脚已在目标网

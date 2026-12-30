@@ -39,7 +39,9 @@ for (const s of (a.stubs || [])) {
   // v22b 密集引脚检测：±25mil 内有本批其它引脚 → 密集模式
   const others = (a.stubs || []).filter(o => o !== s &&
     Math.abs((o.x || 0) - (s.x || 0)) <= 25 && Math.abs((o.y || 0) - (s.y || 0)) <= 25);
-  const dense = others.length > 0;
+  // v24（12-30 555 第 7 跑根因）：Python 侧按【器件全部引脚几何】预判的
+  // dense 标志优先（跨调用相邻脚 —— 本批只有 2 个 stub 时其它脚不可见）
+  const dense = s.dense === true || others.length > 0;
   const len = dense ? L_DENSE : L;
   const [ex, ey] = endOf(s.side, s.x, s.y, len);
   const key = Math.round(ex) + ',' + Math.round(ey);
