@@ -113,6 +113,9 @@ def main(argv: list[str] | None = None) -> int:
     p_eco.add_argument("--lock-net", default="", help="锁定网络名列表（逗号分隔，如 GND,VBUS）")
     p_eco.add_argument("--change", default="", help="变更描述（写进 ECO 日志）")
 
+    p_stats = sub.add_parser("stats", help="项目统计：规则/工具/测试/设计目录（实时探测单一数据源）")
+    p_stats.add_argument("--json", action="store_true", help="输出 JSON（CI/badge 用）")
+
     sub.add_parser("version", help="版本信息")
 
     args = parser.parse_args(argv)
@@ -132,6 +135,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_draw(cfg, args)
     if args.command == "persist":
         return _cmd_persist(cfg, args)
+    if args.command == "stats":
+        return _cmd_stats(args)
     if args.command == "eco":
         return _cmd_eco(cfg, args)
     parser.print_help()
@@ -308,6 +313,18 @@ def _default_fixers() -> dict[str, Any]:
         }
 
     return {rid: not_yet for rid in RULES}
+
+
+# ---------------- stats ----------------
+
+def _cmd_stats(args: argparse.Namespace) -> int:
+    """项目统计（README/文档的单一数据源）。--json 输出机读格式。"""
+    from . import stats as stats_mod
+    if getattr(args, "json", False):
+        print(json.dumps(stats_mod.collect(), ensure_ascii=False, indent=2))
+        return 0
+    print(stats_mod.render())
+    return 0
 
 
 # ---------------- persist ----------------

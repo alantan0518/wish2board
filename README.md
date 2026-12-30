@@ -8,7 +8,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue)]()
 [![License](https://img.shields.io/badge/License-Apache--2.0-green)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-132%20passed-brightgreen)]()
+[![Tests](https://github.com/alantan0518/wish2board/actions/workflows/test.yml/badge.svg)](https://github.com/alantan0518/wish2board/actions/workflows/test.yml)
 
 </div>
 
@@ -203,6 +203,37 @@ python -m wish2board eco 改版前.json 改版后.json -o report \
 > **Windows 默认控制台（GBK）**：CLI 已内置 UTF-8 输出自动重配置，正常直接跑即可；
 > 若个别老环境仍显示乱码，先执行 `chcp 65001` 再运行，或设置 `PYTHONIOENCODING=utf-8`。
 
+### 产出长什么样（两图速览）
+
+**架构框图**（Agent 第 2 阶段产出，用户确认后才画原理图）：
+
+![功能框图示例](docs/images/arch-example.svg)
+
+**CLEAN 审查报告**（第 5 阶段规则引擎产出，离线可复现）：
+
+> 完整示例见 [docs/images/report-clean-example.md](docs/images/report-clean-example.md)：
+> 14 条规则执行、0 阻断 0 警告，✅ 通过、可以导出制造文件。
+
+### 项目统计（单一数据源）
+
+规则/工具/测试/设计目录数字**由代码实时统计**（不再手工维护）：
+
+```bash
+python -m wish2board stats          # 人类可读表
+python -m wish2board stats --json   # 机读（CI/badge 用）
+```
+
+当前输出（`2026-12-30` 实测）：
+
+| 维度 | 数值 |
+|---|---|
+| 可执行校验器 | 14 网表侧 + 2 PCB 侧 = **16 条**（另有 5 条工具/生成器形态） |
+| Agent 工具 | **39 个**（eda_* 23 / arch_* 3 / 其它 13） |
+| 测试 | **137 个**（pytest 收集；136 passed + 1 skipped） |
+| 设计目录 | **62 条**（[A] 42 / [S] 13 / [H] 7） |
+
+> 文档中的数字与此表不一致时，以 `python -m wish2board stats` 为准。
+
 <details>
 <summary><b>点击看预期输出</b></summary>
 
@@ -280,7 +311,7 @@ python -m wish2board providers
 `connected: false`，`run` 会在画布操作处失败。
 
 ```bash
-cd C:/Users/tan_k/WorkBuddy/2026-12-05-10-16-31/Wish2Board
+cd wish2board          # 克隆后的仓库目录
 
 # 第一次建议保留交互：亲自回答 Agent 的提问、确认中文框图
 python -m wish2board run "我想要个 555 呼吸灯板，Type-C 5V 供电，LED 渐亮渐暗，手焊友好，越小越好。" --provider deepseek -o C:/w2b-run/my-first-board
@@ -473,7 +504,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 | 限制 | 说明 |
 |---|---|
-| **端到端链路已实装，但未收敛到零缺陷** | 35 个工具零占位、**132 项测试通过（+1 skipped）**；DeepSeek 真 LLM 已跑通 555 全链路（336.3s / 94 次调用 / 布线 routabitity=1、111 条走线）。剩余问题如实列在 `docs/cli-capability-probe.md` 与 `docs/first-run-555-retro.md`：Type-C 封装库轮廓线导致 DRC 未清零、USB-001/TST-003 规则误报、`component_stock` 恒 null、3 个测试案例只完成 1 个 |
+| **端到端链路已实装，但未收敛到零缺陷** | 工具/测试数量见上方统计表（`stats` 实时口径）；DeepSeek 真 LLM 已跑通 555 全链路（336.3s / 94 次调用 / 布线 routabitity=1、111 条走线）。剩余问题如实列在 `docs/cli-capability-probe.md` 与 `docs/first-run-555-retro.md`：Type-C 封装库轮廓线导致 DRC 未清零、USB-001/TST-003 规则误报、`component_stock` 恒 null、3 个测试案例只完成 1 个 |
 | 规则实装 16 / 62 | 已实装为可执行校验器的 16 条：`wish2board/rules/engine.py` 的 14 条网表侧 `@rule` + `wish2board/rules/pcb.py` 的 2 条 PCB 侧 `@pcb_rule`。其余 46 条（41 条未实现 + 5 条工具形态）在规则目录 [`rules/`](rules/)（`规则库v1.md` + `rules_v1.yaml`）中，按路线图逐步实现。报告里会**如实标注执行了多少条**。PCB 侧 2 条现已由 `eda_collect_pcb_snapshot` 采集真实快照喂给 `run_rule_scan`：无快照时只跑 14 条网表侧规则并标注 `pcb_rules_executed=false`，有快照时才跑满 16 条，绝不虚报 |
 | 电源/地符号 26 颗放不下 | 75 个电源/地脚中 49 颗落符号、26 颗因 MCU/Type-C 同侧 10mil 引脚间距物理上排不下（符号占 20~26mil），这些脚退回「导线带网名」，电气等价。要全部落符号需 A3 幅面或分页，而 `createSchematicPage` 仍未打通 |
 | 原理图 A4 单页已近容量极限 | 6 分区 / 39 器件 / 128 短桩已接近 A4 单页上限，再加器件必然拥挤 |
@@ -528,7 +559,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 
 ```bash
 pip install -e ".[dev]"
-pytest tests/ -q              # 132 项测试（+1 skipped）
+pytest tests/ -q              # 数量以 python -m wish2board stats 为准
 pytest tests/test_rules.py -v # 只看规则引擎
 ```
 

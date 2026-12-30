@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install test deps
+        run: |
+          python -m pip install --upgrade pip
+          # 本仓库为纯标准库 + pytest，无需安装第三方运行时依赖
+          pip install pytest
+
+      - name: Show environment
+        run: |
+          python --version
+          pytest --version
+
+      - name: Run offline health check (doctor 的规则引擎部分)
+        run: |
+          # 评审可 30 秒复现的离线入口：规则引擎 + 收敛控制器
+          python -m wish2board check tests/fixtures/clean-board.json --project ci-clean
+          python -m wish2board check tests/fixtures/broken-board.json --project ci-broken || test $? -eq 1
+
+      - name: Run pytest
+        run: pytest tests/ -q
+
+      - name: Show project stats
+        run: python -m wish2board stats

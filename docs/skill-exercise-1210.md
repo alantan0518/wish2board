@@ -14,8 +14,8 @@
 ## 二、Skill 安装与验证（官方 README 指定路径）
 
 ```
-C:\Users\tan_k\.claude\skills\easyeda-cli\SKILL.md        ← 官方指定位置，SKILL.md 直接位于目录内
-C:\Users\tan_k\.workbuddy\skills\easyeda-cli\SKILL.md     ← 便于当前 Agent 加载
+~/.claude/skills/easyeda-cli/SKILL.md        ← 官方指定位置，SKILL.md 直接位于目录内
+~/.workbuddy/skills/easyeda-cli/SKILL.md     ← 便于当前 Agent 加载（两安装位均已验证）
 ```
 
 两个官方检测脚本都返回：
