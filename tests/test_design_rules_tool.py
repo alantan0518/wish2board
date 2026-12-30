@@ -1,4 +1,4 @@
-"""eda_set_design_rules 工具 schema 契约测试（2026-12-30）。
+"""PCB 工具 schema 契约测试（2026-12-30）：eda_set_design_rules / eda_set_board_outline。
 
 背景（555 呼吸灯首跑暴露）：handler 写成无参 + schema 空 properties，
 LLM 按描述传 clearance_mil / power_rule_name → TypeError →
@@ -73,3 +73,30 @@ def test_defaults_match_exam_thresholds():
         assert sig.parameters["min_clearance_mil"].default == 6
         assert sig.parameters["via_outer_mil"].default == 24
         assert sig.parameters["via_inner_mil"].default == 12
+
+
+# ================= eda_set_board_outline（同款 bug，555 第 5 次重跑暴露）=================
+
+def test_outline_schema_declares_margin():
+    with tempfile.TemporaryDirectory() as d:
+        tools, _ = _make(Path(d))
+        props = tools["eda_set_board_outline"].openai_schema()["function"]["parameters"]["properties"]
+        assert "margin_mil" in props
+
+
+def test_outline_tolerates_width_arguments():
+    """LLM 传 width_mm/height_mm/width/height → 不崩，照常画框并告知已忽略。"""
+    with tempfile.TemporaryDirectory() as d:
+        tools, _ = _make(Path(d))
+        res1 = tools["eda_set_board_outline"].run(width_mm=40, height_mm=30)
+        res2 = tools["eda_set_board_outline"].run(width=40, height=30)
+        assert res1 is not None and res2 is not None
+        assert "已忽略" in (res1.get("note") or "")
+        assert "已忽略" in (res2.get("note") or "")
+
+
+def test_outline_description_states_no_custom_size():
+    """描述必须明说"不支持指定宽高"，从源头减少 LLM 臆造。"""
+    with tempfile.TemporaryDirectory() as d:
+        tools, _ = _make(Path(d))
+        assert "不支持指定宽高" in tools["eda_set_board_outline"].description

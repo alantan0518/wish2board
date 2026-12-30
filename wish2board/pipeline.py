@@ -1249,18 +1249,33 @@ def build_tools(
         handler=_eda_import_changes,
     )
 
-    def _eda_set_board_outline(margin_mil: float = 50) -> dict[str, Any]:
+    def _eda_set_board_outline(margin_mil: float = 50,
+                               width: float | None = None,
+                               height: float | None = None,
+                               **_ignored: Any) -> dict[str, Any]:
+        """画板框：自动量元件包围盒外扩 margin_mil（mil）。
+
+        v23 修复：LLM 按常见习惯传 width_mm/height_mm/width/height
+        （实测 width_mm=40, height_mm=30 与 width=40, height=30 两次 TypeError）——
+        板框工具只支持"按元件包围盒自动外扩"，不支持显式宽高。这里宽容接收：
+        不崩、照常自动画框，并在返回值里明确告知宽高参数被忽略及原因。
+        """
         session.require_project()
         w = session.ensure_session()
         w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
-        res = w.set_board_outline(margin=margin_mil)
+        res = w.set_board_outline(margin=margin_mil) or {}
         rect = res.get("rect") or {}
         size_mm = ""
-        if rect.get("W") and rect.get("H"):
-            size_mm = f"（约 {rect['W'] * 0.0254:.1f} × {rect['H'] * 0.0254:.1f} mm）"
-        return {"ok": True, "primitiveId": res.get("pid"), "layer": res.get("layer"),
-                "rect_mil": rect, "size": size_mm,
-                "detail": "板框已画在 Board Outline 层并保存；必须在自动布局之后调用"}
+        ww, hh = rect.get("W"), rect.get("H")
+        if isinstance(ww, (int, float)) and isinstance(hh, (int, float)) and ww and hh:
+            size_mm = f"（约 {ww * 0.0254:.1f} × {hh * 0.0254:.1f} mm）"
+        out = {"ok": True, "primitiveId": res.get("pid"), "layer": res.get("layer"),
+               "rect_mil": rect, "size": size_mm,
+               "detail": "板框已画在 Board Outline 层并保存；必须在自动布局之后调用"}
+        if width is not None or height is not None or _ignored:
+            out["note"] = ("板框按元件整体包围盒自动外扩绘制（不接受显式宽高/自定义尺寸）；"
+                           "传入的 width/height 等参数已忽略。")
+        return out
 
     tools["eda_set_board_outline"] = ToolDef(
         name="eda_set_board_outline",
@@ -1268,7 +1283,8 @@ def build_tools(
             "画 PCB 板框（Board Outline 层）：自动量全部元件的包围盒并外扩 margin_mil。"
             "必须在 eda_import_changes（含自动布局）之后、eda_autoroute 之前调用——"
             "没有板框时布线引擎会拒绝工作（所有引脚标记 outside the board outline）。"
-            "幂等：重复调用会替换旧板框。"
+            "注意：不支持指定宽高，板框总是按元件整体包围盒自动外扩；"
+            "如需更大边距用 margin_mil。幂等：重复调用会替换旧板框。"
         ),
         parameters={
             "type": "object",
