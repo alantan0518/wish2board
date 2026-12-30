@@ -226,3 +226,42 @@ def test_invoke_detail_picks_error_when_no_detail():
     _text, ok, detail = loop._invoke("no_net", {})
     assert ok is False
     assert "没有网表" in detail
+
+
+# ---------- H. DRC Netlist Error 误报过滤（方案 1，第 10 跑）----------
+
+def test_filter_drops_netlist_error_when_local_netlist_consistent():
+    from wish2board.pipeline import _filter_netlist_false_positives
+    errs = [
+        {"name": "Netlist Error", "list": [{"errorType": "Netlist Error",
+                                           "ruleName": "Import Changes"}]},
+        {"name": "Clearance Error", "list": [{"errorType": "Clearance Error"}]},
+    ]
+    kept, dropped = _filter_netlist_false_positives(errs, netlist_consistent=True)
+    assert len(dropped) == 1 and dropped[0]["name"] == "Netlist Error"
+    assert len(kept) == 1 and kept[0]["name"] == "Clearance Error"
+
+
+def test_filter_keeps_netlist_error_when_inconsistent():
+    from wish2board.pipeline import _filter_netlist_false_positives
+    errs = [{"name": "Netlist Error"}]
+    kept, dropped = _filter_netlist_false_positives(errs, netlist_consistent=False)
+    assert kept == errs and dropped == []
+
+
+def test_filter_handles_nested_form():
+    from wish2board.pipeline import _filter_netlist_false_positives, _is_netlist_error
+    # 实测客户端返回的嵌套形态（第 10 跑真数据）
+    err = {"name": "Netlist Error", "list": [{"name": "Netlist Error",
+            "list": [{"visible": True, "errorType": "Netlist Error",
+                      "ruleName": "Import Changes"}]}]}
+    assert _is_netlist_error(err)
+    kept, dropped = _filter_netlist_false_positives([err], True)
+    assert kept == [] and len(dropped) == 1
+
+
+def test_drc_handler_uses_filter():
+    from pathlib import Path
+    src = (Path(__file__).resolve().parents[1] / "wish2board" / "pipeline.py").read_text(encoding="utf-8")
+    assert "_filter_netlist_false_positives(" in src
+    assert "dropped_false_positives" in src

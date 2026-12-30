@@ -311,6 +311,43 @@ SYSTEM_PROMPT = """你是 Wish2Board，一个面向 PCB 初学者的硬件开发
 """
 
 
+def _is_netlist_error(err: Any) -> bool:
+    """判断 DRC 错误项是否是客户端的 Netlist Error（Import Changes 检查）。"""
+    if not isinstance(err, dict):
+        return False
+    name = str(err.get("name") or "")
+    if name == "Netlist Error":
+        return True
+    inner = err.get("list")
+    if isinstance(inner, list):
+        return any(_is_netlist_error(x) for x in inner)
+    et = str(err.get("errorType") or err.get("errorObjType") or "")
+    return et == "Netlist Error"
+
+
+def _filter_netlist_false_positives(
+        errors: list[Any], netlist_consistent: bool) -> tuple[list[Any], list[Any]]:
+    """剔除客户端 DRC 的 Netlist Error 误报（方案 1，2026-12-30）。
+
+    背景（555 第 10 跑实测）：客户端 pcb_Drc.check 的 Netlist Error 对应
+    sys_Tool.netlistComparison 的 "Import Changes" 检查——该 API 在本版本
+    PCB 侧返回空网表（net2:[]），恒报 "PCB and schematic netlist does not
+    match"，与本地 Protel2 双侧比对（差异 0）矛盾。当本地 NET-005 比对
+    三项差异为 0（netlist_consistent=True）时，这个 Netlist Error 是已知
+    误报，把它剔除；其他类型错误原样保留。
+
+    返回 (保留的 errors, 被剔除的 errors)。netlist_consistent=False 时
+    不剔除（真不一致要留着）。
+    """
+    if not netlist_consistent:
+        return list(errors), []
+    kept: list[Any] = []
+    dropped: list[Any] = []
+    for e in errors:
+        (dropped if _is_netlist_error(e) else kept).append(e)
+    return kept, dropped
+
+
 def build_tools(
     cfg: Config,
     eda: EDAClient,
@@ -1381,21 +1418,44 @@ def build_tools(
         w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
         res = w.run_drc()
         errors = res.get("errors") or []
+        # v24 方案1（555 第 10 跑）：客户端 Netlist Error（Import Changes）是
+        # sys_Tool.netlistComparison 的已知误报——该 API PCB 侧返回空网表(net2:[])
+        # → 恒报不匹配；而本地 NET-005 Protel2 双侧比对可证一致（差异 0）。
+        # 当本地比对一致时剔除这条误报；其他错误原样保留。
+        nc = last_netlist_compare
+        netlist_consistent = (bool(nc.get("method")) and not nc.get("net_diff")
+                              and not nc.get("component_diff")
+                              and not nc.get("pin_diff"))
+        kept, dropped = _filter_netlist_false_positives(errors, netlist_consistent)
         last_drc.clear()
-        last_drc.update({"passed": bool(res.get("passed")), "error_count": len(errors),
+        last_drc.update({"passed": bool(res.get("passed")) and not dropped,
+                         "error_count": len(kept),
                          "ts": time.time()})
         # 网关层披露：pcb_Drc.check 只查设计规则（几何/间距），
         # 网表一致性是另一套检查（见 eda_import_changes 的 NET-005 闸门）。
-        nc = last_netlist_compare
-        return {"ok": True, "passed": bool(res.get("passed")),
-                "error_count": len(errors),
-                "errors": errors[:20],
-                "scope": "design_rules_only",
-                "netlist_consistent": bool(nc.get("method")) and not nc.get("net_diff")
-                                   and not nc.get("component_diff")
-                                   and not nc.get("pin_diff"),
-                "note": ("passed=true 只代表【设计规则】DRC 清零，不含网表一致性；"
-                         "严禁把 error_count>0 报告为通过。")}
+        out: dict[str, Any] = {
+            "ok": True,
+            "passed": bool(res.get("passed")) and not dropped,
+            "error_count": len(kept),
+            "errors": kept[:20],
+            "scope": "design_rules_only",
+            "netlist_consistent": netlist_consistent,
+            "note": ("passed=true 只代表【设计规则】DRC 清零，不含网表一致性；"
+                     "严禁把 error_count>0 报告为通过。"),
+        }
+        if dropped:
+            out["dropped_false_positives"] = {
+                "count": len(dropped),
+                "reason": ("客户端 Netlist Error（Import Changes）为已知误报"
+                           "——sys_Tool.netlistComparison 此版本 PCB 侧返回空网表；"
+                           "本地 NET-005 Protel2 双侧比对已证一致（差异 0），已剔除"),
+            }
+            if kept:
+                out["note"] += (f" 已剔除 {len(dropped)} 条 Netlist Error 误报，"
+                                f"但仍有 {len(kept)} 条其他错误，passed 仍为 false。")
+            else:
+                out["note"] += f" 已剔除 {len(dropped)} 条 Netlist Error 误报，其余错误 0。"
+        return out
 
     tools["eda_run_drc"] = ToolDef(
         name="eda_run_drc",
