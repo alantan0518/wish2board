@@ -100,3 +100,17 @@ def test_outline_description_states_no_custom_size():
     with tempfile.TemporaryDirectory() as d:
         tools, _ = _make(Path(d))
         assert "不支持指定宽高" in tools["eda_set_board_outline"].description
+
+
+# ================= 提示词契约：单脚单网铁律（555 第 6 次重跑暴露）=================
+
+def test_wire_prompt_bans_anchor_pin():
+    """eda_wire 描述与 schematic 阶段提示词都必须带「单脚单网/禁止万能锚点」。"""
+    from wish2board.pipeline import STAGES
+    with tempfile.TemporaryDirectory() as d:
+        tools, _ = _make(Path(d))
+        desc = tools["eda_wire"].description
+        assert "单脚单网" in desc and "万能锚点" in desc
+    sch = next(s for s in STAGES if s.name == "schematic")
+    assert "单脚单网" in sch.instruction
+    assert "万能锚点" in sch.instruction or "万能接地" in sch.instruction
