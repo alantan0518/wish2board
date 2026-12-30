@@ -214,6 +214,11 @@ python -m wish2board eco 改版前.json 改版后.json -o report \
 > 完整示例见 [docs/images/report-clean-example.md](docs/images/report-clean-example.md)：
 > 14 条规则执行、0 阻断 0 警告，✅ 通过、可以导出制造文件。
 
+**PCB 硬性规则速查手册**（规则库对外速查版，按"烧板 / 0 分 / 生产不了 / 调不动"四层分级）：
+
+> 见 [docs/pcb-hard-rules.md](docs/pcb-hard-rules.md)：62 条规则的数值红线（6/8/20mil、
+> 5.1kΩ CC 下拉、去耦 100nF 等）、每条对应的库内编号与严重度、数值适用边界。
+
 ### 项目统计（单一数据源）
 
 规则/工具/测试/设计目录数字**由代码实时统计**（不再手工维护）：
