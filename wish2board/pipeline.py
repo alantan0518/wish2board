@@ -26,8 +26,8 @@ from .agent import AgentLoop, ConfirmInterrupt, Stage, ToolDef, Trace
 from .cases import CASE_USB_AMMETER, expand_modules, get_case
 from .config import Config, rules_search_paths
 from .provider import Provider
-from .rules import (PCB_RULES, RULES, normalize_pcb_raw, parse_netlist,
-                    parse_pcb, registered_total, scan_all)
+from .rules import (PCB_RULES, RULES, export_gate, normalize_pcb_raw,
+                    parse_netlist, parse_pcb, registered_total, scan_all)
 from .rules.report import design_catalog_total, load_catalog, render, write_report
 from .tools import ComponentLibrary, EDAClient
 from .tools.engineer import SchematicEngineer
@@ -165,7 +165,12 @@ STAGES: list[Stage] = [
         name="export",
         instruction=(
             "第 8 步·导出交付：依次 eda_export_gerber / eda_export_bom / eda_export_pickplace，"
-            "再 verify_outputs 校验产物非空；若规则扫描仍有 E 级未解决问题，拒绝导出并说明原因。"
+            "再 verify_outputs 校验产物非空。"
+            "**EXPORT-001 导出红线（代码级闸门，不靠自觉）**：三个导出工具在 DRC 未真实通过、"
+            "PCB 快照未采集、16 条扫描未跑满或 E 级>0、快照后未重扫时【直接拒绝执行】"
+            "（返回 ok=false + gate=EXPORT-001 + failures 清单）。收到拒绝时严禁绕过——"
+            "按 failures 补前置条件：eda_run_drc 清零 → eda_collect_pcb_snapshot → "
+            "run_rule_scan 跑满 16 条且 E 级=0，然后重新导出。"
             "最后 write_acceptance 生成验收报告，并在回复里给 PCB 初学者讲明白这块板子"
             "（每个功能块为什么存在、对应他哪句诉求）。"
         ),
@@ -618,7 +623,8 @@ def build_tools(
             (last_pcb_snapshot.get("data") or {}).get("meta", {}).get("counts") or {}
         ) if pcb_executed else {}
         last_scan.clear()
-        last_scan.update({"summary": s, "violations": [v.as_dict() for v in violations]})
+        last_scan.update({"summary": s, "violations": [v.as_dict() for v in violations],
+                          "ts": time.time()})
 
         note = (
             "已执行 16 条校验器：14 条网表侧 + PCB-001 / ASM-001（PCB 数据来自真实画布采集）"
@@ -1387,24 +1393,44 @@ def build_tools(
 
     def _make_export(kind: str):
         def handler() -> dict[str, Any]:
+            # EXPORT-001 导出红线（代码级，不靠 LLM 自觉）：
+            # DRC 真实通过 + 快照已采集 + 16 条扫描 E 级=0 + 扫描晚于快照。
+            # 任一不满足直接拒绝导出，红线面前没有"先导出再说"。
+            gate = export_gate(last_drc, last_pcb_snapshot or None,
+                               last_scan or None)
+            if not gate["ok"]:
+                return {
+                    "ok": False,
+                    "gate": "EXPORT-001",
+                    "failures": gate["failures"],
+                    "state": gate["state"],
+                    "action": ("先补齐红线前置条件再导出：eda_run_drc 清零 → "
+                               "eda_collect_pcb_snapshot 采集快照 → run_rule_scan "
+                               "跑满 16 条且 E 级=0，然后重新导出。"
+                               "严禁绕过闸门直接导出制造文件。"),
+                }
             return session.save_file_artifact(kind)
         return handler
 
     tools["eda_export_gerber"] = ToolDef(
         name="eda_export_gerber",
-        description="导出 Gerber（制板文件，zip），base64 回传落盘到 artifacts/。",
+        description=("导出 Gerber（制板文件，zip），base64 回传落盘到 artifacts/。"
+                     "EXPORT-001 红线：DRC 未通过 / 无 PCB 快照 / 16 条扫描 E 级>0 / "
+                     "快照后未重扫时拒绝执行（ok=false, gate=EXPORT-001）。"),
         parameters={"type": "object", "properties": {}},
         handler=_make_export("gerber"),
     )
     tools["eda_export_bom"] = ToolDef(
         name="eda_export_bom",
-        description="导出 BOM（物料清单），落盘到 artifacts/。",
+        description=("导出 BOM（物料清单），落盘到 artifacts/。"
+                     "EXPORT-001 红线：同 eda_export_gerber，前置条件不齐直接拒绝。"),
         parameters={"type": "object", "properties": {}},
         handler=_make_export("bom"),
     )
     tools["eda_export_pickplace"] = ToolDef(
         name="eda_export_pickplace",
-        description="导出贴片坐标文件（Pick and Place），落盘到 artifacts/。",
+        description=("导出贴片坐标文件（Pick and Place），落盘到 artifacts/。"
+                     "EXPORT-001 红线：同 eda_export_gerber，前置条件不齐直接拒绝。"),
         parameters={"type": "object", "properties": {}},
         handler=_make_export("pickplace"),
     )

@@ -485,6 +485,72 @@ def asm_layout_gate(pcb: PcbSnapshot) -> list[Violation]:
     )]
 
 
+# ================= EXPORT-001 导出红线闸门 =================
+
+def export_gate(drc: dict[str, Any] | None,
+                pcb_snapshot: dict[str, Any] | None,
+                last_scan: dict[str, Any] | None) -> dict[str, Any]:
+    """导出制造文件（Gerber/BOM/贴片坐标）前的代码级红线检查。
+
+    红线四条（不满足任何一条都拒绝导出，不靠 LLM 自觉）：
+      ① DRC 真实通过 —— 以代码记录的 eda_run_drc 结果为准，从未跑过 = 不通过
+      ② PCB 数据快照已采集 —— 没快照 PCB-001/ASM-001 从未执行，红线状态未知
+      ③ 快照采集后跑过 16 条规则扫描且 E 级 = 0
+      ④ 扫描发生在快照之后 —— 改了设计不重扫 = 旧结论无效（新鲜性）
+
+    返回 {"ok": bool, "failures": [中文原因], "state": {...}}；
+    纯函数不抛异常，供三个导出工具共用。
+    """
+    failures: list[str] = []
+    # ① DRC
+    if not drc:
+        failures.append("从未运行 eda_run_drc：DRC 状态未知，按未通过处理")
+    elif not bool(drc.get("passed")):
+        errors = drc.get("errors") or []
+        n = len(errors) if isinstance(errors, list) else "?"
+        failures.append(f"DRC 未通过（{n} 项错误未清零）—— 考试明文 0 分红线")
+    # ② 快照
+    if not pcb_snapshot:
+        failures.append("未采集 PCB 数据快照：PCB-001 / ASM-001 从未执行，"
+                        "线宽/间距/器件布局红线状态未知")
+    # ③ 16 条扫描
+    scan = last_scan or {}
+    s = scan.get("summary") or {}
+    if not scan or not s:
+        failures.append("从未运行 run_rule_scan：规则引擎没有扫描结论")
+    else:
+        if not bool(s.get("pcb_rules_executed")):
+            failures.append("最近一次规则扫描只执行了 14 条网表侧校验器"
+                            "（PCB-001 / ASM-001 未执行）—— 先 eda_collect_pcb_snapshot"
+                            " 再 run_rule_scan")
+        if int(s.get("blocking", 0) or 0) > 0:
+            failures.append(f"规则扫描存在 {s.get('blocking')} 项 E 级阻断未解决")
+    # ④ 新鲜性：扫描时间戳必须晚于快照时间戳
+    if pcb_snapshot and scan and s:
+        snap_ts = float(pcb_snapshot.get("ts") or 0)
+        scan_ts = float(scan.get("ts") or 0)
+        if snap_ts and scan_ts and scan_ts < snap_ts:
+            failures.append("快照采集之后未重新扫描：设计已变化，旧扫描结论无效"
+                            "—— 重新 run_rule_scan")
+
+    return {
+        "ok": not failures,
+        "failures": failures,
+        "rule_id": "EXPORT-001",
+        "state": {
+            "drc_passed": bool(drc) and bool(drc.get("passed")),
+            "pcb_snapshot_taken": bool(pcb_snapshot),
+            "pcb_rules_executed": bool(s.get("pcb_rules_executed")),
+            "blocking": int(s.get("blocking", 0) or 0),
+            "scan_after_snapshot": not (pcb_snapshot and scan and s
+                                        and float(pcb_snapshot.get("ts") or 0)
+                                        and float(scan.get("ts") or 0)
+                                        and float(scan.get("ts") or 0)
+                                        < float(pcb_snapshot.get("ts") or 0)),
+        },
+    }
+
+
 # ================= 对外接口 =================
 
 def scan_pcb(pcb: PcbSnapshot, only: list[str] | None = None) -> list[Violation]:
