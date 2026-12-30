@@ -124,7 +124,7 @@ def render() -> str:
         f"工具（build_tools 运行时注册）：{t.get('total')} 个"
         f"（eda_* {t.get('eda')} / arch_* {t.get('arch')} / 其它 {t.get('other')}）",
         f"测试（pytest 实际收集）：{te.get('collected')} 个",
-        f"设计目录（exam-rules-mapping.md）：{cat.get('design_total', '?')} 条"
+        f"设计目录（规则库v1.md）：{cat.get('design_total', '?')} 条"
         f"（[A] 全自动 {cat.get('A_automatic', '?')} / [S] 半自动 {cat.get('S_semi', '?')}"
         f" / [H] 人工 {cat.get('H_human', '?')}）",
         "",

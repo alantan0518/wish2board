@@ -17,7 +17,7 @@ def test_collect_tools_runtime():
     """工具数来自 build_tools 运行时注册（真实单一数据源）。"""
     d = stats_mod.collect()
     t = d["tools"]
-    assert t["total"] >= 35, "工具数不应回退到占位时代"
+    assert t["total"] == 39, "工具数契约：39 个（增删工具时改这里）"
     assert t["eda"] + t["arch"] + t["other"] == t["total"]
 
 

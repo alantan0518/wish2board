@@ -223,16 +223,8 @@ python -m wish2board stats          # 人类可读表
 python -m wish2board stats --json   # 机读（CI/badge 用）
 ```
 
-当前输出（`2026-12-30` 实测）：
-
-| 维度 | 数值 |
-|---|---|
-| 可执行校验器 | 14 网表侧 + 2 PCB 侧 = **16 条**（另有 5 条工具/生成器形态） |
-| Agent 工具 | **39 个**（eda_* 23 / arch_* 3 / 其它 13） |
-| 测试 | **137 个**（pytest 收集；136 passed + 1 skipped） |
-| 设计目录 | **62 条**（[A] 42 / [S] 13 / [H] 7） |
-
-> 文档中的数字与此表不一致时，以 `python -m wish2board stats` 为准。
+> 上面两条命令就是数字的唯一来源。**本文不再手工抄表**（抄过三次，三次都过期）；
+> CI 每次跑完会把同一份统计输出成 `docs/stats.md` 作为可下载 artifact，见 `.github/workflows/test.yml`。
 
 <details>
 <summary><b>点击看预期输出</b></summary>
@@ -413,9 +405,8 @@ DRC 0 致命只证明电气规则合规，**不证明电路能工作** —— �
 
 布局参数想调？不用跑整条 Agent 链路（约 6 分钟），直接跑引擎即可（约 1.5 分钟）：
 
-```bash
-python run/rerun-engineer-1209.py v6
-```
+> 该脚本（`run/rerun-engineer-1209.py`）**尚未入库**，等 `run/` 目录整理后再补；
+> 现在要单独复跑引擎，见 `run/verify-pcb-pipeline.py` 与 `docs/skill-exercise-1210.md`。
 
 ---
 
@@ -512,7 +503,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 | **主链路 PCB 工具（eda_pour / 快照）端到端实机验证未完成** | 2026-12-10 晚自建可见 / 隐藏 CLI 会话重挂载练习工程时，`invoke` 均在 180s 超时（`UNKNOWN_OR_STILL_RUNNING`），画布 API 未激活；**根因已证实为该 online 工程被用户窗口占用**——用户关闭窗口后（12-10 10:46），同路径自建 headless 会话即重挂载成功、PCB 画布激活（15 网络），NET-005 闸门生产路径 `EdaWriter.compare_netlist` 实跑通过（见下一条）。`eda_pour` / `eda_collect_pcb_snapshot` 的端到端组合仍待在无占用状态下复跑 `python run/verify-pcb-pipeline.py`，不虚报 |
 | **`pcb_Drc.check` 不等于「全链路 0 错误」** | `run_drc.js` 跑的是**设计规则**检查（间距 / 线宽 / 短路 / 开路），返回 `passed=true` 只说明这一类过了。「原理图↔PCB 网表一致性」是客户端另一套独立检查，2026-12-10 用户在练习工程 GUI 里实拍到 1 条「网表错误 / 导入更新：PCB与原理图网表不一致」。对应规则 `NET-005`（`[A]E`、关联一票否决）**已实装为 `eda_import_changes` 内的硬闸门**：导入后立即 `sys_Tool.netlistComparison` 比对（不可用时降级本地 Protel2 双侧比），差异非 0 即返回失败并禁止进入布线；`eda_run_drc` 也新增 `scope: design_rules_only` + `netlist_consistent` 字段，把两类检查分开披露。**实机验证已通过**（12-10 10:48，生产路径 `EdaWriter.compare_netlist` 在练习工程上 2.3s 返回，交叉验证 API 口径正确；当时差异已收敛为 0，用户 GUI 那条属更早状态），拦截行为由单测锁定。详见 [映射表 8.7/8.8](docs/exam-rules-mapping.md) |
 | **run 链路新增两道实测关卡（12-10）** | ① `eda_finalize_schematic` 内置**跨会话持久化验证**（关会话重开回读导线/器件，`eda_verify_persist` 可单独复检；渲染层写入假成功会在此现形）；② `run_wish`/`run_draw` 的 `converged` 除 DRC/布线/产物外，还需 `persisted.ok=true` 与 NET-005 网表一致（`net_diff/component_diff/pin_diff` 全空）。`add_wire` 已切换为画布级 `sch_PrimitiveWire.create`（Source 版 headless 不持久化，实测定案）。已知限制：headless 重挂载后 `waitForDocumentReady` 可能长期 false，网表类读取（netCount）降为参考信号，判定以图元计数（Source 路径）为准 |
-| **规则数口径（立项书 42 vs 实装 16）** | 立项书 42 条为**设计目录口径**（`docs/exam-rules-mapping.md` 62 条全集中的可自动执行子集）；当前**实装 16 条**（原理图 14 + PCB 2），逐条映射与缺口见 `docs/立项目标对照表.md`。剩余 26 条（BOM/属性类为主）按优先级持续实装中 |
+| **规则数口径（立项书 42 vs 实装 16）** | 立项书 42 条为**设计目录口径**（`docs/exam-rules-mapping.md` 62 条全集中的可自动执行子集）；当前**实装 16 条**（原理图 14 + PCB 2），逐条映射与缺口见 `docs/立项目标对照表.md`。其余 46 条（41 条未实现 + 5 条工具/生成器形态）按优先级持续实装中，逐条缺口见 `docs/立项目标对照表.md` |
 | 不支持 SPICE 仿真 | 嘉立创EDA CLI 本身不支持，官方教程同样注明 |
 | 不支持电磁热仿真 | 同上，需导出后用外部工具（如 KiPI） |
 | 3D 光追渲染需手动 | CLI 不支持直接输出 3D 光追图片 |
@@ -527,7 +518,7 @@ CLI 用法知识（异步 Source API 屏障、版本门槛、运行时命令发�
 |---|---|---|
 | 0 | 跑通官方 555 练习，摸清 CLI 真实边界 | ✅ 已完成 |
 | 1 | 独立 Agent 内核：Provider 抽象 + agent loop + 规则引擎 + 收敛控制器 | ✅ **已完成** |
-| 2 | `eda.*` 回写动作 + `lib.*` 实查接通 + 8 阶段流水线（现 34 工具零占位） | ✅ **已完成** |
+| 2 | `eda.*` 回写动作 + `lib.*` 实查接通 + 8 阶段流水线（现 39 工具零占位，见 `python -m wish2board stats`） | ✅ **已完成** |
 | 3 | 板框/自动布线打通（翻车 #10 闭环）+ 验收硬闸门代码化 | ✅ **已完成** |
 | 4 | 案例 A（555）跑通 + 架构可视化；案例 B/C 待做（**1/3**） | 🔄 进行中 |
 | 4b | `draw` 命令：Agent 自主画工程化原理图（12-09 一天从 Phase 5 推到 **Phase 14**） | ✅ **已完成** |

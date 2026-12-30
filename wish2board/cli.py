@@ -150,7 +150,7 @@ def _cmd_version(command: str | None) -> int:
     print(f"Wish2Board v{__version__}")
     print(f"已注册规则：{len(RULES)} 条（{', '.join(sorted(RULES))}）")
     if command is None:
-        print("\n用 -h 查看子命令：doctor / providers / check / run")
+        print("\n用 -h 查看子命令：doctor / providers / check / run / draw / persist / stats / eco")
     return 0
 
 
