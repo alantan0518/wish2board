@@ -102,6 +102,8 @@ class AgentLoop:
         self.verbose = verbose
         self.trace = Trace(provider_label=self.provider.label())
         self._history: list[Message] = [Message(role="system", content=system_prompt)]
+        # v24：当前阶段白名单（run_stage 设置；None=不限，兼容旧测试直接调 _invoke）
+        self._current_allowed: set[str] | None = None
 
     # ---------- 工具 schema ----------
     def tool_schemas(self, allowed: list[str]) -> list[dict]:
@@ -119,6 +121,10 @@ class AgentLoop:
         )
         schemas = self.tool_schemas(stage.allowed_tools)
         last_content = ""
+        # v24：阶段白名单硬校验——之前只在 schema 里收窄可见工具，LLM 仍可
+        # 调用阶段外的已注册工具（555 第 8 跑实测：pcb/converge 阶段调 eda_wire
+        # 改原理图 → 与 PCB 网表脱节）。这里把白名单挂到实例上，_invoke 硬拦。
+        self._current_allowed = set(stage.allowed_tools)
 
         for turn in range(stage.max_turns):
             resp = self.provider.chat(self._history, tools=schemas or None)
@@ -163,6 +169,14 @@ class AgentLoop:
         return last_content
 
     def _invoke(self, name: str, args: dict) -> tuple[str, bool, str]:
+        # v24 阶段白名单硬校验：阶段外工具一律拒绝（回灌 LLM 而非执行）。
+        allowed = getattr(self, "_current_allowed", None)
+        if allowed is not None and name not in allowed:
+            detail = (f"工具 {name} 不属于当前阶段（允许：{', '.join(sorted(allowed))}）"
+                      f"——阶段外工具禁止调用。若要改原理图请按阶段流程回退/走同步路径。")
+            self.trace.record_tool(name, args, False, detail)
+            self.trace.errors.append(f"阶段外工具被拒: {name}")
+            return json.dumps({"ok": False, "error": detail}, ensure_ascii=False), False, detail
         tool = self.tools.get(name)
         if not tool:
             detail = f"未知工具 {name}"

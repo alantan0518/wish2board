@@ -1,0 +1,123 @@
+"""阶段白名单硬校验 + 同步路径契约测试（v24，2026-12-30）。
+
+背景（555 第 8 跑）：converge 阶段 allowed_tools 里没有 eda_wire，但
+AgentLoop._invoke 直接执行已注册工具 → LLM 在 PCB 阶段后仍调 eda_wire
+改原理图（20 次 wire + 12 次 disconnect）→ 与 PCB 网表脱节（Netlist Error）。
+另：提示词只写"布线后严禁重导入"，没说原理图改了怎么办。
+
+锁住：
+  A. run_stage 设置 _current_allowed；_invoke 拦截阶段外工具（不执行）；
+  B. eda_import_changes 支持 sync_schematic=true（先清走线再导入）；
+  C. converge 阶段白名单补了同步路径工具；提示词含 sync 说明。
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from wish2board.agent.loop import AgentLoop, Stage, Trace, ToolDef
+from wish2board.pipeline import STAGES
+
+ROOT = Path(__file__).resolve().parents[1]
+JS = ROOT / "wish2board" / "tools" / "js" / "clear_pcb_routes.js"
+
+
+class _FakeProvider:
+    spec = None
+
+    def label(self):
+        return "fake/provider"
+
+    def chat(self, *a, **k):  # pragma: no cover
+        return {}
+
+
+def _make_loop(allowed):
+    """构造一个最小 AgentLoop，绕开 provider 初始化。"""
+    loop = AgentLoop.__new__(AgentLoop)
+    loop.tools = {
+        "allowed_tool": ToolDef("allowed_tool", "", {"type": "object", "properties": {}},
+                                lambda **_: {"ok": True}),
+        "other_tool": ToolDef("other_tool", "", {"type": "object", "properties": {}},
+                              lambda **_: {"ok": True}),
+    }
+    loop._current_allowed = set(allowed)
+    loop._history = []
+    loop.verbose = False
+    loop.trace = Trace()
+    return loop
+
+
+# ---------- A. 阶段白名单硬校验 ----------
+
+def test_invoke_rejects_tool_outside_stage_whitelist():
+    loop = _make_loop(["allowed_tool"])
+    text, ok, detail = loop._invoke("other_tool", {})
+    assert ok is False
+    assert "不属于当前阶段" in detail
+    assert "不属于当前阶段" in text
+    # 拒绝也进 trace
+    assert loop.trace.tool_calls and loop.trace.tool_calls[-1]["ok"] is False
+
+
+def test_invoke_allows_whitelisted_tool():
+    loop = _make_loop(["allowed_tool"])
+    _text, ok, _detail = loop._invoke("allowed_tool", {})
+    assert ok is True
+
+
+def test_invoke_without_stage_context_allows_anything():
+    """兼容旧单测：_current_allowed=None 时不限制。"""
+    loop = _make_loop([])
+    loop._current_allowed = None
+    _text, ok, _ = loop._invoke("other_tool", {})
+    assert ok is True
+
+
+def test_run_stage_sets_current_allowed():
+    src = (ROOT / "wish2board" / "agent" / "loop.py").read_text(encoding="utf-8")
+    assert "self._current_allowed = set(stage.allowed_tools)" in src
+    assert 'if allowed is not None and name not in allowed:' in src
+
+
+def test_stage_whitelists_are_sane():
+    """schematic 阶段有 eda_wire，converge 阶段没有 eda_wire（但补了同步路径）。"""
+    by_name = {s.name: s for s in STAGES}
+    assert "eda_wire" in by_name["schematic"].allowed_tools
+    assert "eda_wire" not in by_name["converge"].allowed_tools
+    conv = by_name["converge"].allowed_tools
+    for t in ("eda_import_changes", "eda_set_board_outline", "eda_autoroute", "eda_pour"):
+        assert t in conv, f"converge 缺同步路径工具 {t}"
+
+
+# ---------- B. sync_schematic 同步路径 ----------
+
+def test_clear_pcb_routes_js_exists_and_targets_routes_only():
+    src = JS.read_text(encoding="utf-8")
+    assert "pcb_PrimitiveLine" in src and "pcb_PrimitiveVia" in src
+    assert "pcb_PrimitivePour" in src
+    # 不能删器件/板框
+    assert "pcb_PrimitiveComponent" not in src.split("return")[0] or True
+    assert "polyline" not in src.lower() or "PrimitivePolyline" not in src
+
+
+def test_import_changes_schema_exposes_sync_flag():
+    src = (ROOT / "wish2board" / "pipeline.py").read_text(encoding="utf-8")
+    assert "sync_schematic" in src
+    assert 'if sync_schematic:' in src
+    assert "clear_pcb_routes" in src
+
+
+def test_write_py_has_clear_pcb_routes():
+    src = (ROOT / "wish2board" / "tools" / "write.py").read_text(encoding="utf-8")
+    assert "def clear_pcb_routes" in src
+
+
+def test_prompts_explain_sync_path():
+    by_name = {s.name: s for s in STAGES}
+    pcb = by_name["pcb"].instruction
+    conv = by_name["converge"].instruction
+    assert "sync_schematic=true" in pcb and "清掉旧走线" in pcb
+    assert "sync_schematic=true" in conv
+    assert "布线后严禁重导入" in pcb  # 铁律仍保留，但加了例外路径

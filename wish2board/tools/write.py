@@ -204,6 +204,13 @@ class EdaWriter:
         args = {"schematicUuid": schematic_uuid} if schematic_uuid else None
         return self._run("auto_layout_route", args, timeout_ms=300000, barrier=True)
 
+    def clear_pcb_routes(self) -> dict[str, Any]:
+        """清 PCB 走线/过孔/覆铜（保留器件与板框）——v24 同步路径前置。
+
+        改原理图 → 清走线 → import_changes 重布局 → autoroute 重布。
+        """
+        return self._run("clear_pcb_routes", None, timeout_ms=120000, barrier=True)
+
     def set_board_outline(self, margin: float = 50) -> dict[str, Any]:
         """画板框（layer 11，Polyline + createPolygon 源数组，单位 mil）。
 

@@ -136,11 +136,15 @@ STAGES: list[Stage] = [
             "调用顺序：导入布局 → **eda_set_design_rules（改规则）** → 板框 → "
             "布线 → 铺铜 → DRC → 采集快照 → 发现 ASM-001 重叠时调 "
             "eda_move_pcb_components 散开。"
-            "**布线后严禁重导入铁律**：eda_import_changes 会触发自动布局——把"
+            "**布线后严禁重导入铁律（指不带 sync 的直接重导）**：eda_import_changes 会触发自动布局——把"
             "已摆好的器件重排，而布好的走线留在原位 → 走线/焊盘全部错位"
             "（187 错实测）。布线后发现问题只允许：move_pcb_components 挪器件"
-            "→ set_design_rules 改规则 → 重跑 autoroute（全拆重布），"
-            "绝不允许再调 import_changes。"
+            "→ set_design_rules 改规则 → 重跑 autoroute（全拆重布）。"
+            "**例外——原理图改了要同步**：若你在原理图侧改了连线（网表变了），"
+            "PCB 网表就会与原理图不一致（DRC 报 Netlist Error）。此时必须走同步路径："
+            "`eda_import_changes(sync_schematic=true)`（工具会先清掉旧走线再重导入，"
+            "不会出现旧走线错位）→ 重跑 eda_set_board_outline → eda_autoroute → "
+            "eda_pour → eda_run_drc。只有带 sync_schematic=true 才允许在布线后调用。"
             "铺铜返回 ok=false 时如实记录、不得谎报；采集快照是让 PCB-001 / ASM-001 "
             "两条规则能真正执行的唯一数据来源。"
         ),
@@ -154,8 +158,14 @@ STAGES: list[Stage] = [
         instruction=(
             "第 7 步·收敛：DRC 有错就按根因聚类修复后重跑，最多 8 轮。"
             "可用手段：apply_fix（规则级修复计划）+ 重跑 eda_run_drc。"
-            "**布线后严禁调用 eda_import_changes**（触发重布局 → 走线焊盘"
-            "错位 → DRC 爆炸；要重布线直接重跑 eda_autoroute，它会替换全部走线）。"
+            "**布线后严禁【不带 sync 的】重导入**：直接 eda_import_changes 会触发"
+            "重布局 → 走线焊盘错位 → DRC 爆炸；要重布线直接重跑 eda_autoroute"
+            "（它会替换全部走线）。"
+            "**原理图改了必须同步**：本阶段若发现 DRC 报 Netlist Error（原理图与 PCB "
+            "网表不一致），说明原理图被修改过——不要试图本阶段直接 eda_wire（改原理图"
+            "不在本阶段白名单里，会被拒），正确做法是调 "
+            "`eda_import_changes(sync_schematic=true)` 清旧走线并重新导入，"
+            "然后重跑 eda_set_board_outline → eda_autoroute → eda_pour → eda_run_drc。"
             "DRC 清零后【必须】调用 run_rule_scan 复跑一次完整规则扫描："
             "此时已有 PCB 数据快照，会执行全部 34 条校验器（32 条网表侧 + PCB-001 / ASM-001）。"
             "读返回的 rules_executed / pcb_rules_executed / summary；"
@@ -165,7 +175,10 @@ STAGES: list[Stage] = [
             "严禁谎报 DRC 已清零。DRC 清零或用户拍板后才能进入导出。"
         ),
         allowed_tools=["eda_run_drc", "eda_collect_pcb_snapshot", "run_rule_scan",
-                       "apply_fix", "escalate_to_user", "ask_user"],
+                       "apply_fix", "escalate_to_user", "ask_user",
+                       # v24 同步路径：原理图改了要 sync 重导入 + 重布线
+                       "eda_import_changes", "eda_set_board_outline",
+                       "eda_autoroute", "eda_pour"],
     ),
     Stage(
         name="export",
@@ -1191,11 +1204,18 @@ def build_tools(
         handler=_eda_create_pcb,
     )
 
-    def _eda_import_changes() -> dict[str, Any]:
+    def _eda_import_changes(sync_schematic: bool = False) -> dict[str, Any]:
         session.require_project()
         w = session.ensure_session()
         w.save_schematic()                       # 网表键稳定前置
         w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
+        cleared: dict[str, Any] = {}
+        if sync_schematic:
+            # v24 同步路径：原理图改了（网表变了）必须重新导入 —— 但布线后
+            # 直接 import_changes 会把旧走线留在原地（autoLayout 重布局 →
+            # 走线/焊盘错位 187 错）。所以先清走线/过孔/覆铜再导，之后
+            # 必须重跑 eda_set_board_outline → eda_autoroute → eda_pour → eda_run_drc。
+            cleared = w.clear_pcb_routes()
         res = w.pcb_sync_route(session.schematic_uuid)
 
         # ===== NET-005 硬闸门：导入后、布线前，原理图↔PCB 网表一致性必须复核 =====
@@ -1242,9 +1262,13 @@ def build_tools(
                 "netlist_method": cmp.get("method"),
                 "net_counts": cmp.get("netCount"),
                 "warnings": cmp.get("warnings") or [],
+                **({"cleared": cleared} if sync_schematic else {}),
                 "detail": "原理图变更已导入 PCB 并自动布局（force 全量），"
                           "且原理图↔PCB 网表一致性复核通过（NET-005，差异 0）；"
-                          "下一步必须 eda_set_board_outline 画板框，否则布线引擎拒绝"}
+                          "下一步必须 eda_set_board_outline 画板框，否则布线引擎拒绝"
+                          + ("。已清掉旧走线（sync_schematic）：接下来必须重跑 "
+                             "eda_set_board_outline → eda_autoroute → eda_pour → eda_run_drc"
+                             if sync_schematic else "")}
 
     tools["eda_import_changes"] = ToolDef(
         name="eda_import_changes",
@@ -1253,8 +1277,20 @@ def build_tools(
             "并在导入后立即做 NET-005「原理图↔PCB 网表一致性」硬闸门复核："
             "差异非 0 会返回失败并禁止进入布线，直到两侧网表一致。"
             "不含布线——布线前必须先调 eda_set_board_outline 画板框。"
+            "**原理图改了之后的同步路径**：布线完成后若原理图又被修改（网表变了），"
+            "必须传 sync_schematic=true —— 工具会先清掉旧走线/过孔/覆铜再重新导入"
+            "（避免旧走线留在原地造成走线/焊盘错位），之后必须重跑 "
+            "eda_set_board_outline → eda_autoroute → eda_pour → eda_run_drc。"
         ),
-        parameters={"type": "object", "properties": {}},
+        parameters={
+            "type": "object",
+            "properties": {
+                "sync_schematic": {
+                    "type": "boolean",
+                    "description": "原理图已改动需重新同步到 PCB 时传 true（先清走线再导入）；首次导入不传",
+                },
+            },
+        },
         handler=_eda_import_changes,
     )
 
