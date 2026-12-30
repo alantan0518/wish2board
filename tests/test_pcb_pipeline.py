@@ -3,7 +3,7 @@
 锁住三件事：
   1. eda_pour / eda_collect_pcb_snapshot 已注册进工具表与阶段链；
   2. normalize_pcb_raw 的单位换算与板框原点平移（用实机探测到的真实字段结构）；
-  3. run_rule_scan 的诚实性：没有真实 PCB 快照时只跑 14 条并如实标注，
+  3. run_rule_scan 的诚实性：没有真实 PCB 快照时只跑 32 条并如实标注，
      有快照才跑满 16 条（PCB-001 / ASM-001 真的命中，不是摆设）。
 """
 
@@ -92,7 +92,7 @@ def test_pour_and_snapshot_tools_registered():
         assert len(tools) == 39   # +eda_clear_page/set_design_rules/move_pcb_components/disconnect_pin
         assert "last_pour" in gates and "last_pcb_snapshot" in gates
         assert "last_persist" in gates and "last_netlist_compare" in gates
-        assert registered_total() == len(RULES) + len(PCB_RULES) == 16
+        assert registered_total() == len(RULES) + len(PCB_RULES) == 34
 
 
 def test_sch_stage_exposes_verify_persist():
@@ -241,10 +241,10 @@ def test_run_rule_scan_without_snapshot_only_14():
         tools, _ = _make(Path(d))
         res = tools["run_rule_scan"].run(netlist_json=json.dumps(CLEAN_NETLIST))
         assert res["ok"] is True
-        assert res["rules_executed"] == len(RULES) == 14
+        assert res["rules_executed"] == len(RULES) == 32
         assert res["pcb_rules_executed"] is False
         assert res["pcb_snapshot_path"] is None
-        assert res["summary"]["registered_rules_total"] == 16
+        assert res["summary"]["registered_rules_total"] == 34
         assert res["summary"]["pcb_rule_ids"] == []
         assert "PCB-001" not in res["summary"]["rule_ids"]
         assert "ASM-001" not in res["summary"]["rule_ids"]
@@ -263,13 +263,13 @@ def test_run_rule_scan_with_real_snapshot_runs_16():
                                            "path": str(path)})
         res = tools["run_rule_scan"].run(netlist_json=json.dumps(CLEAN_NETLIST))
         assert res["ok"] is True
-        assert res["rules_executed"] == registered_total() == 16
+        assert res["rules_executed"] == registered_total() == 34
         assert res["pcb_rules_executed"] is True
         assert res["pcb_snapshot_path"] == str(path)
         assert res["summary"]["pcb_rule_ids"] == ["PCB-001", "ASM-001"]
         assert "PCB-001" in res["summary"]["rule_ids"]
         assert "ASM-001" in res["summary"]["rule_ids"]
-        assert "16 条" in res["note"]
+        assert "34 条" in res["note"]
 
 
 def test_write_review_report_executed_rules_tracks_snapshot():
@@ -277,17 +277,17 @@ def test_write_review_report_executed_rules_tracks_snapshot():
         p = Path(d)
         tools, gates = _make(p)
         r14 = tools["write_review_report"].run(netlist_json=json.dumps(CLEAN_NETLIST))
-        assert r14["ok"] is True and r14["rules_executed"] == 14
+        assert r14["ok"] is True and r14["rules_executed"] == 32
         assert r14["pcb_rules_executed"] is False
         text14 = Path(r14["path"]).read_text(encoding="utf-8")
-        assert "已执行 14 条" in text14
+        assert "已执行 32 条" in text14
 
         norm = normalize_pcb_raw(_raw_snapshot(), power_nets=["3V3"])
         gates["last_pcb_snapshot"].update({"data": norm, "raw": {}, "path": str(p / "s.json")})
         r16 = tools["write_review_report"].run(netlist_json=json.dumps(CLEAN_NETLIST))
-        assert r16["rules_executed"] == 16 and r16["pcb_rules_executed"] is True
+        assert r16["rules_executed"] == 34 and r16["pcb_rules_executed"] is True
         text16 = Path(r16["path"]).read_text(encoding="utf-8")
-        assert "已执行 16 条" in text16
+        assert "已执行 34 条" in text16
 
 
 # ---------- 4. NET-005 网表一致性硬闸门（eda_import_changes） ----------

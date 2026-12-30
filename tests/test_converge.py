@@ -114,7 +114,8 @@ def test_successful_fixer_converges(broken):
     assert any(f.get("ok") for f in first_round.fixes_applied), "没有任何修复动作生效"
 
     # 3) manual 项如实保留，且状态是 BLOCKED（拒绝带病导出）
-    assert remaining_ids == {"NET-001"}, f"残留项应只有需人工判断的 NET-001，实际：{remaining_ids}"
+    # v2 后新增 PWR-005（悬空 5V 轨该接哪路电需人判断）——同为 manual 项如实保留
+    assert remaining_ids == {"NET-001", "PWR-005"}, f"残留项应只有需人工判断的 NET-001/PWR-005，实际：{remaining_ids}"
     assert result.state == State.BLOCKED
     assert result.can_export is False
     assert "拒绝导出" in result.message_cn or "人工" in result.message_cn

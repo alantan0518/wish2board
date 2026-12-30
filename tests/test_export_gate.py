@@ -68,11 +68,11 @@ def test_gate_blocks_missing_snapshot():
 
 
 def test_gate_blocks_14_only_scan():
-    """快照有了但扫描只跑 14 条（pcb_rules_executed=false）→ 拒绝。"""
+    """快照有了但扫描只跑网表侧（pcb_rules_executed=false）→ 拒绝。"""
     scan = {"summary": {"pcb_rules_executed": False, "blocking": 0}, "ts": time.time()}
     g = export_gate({"passed": True}, {"ts": time.time() - 1}, scan)
     assert g["ok"] is False
-    assert any("14 条" in f for f in g["failures"])
+    assert any("网表侧" in f for f in g["failures"])
 
 
 def test_gate_blocks_blocking_violations():

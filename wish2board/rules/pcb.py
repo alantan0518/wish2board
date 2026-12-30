@@ -495,7 +495,7 @@ def export_gate(drc: dict[str, Any] | None,
     红线四条（不满足任何一条都拒绝导出，不靠 LLM 自觉）：
       ① DRC 真实通过 —— 以代码记录的 eda_run_drc 结果为准，从未跑过 = 不通过
       ② PCB 数据快照已采集 —— 没快照 PCB-001/ASM-001 从未执行，红线状态未知
-      ③ 快照采集后跑过 16 条规则扫描且 E 级 = 0
+      ③ 快照采集后跑过全量规则扫描（网表侧+PCB 侧）且 E 级 = 0
       ④ 扫描发生在快照之后 —— 改了设计不重扫 = 旧结论无效（新鲜性）
 
     返回 {"ok": bool, "failures": [中文原因], "state": {...}}；
@@ -520,7 +520,7 @@ def export_gate(drc: dict[str, Any] | None,
         failures.append("从未运行 run_rule_scan：规则引擎没有扫描结论")
     else:
         if not bool(s.get("pcb_rules_executed")):
-            failures.append("最近一次规则扫描只执行了 14 条网表侧校验器"
+            failures.append("最近一次规则扫描只执行了网表侧校验器"
                             "（PCB-001 / ASM-001 未执行）—— 先 eda_collect_pcb_snapshot"
                             " 再 run_rule_scan")
         if int(s.get("blocking", 0) or 0) > 0:

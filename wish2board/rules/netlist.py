@@ -75,7 +75,12 @@ class Netlist:
         return self.nets.get(net, [])
 
     def is_power_net(self, net: str) -> bool:
-        return net.upper() in POWER_NET_HINTS or net.upper().startswith(("VCC", "VDD", "VBAT", "VBUS"))
+        up = net.upper()
+        if up in POWER_NET_HINTS or up.startswith(("VCC", "VDD", "VBAT", "VBUS", "VIN")):
+            return True
+        # v2：数字电压模式网络名（5V / 3V3 / 3V6 / 1V8 / 12V / 3.3V）
+        import re
+        return re.fullmatch(r"\d+(?:\.\d+)?V\d*", up) is not None
 
     def is_ground_net(self, net: str) -> bool:
         return net.upper() in GROUND_NET_HINTS

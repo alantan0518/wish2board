@@ -151,9 +151,9 @@ STAGES: list[Stage] = [
             "**布线后严禁调用 eda_import_changes**（触发重布局 → 走线焊盘"
             "错位 → DRC 爆炸；要重布线直接重跑 eda_autoroute，它会替换全部走线）。"
             "DRC 清零后【必须】调用 run_rule_scan 复跑一次完整规则扫描："
-            "此时已有 PCB 数据快照，会执行 16 条校验器（14 条网表侧 + PCB-001 / ASM-001）。"
+            "此时已有 PCB 数据快照，会执行全部 34 条校验器（32 条网表侧 + PCB-001 / ASM-001）。"
             "读返回的 rules_executed / pcb_rules_executed / summary；"
-            "若仍是 14 条说明快照没采集成功，先 eda_collect_pcb_snapshot 再复跑。"
+            "若 rules_executed 仍是 32 条说明快照没采集成功，先 eda_collect_pcb_snapshot 再复跑。"
             "E 级未解决的阻断项要如实写进验收报告，不得假装通过。"
             "同一根因重复尝试仍不收敛时，停止自动修复并 escalate_to_user 如实升级 —— "
             "严禁谎报 DRC 已清零。DRC 清零或用户拍板后才能进入导出。"
@@ -167,10 +167,10 @@ STAGES: list[Stage] = [
             "第 8 步·导出交付：依次 eda_export_gerber / eda_export_bom / eda_export_pickplace，"
             "再 verify_outputs 校验产物非空。"
             "**EXPORT-001 导出红线（代码级闸门，不靠自觉）**：三个导出工具在 DRC 未真实通过、"
-            "PCB 快照未采集、16 条扫描未跑满或 E 级>0、快照后未重扫时【直接拒绝执行】"
+            "PCB 快照未采集、全量扫描未跑满或 E 级>0、快照后未重扫时【直接拒绝执行】"
             "（返回 ok=false + gate=EXPORT-001 + failures 清单）。收到拒绝时严禁绕过——"
             "按 failures 补前置条件：eda_run_drc 清零 → eda_collect_pcb_snapshot → "
-            "run_rule_scan 跑满 16 条且 E 级=0，然后重新导出。"
+            "run_rule_scan 跑满全量且 E 级=0，然后重新导出。"
             "最后 write_acceptance 生成验收报告，并在回复里给 PCB 初学者讲明白这块板子"
             "（每个功能块为什么存在、对应他哪句诉求）。"
         ),
@@ -590,10 +590,10 @@ def build_tools(
     # ================= 规则校验（确定性，不走 LLM）=================
 
     def _run_rule_scan(netlist_json: str = "") -> dict[str, Any]:
-        """网表侧 14 条 +（有真实 PCB 快照时）PCB 侧 2 条，一次跑完。
+        """网表侧全部注册规则 +（有真实 PCB 快照时）PCB 侧 2 条，一次跑完。
 
         诚实性硬约束：PCB 快照只能来自 eda_collect_pcb_snapshot 的实读结果。
-        没有快照就只跑 14 条，并明确返回 pcb_rules_executed=false ——
+        没有快照就只跑网表侧，并明确返回 pcb_rules_executed=false ——
         绝不把 PCB-001 / ASM-001 算作「已执行」，也不给它们记通过。
         """
         from .rules import summary
@@ -613,7 +613,7 @@ def build_tools(
 
         pcb_executed = snapshot is not None
         s = summary(violations)
-        s["registered_rules"] = len(RULES)                 # 兼容旧口径：网表侧注册表条数
+        s["registered_rules"] = len(RULES)                 # 网表侧注册表条数（v2 后 32）
         s["registered_rules_total"] = registered_total()   # 16 = 14 网表侧 + 2 PCB 侧
         s["rules_executed"] = len(RULES) + (len(PCB_RULES) if pcb_executed else 0)
         s["pcb_rules_executed"] = pcb_executed
@@ -627,9 +627,9 @@ def build_tools(
                           "ts": time.time()})
 
         note = (
-            "已执行 16 条校验器：14 条网表侧 + PCB-001 / ASM-001（PCB 数据来自真实画布采集）"
+            f"已执行 {s['rules_executed']} 条校验器：{len(RULES)} 条网表侧 + PCB-001 / ASM-001（PCB 数据来自真实画布采集）"
             if pcb_executed else
-            "仅执行 14 条网表侧校验器：尚未采集 PCB 数据快照，PCB-001 / ASM-001 未执行、"
+            f"仅执行 {len(RULES)} 条网表侧校验器：尚未采集 PCB 数据快照，PCB-001 / ASM-001 未执行、"
             "也不计入通过。PCB 完成后先调 eda_collect_pcb_snapshot，再跑一次本工具。"
         )
         return {"ok": True, **last_scan,
@@ -644,8 +644,8 @@ def build_tools(
             "对网表跑规则引擎（确定性代码，不走 LLM），返回结构化命中列表。"
             "netlist_json 传 eda_export_netlist 返回的 JSON 原文；不传则用最近一次导出的缓存。"
             "若已调用 eda_collect_pcb_snapshot 采集到【真实 PCB 数据】，会额外执行 "
-            "PCB-001 / ASM-001 两条（共 16 条），返回 rules_executed / pcb_rules_executed / "
-            "pcb_snapshot_path；没有快照时只跑 14 条并如实标注 PCB 侧未执行，严禁虚报。"
+            "PCB-001 / ASM-001 两条（网表侧之外再 +2），返回 rules_executed / pcb_rules_executed / "
+            "pcb_snapshot_path；没有快照时只跑网表侧并如实标注 PCB 侧未执行，严禁虚报。"
         ),
         parameters={
             "type": "object",
@@ -1376,7 +1376,7 @@ def build_tools(
                 "design_rules": norm["design_rules"],
                 "pcb_rules_ready": True,
                 "note": "快照来自 lceda-pro 画布实读（非仿真）。调用 run_rule_scan 即可执行 "
-                        "16 条校验器（14 网表侧 + PCB-001 / ASM-001）；读不到的设计规则字段"
+                        "全部校验器（网表侧 + PCB-001 / ASM-001）；读不到的设计规则字段"
                         "保持 null，规则会如实判为「未设置」而不是放水通过"}
 
     tools["eda_collect_pcb_snapshot"] = ToolDef(
@@ -1394,7 +1394,7 @@ def build_tools(
     def _make_export(kind: str):
         def handler() -> dict[str, Any]:
             # EXPORT-001 导出红线（代码级，不靠 LLM 自觉）：
-            # DRC 真实通过 + 快照已采集 + 16 条扫描 E 级=0 + 扫描晚于快照。
+            # DRC 真实通过 + 快照已采集 + 全量扫描 E 级=0 + 扫描晚于快照。
             # 任一不满足直接拒绝导出，红线面前没有"先导出再说"。
             gate = export_gate(last_drc, last_pcb_snapshot or None,
                                last_scan or None)
@@ -1406,7 +1406,7 @@ def build_tools(
                     "state": gate["state"],
                     "action": ("先补齐红线前置条件再导出：eda_run_drc 清零 → "
                                "eda_collect_pcb_snapshot 采集快照 → run_rule_scan "
-                               "跑满 16 条且 E 级=0，然后重新导出。"
+                               "跑满全量且 E 级=0，然后重新导出。"
                                "严禁绕过闸门直接导出制造文件。"),
                 }
             return session.save_file_artifact(kind)
@@ -1415,7 +1415,7 @@ def build_tools(
     tools["eda_export_gerber"] = ToolDef(
         name="eda_export_gerber",
         description=("导出 Gerber（制板文件，zip），base64 回传落盘到 artifacts/。"
-                     "EXPORT-001 红线：DRC 未通过 / 无 PCB 快照 / 16 条扫描 E 级>0 / "
+                     "EXPORT-001 红线：DRC 未通过 / 无 PCB 快照 / 全量扫描 E 级>0 / "
                      "快照后未重扫时拒绝执行（ok=false, gate=EXPORT-001）。"),
         parameters={"type": "object", "properties": {}},
         handler=_make_export("gerber"),

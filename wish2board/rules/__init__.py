@@ -16,6 +16,7 @@ from .engine import (
     scan_all,
     summary,
 )
+from . import v2 as _v2  # noqa: F401 —— v2 的 18 条规则 import 即注册进 RULES
 from .netlist import (
     Netlist,
     Part,

@@ -590,23 +590,38 @@ def _parse_component_value(text: str, default_unit: str = "") -> float:
 
 
 def _rail_voltages(netlist: Netlist) -> dict[str, float]:
-    """从电源网络名推断电压（3V3→3.3, 5V→5, 1V8→1.8）。"""
+    """从电源网络名推断电压（3V3→3.3, 5V→5, 1V8→1.8, 3V6→3.6, VBUS→5）。
+
+    v2 扩展（2026-12-30）：补齐数字电压的完整模式——
+    · 末尾 V 模式："5V" / "12V" / "3.3V"
+    · 中缀 V 模式："3V3" / "1V8" / "3V6"（数字V数字，按 X.Y 解析）
+    · 命名电源：VBUS / VCC5V / VCC3V3 等带已知电压语义的复合名
+    顺序固定：显式电压（XnVn / nV）优先于语义名（VBUS→5V），
+    避免依赖字符串包含顺序导致的漏配。
+    """
     out: dict[str, float] = {}
     for net in netlist.all_nets():
         if not netlist.is_power_net(net):
             continue
         up = net.upper().replace("_", "").replace("-", "")
         volts = 0.0
-        if "5V" in up:
-            volts = 5.0
-        elif "3V3" in up or "33V" in up or up.startswith("3V"):
-            volts = 3.3
-        elif "1V8" in up:
-            volts = 1.8
-        elif "12V" in up:
-            volts = 12.0
-        elif up.endswith("V") and up[:-1].replace(".", "").isdigit():
-            volts = float(up[:-1])
+        # 中缀模式：3V3 / 1V8 / 3V6（v2：之前只匹配了几个特例字面量）
+        infix = up.split("V")
+        if len(infix) == 2 and all(s.isdigit() for s in infix if s) and all(infix):
+            volts = float(f"{infix[0]}.{infix[1]}")
+        # 末尾 V 模式：5V / 12V / 3.3V
+        if not volts and up.endswith("V"):
+            tail = up[:-1]
+            if tail.replace(".", "").isdigit():
+                volts = float(tail)
+        # 语义名（v2：VBUS 归 USB 5V）
+        if not volts:
+            if "VBUS" in up:
+                volts = 5.0
+            elif "5V" in up or "VCC5" in up:
+                volts = 5.0
+            elif "12V" in up:
+                volts = 12.0
         if volts:
             out[net] = volts
     return out

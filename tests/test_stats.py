@@ -5,12 +5,12 @@ from wish2board import stats as stats_mod
 
 
 def test_collect_counts_match_registry():
-    """统计口径 = 注册表实时数（不硬编码）。"""
+    """统计口径 = 注册表实时数（不硬编码）。v2 增补后网表侧 32 条。"""
     d = stats_mod.collect()
     rules = d["rules"]
-    assert rules["netlist_engine"] == 14      # rules/engine.py @rule
+    assert rules["netlist_engine"] == 32      # rules/engine.py @rule + v2.py 18 条
     assert rules["pcb_engine"] == 2           # rules/pcb.py @pcb_rule
-    assert rules["executable_total"] == 16
+    assert rules["executable_total"] == 34
 
 
 def test_collect_tools_runtime():

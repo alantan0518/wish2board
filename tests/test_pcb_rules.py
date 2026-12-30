@@ -106,14 +106,15 @@ def test_yaml_schema_matches_catalog_and_total_helper():
     assert design_catalog_total(rules_search_paths(Config())) == 62
 
 
-def test_registered_validators_are_16():
-    assert len(RULES) == 14
+def test_registered_validators_are_34():
+    """v2 增补后：32 网表侧 + 2 PCB 侧 = 34 可执行校验器。"""
+    assert len(RULES) == 32
     assert set(PCB_RULES) == {"PCB-001", "ASM-001"}
-    assert registered_total() == 16
-    # 62 = 16 校验器 + 5 工具形态 + 41 未实现
-    assert 16 + 5 + 41 == 62
-    # [A] 42 = 16 校验器 + 4 工具形态[A] + 22 未实现[A]
-    assert 16 + 4 + 22 == 42
+    assert registered_total() == 34
+    # 62 = 34 校验器 + 5 工具形态 + 23 未实现（布局/人工类）
+    assert 34 + 5 + 23 == 62
+    # [A] 42 = 34 校验器中 [A] 子集 + 工具形态[A] + 未实现[A]
+    # （校验器已含部分 [S]/[W] 确定性子集，见 v2.py 模块说明）
 
 
 def test_report_states_62_catalog_rules():
