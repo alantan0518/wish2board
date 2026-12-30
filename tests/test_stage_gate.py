@@ -121,3 +121,28 @@ def test_prompts_explain_sync_path():
     assert "sync_schematic=true" in pcb and "清掉旧走线" in pcb
     assert "sync_schematic=true" in conv
     assert "布线后严禁重导入" in pcb  # 铁律仍保留，但加了例外路径
+
+
+# ---------- C. export 白名单与 EXPORT-001 修复指引一致（v24，第 9 跑暴露）----------
+
+def test_export_whitelist_allows_gate_remediation_tools():
+    """EXPORT-001 的 action 让 LLM 调 eda_run_drc/collect/snapshot/run_rule_scan
+    补前置条件 —— export 白名单必须包含它们（否则指引调不到=死锁）。"""
+    export = next(s for s in STAGES if s.name == "export")
+    for t in ("eda_run_drc", "eda_collect_pcb_snapshot", "run_rule_scan"):
+        assert t in export.allowed_tools, f"export 白名单缺 {t}（EXPORT-001 指引需要）"
+
+
+def test_export_instruction_mentions_tools_in_stage():
+    export = next(s for s in STAGES if s.name == "export")
+    assert "在本阶段白名单内" in export.instruction
+
+
+# ---------- D. netlist_consistent 纳入 pin_diff（A：_eda_run_drc 口径漏项）----------
+
+def test_drc_netlist_consistent_includes_pin_diff():
+    src = (ROOT / "wish2board" / "pipeline.py").read_text(encoding="utf-8")
+    # _eda_run_drc 的 netlist_consistent 判定必须三项俱全
+    i = src.find("_eda_run_drc")
+    seg = src[i:i + 2200]
+    assert 'not nc.get("pin_diff")' in seg

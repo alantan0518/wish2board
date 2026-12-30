@@ -190,11 +190,15 @@ STAGES: list[Stage] = [
             "（返回 ok=false + gate=EXPORT-001 + failures 清单）。收到拒绝时严禁绕过——"
             "按 failures 补前置条件：eda_run_drc 清零 → eda_collect_pcb_snapshot → "
             "run_rule_scan 跑满全量且 E 级=0，然后重新导出。"
+            "（补前置条件的工具已在本阶段白名单内，可直接调用；补不齐就如实写进验收报告。）"
             "最后 write_acceptance 生成验收报告，并在回复里给 PCB 初学者讲明白这块板子"
             "（每个功能块为什么存在、对应他哪句诉求）。"
         ),
         allowed_tools=["eda_export_gerber", "eda_export_bom", "eda_export_pickplace",
-                       "verify_outputs", "write_acceptance", "ask_user"],
+                       "verify_outputs", "write_acceptance", "ask_user",
+                       # v24：EXPORT-001 被拒时按 action 补前置条件的工具
+                       # （之前白名单不含它们 → 指引调不到 → 死锁）
+                       "eda_run_drc", "eda_collect_pcb_snapshot", "run_rule_scan"],
     ),
 ]
 
@@ -1381,7 +1385,8 @@ def build_tools(
                 "errors": errors[:20],
                 "scope": "design_rules_only",
                 "netlist_consistent": bool(nc.get("method")) and not nc.get("net_diff")
-                                   and not nc.get("component_diff"),
+                                   and not nc.get("component_diff")
+                                   and not nc.get("pin_diff"),
                 "note": ("passed=true 只代表【设计规则】DRC 清零，不含网表一致性；"
                          "严禁把 error_count>0 报告为通过。")}
 
@@ -1496,7 +1501,8 @@ def build_tools(
                     "action": ("先补齐红线前置条件再导出：eda_run_drc 清零 → "
                                "eda_collect_pcb_snapshot 采集快照 → run_rule_scan "
                                "跑满全量且 E 级=0，然后重新导出。"
-                               "严禁绕过闸门直接导出制造文件。"),
+                               "（这些工具在 export 阶段白名单内，可直接调用补前置条件；"
+                               "补不齐就如实写进验收报告，严禁绕过闸门直接导出制造文件。）"),
                 }
             return session.save_file_artifact(kind)
         return handler
