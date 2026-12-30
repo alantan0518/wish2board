@@ -156,7 +156,48 @@ class AgentLoop:
                     flag = "✓" if ok else "✗"
                     print(f"    {flag} {name}{_brief(args)}")
         else:
+            # v24 修①（555 第 9 跑：schematic 40 轮全花在连线上，finalize 没来得及调
+            # 就静默跳进 verify/PCB，原理图 DRC 从未跑过）。轮次用尽时不再静默跳阶段：
+            # 给 LLM 最后一次【收尾回合】——告知预算耗尽，要求它只做必要收尾
+            # （如 eda_save_schematic / eda_finalize_schematic / eda_export_netlist），
+            # 执行完后才允许进入下一阶段。
             self.trace.errors.append(f"阶段 {stage.name} 达到最大轮次 {stage.max_turns} 仍未结束")
+            self._history.append(Message(
+                role="user",
+                content=(
+                    f"【阶段 {stage.name} 轮次预算已用完（{stage.max_turns} 轮）】"
+                    "现在给你最后一个【收尾回合】：只做本阶段必须的收尾动作"
+                    "（如保存 / eda_finalize_schematic / eda_export_netlist），"
+                    "不要开始新工作。收尾完成后输出一句总结即可。"
+                ),
+            ))
+            try:
+                resp = self.provider.chat(self._history, tools=schemas or None)
+                content = resp.get("content") or ""
+                calls = resp.get("tool_calls") or []
+                assistant_msg = Message(role="assistant", content=content)
+                if calls:
+                    assistant_msg.tool_calls = calls
+                self._history.append(assistant_msg)
+                if content:
+                    last_content = content
+                for call in calls:
+                    fn = call.get("function", {})
+                    name = fn.get("name", "")
+                    try:
+                        args = json.loads(fn.get("arguments") or "{}")
+                    except json.JSONDecodeError:
+                        args = {}
+                    result_text, ok, detail = self._invoke(name, args)
+                    self._history.append(
+                        Message(role="tool", content=result_text,
+                                tool_call_id=call.get("id"), name=name)
+                    )
+                    if self.verbose:
+                        flag = "✓" if ok else "✗"
+                        print(f"    {flag} {name}{_brief(args)}（收尾回合）")
+            except Exception as exc:  # noqa: BLE001 —— 收尾回合失败不崩整条链
+                self.trace.errors.append(f"收尾回合失败: {type(exc).__name__}: {exc}")
 
         if stage.confirm_after:
             ci = ConfirmInterrupt(stage.name, last_content)

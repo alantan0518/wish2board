@@ -175,3 +175,27 @@ def test_finalize_recorded_in_session_state():
     assert "sch_drc" in src
     # verify stage 的 finalize 调用链：session.verify_schematic() 产出 drc
     assert "session.verify_schematic()" in src
+
+
+# ---------- F. max_turns 用满后的收尾回合（第 9 跑：schematic 40 轮用满没调 finalize）----------
+
+def test_max_turns_exhausted_adds_wrapup_turn():
+    """轮次用尽后必须给一次收尾回合（告知预算耗尽 + 最多一次额外 LLM 调用），
+    而不是静默跳阶段。"""
+    import inspect
+    src = inspect.getsource(AgentLoop.run_stage)
+    assert "收尾回合" in src
+    assert "轮次预算已用完" in src
+    assert "最后一个【收尾回合】" in src
+    # 收尾回合失败不崩整条链
+    assert "收尾回合失败" in src
+
+
+def test_wrapup_turn_can_call_finalize():
+    """收尾回合内仍走 _invoke → 白名单校验 → 可以调用 eda_finalize_schematic。"""
+    # 方向性断言：schematic 阶段白名单里有 finalize（收尾回合直接可用）
+    sch = next(s for s in STAGES if s.name == "schematic")
+    assert "eda_finalize_schematic" in sch.allowed_tools
+    assert "eda_save_schematic" in sch.allowed_tools
+    verify = next(s for s in STAGES if s.name == "verify")
+    assert "eda_finalize_schematic" in verify.allowed_tools
