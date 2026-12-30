@@ -199,3 +199,30 @@ def test_wrapup_turn_can_call_finalize():
     assert "eda_save_schematic" in sch.allowed_tools
     verify = next(s for s in STAGES if s.name == "verify")
     assert "eda_finalize_schematic" in verify.allowed_tools
+
+
+# ---------- G. _invoke 的 detail 回退读 error（第 9 跑坑③）----------
+
+def test_invoke_detail_falls_back_to_error():
+    """工具返回 {"ok": False, "error": "..."} 时 detail 不能为空（trace 要能看出原因）。"""
+    import inspect
+    src = inspect.getsource(AgentLoop._invoke)
+    assert 'result.get("detail")' in src or "result.get('detail')" in src
+    assert 'result.get("error")' in src or "result.get('error')" in src
+    assert 'result.get("message")' in src or "result.get('message')" in src
+    assert 'result.get("note")' in src or "result.get('note')" in src
+
+
+def test_invoke_detail_picks_error_when_no_detail():
+    """行为验证：_invoke 把 error 字段带回 detail 返回值。"""
+    loop = AgentLoop.__new__(AgentLoop)
+    loop.tools = {
+        "no_net": ToolDef("no_net", "", {"type": "object", "properties": {}},
+                          lambda **_: {"ok": False, "error": "没有网表：先调用 eda_export_netlist"}),
+    }
+    loop._current_allowed = None
+    loop.verbose = False
+    loop.trace = Trace()
+    _text, ok, detail = loop._invoke("no_net", {})
+    assert ok is False
+    assert "没有网表" in detail

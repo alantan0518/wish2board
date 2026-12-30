@@ -226,7 +226,13 @@ class AgentLoop:
         try:
             result = tool.run(**args)
             ok = bool(result.get("ok", True)) if isinstance(result, dict) else True
-            detail = result.get("detail", "") if isinstance(result, dict) else ""
+            # v24 修③（555 第 9 跑：run_rule_scan 返回 {"ok": False, "error": "没有网表：
+            # 先调用 eda_export_netlist…"} 但 detail 为空 → trace 记录丢失错误原因，
+            # LLM 也看不到补救指引）。detail 为空时回退读 error / message / note。
+            detail = ""
+            if isinstance(result, dict):
+                detail = str(result.get("detail") or result.get("error")
+                             or result.get("message") or result.get("note") or "")
             self.trace.record_tool(name, args, ok, detail)
             return json.dumps(result, ensure_ascii=False, default=str), ok, detail
         except Exception as exc:  # noqa: BLE001 —— 工具异常必须回灌给 LLM 而不是崩溃
