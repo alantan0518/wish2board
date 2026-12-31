@@ -48,6 +48,7 @@ class BoardSession:
         self.pin_nets: dict[tuple[str, str], str] = {}
         # v25：dense 预判的诊断信息（_geom_of 失败时记最近一次原因）
         self.dense_diag: str = ""
+        self.dense_last: dict[str, Any] | None = None
         self.wires: int = 0
         # v18 架构（12-11）：导线明细记录（折线+net）——补写持久化的数据源。
         # Agent 链路（connect_pins）与引擎链路（_draw_stubs）共用补写通道。
@@ -315,6 +316,11 @@ class BoardSession:
         g_b = _geom_of(b)
         _dense_a = _pin_neighbors_near(g_a, p1)
         _dense_b = _pin_neighbors_near(g_b, p2)
+        # v25 诊断：记录最近一次 dense 判定（a/b 两侧 + 几何条数），随 session-state 落盘
+        self.dense_last = {
+            "a": {"ref": a, "pin": a_pin, "dense": _dense_a, "geom": len(g_a)},
+            "b": {"ref": b, "pin": b_pin, "dense": _dense_b, "geom": len(g_b)},
+        }
         # 电源/地判定用包含匹配（VBUS_5V / GND_2 等衍生网名——LLM 起名自由）
         _n = net.upper()
         _is_power = any(t in _n for t in ("VBUS", "VBAT", "3V3", "VCC", "VDD",
@@ -719,6 +725,9 @@ class BoardSession:
             "used_pins": sorted([list(x) for x in self.used_pins]),
             "no_connect_pins": self.no_connect_pins,
             "last_sch_drc": self.last_sch_drc,
+            # v25：dense 预判诊断（_geom_of 失败原因 / 最近一次 dense 值）
+            "dense_diag": self.dense_diag,
+            "dense_last": getattr(self, "dense_last", None),
         }
 
     def dump_state(self) -> Path:

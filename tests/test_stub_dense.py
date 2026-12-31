@@ -67,3 +67,11 @@ def test_geom_failure_is_recorded_not_silent():
     src = (Path(__file__).resolve().parents[1] / "wish2board" / "tools" / "session.py").read_text(encoding="utf-8")
     assert "self.dense_diag" in src
     assert "except Exception as exc:" in src
+
+
+def test_dense_diag_persisted_in_snapshot():
+    """v25：dense_diag + dense_last 必须进 snapshot（否则排查时看不到）。"""
+    src = (Path(__file__).resolve().parents[1] / "wish2board" / "tools" / "session.py").read_text(encoding="utf-8")
+    assert '"dense_diag": self.dense_diag' in src
+    assert '"dense_last"' in src
+    assert "self.dense_last = {" in src
