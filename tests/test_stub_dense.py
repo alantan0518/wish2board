@@ -75,3 +75,12 @@ def test_dense_diag_persisted_in_snapshot():
     assert '"dense_diag": self.dense_diag' in src
     assert '"dense_last"' in src
     assert "self.dense_last = {" in src
+
+
+def test_wire_records_line_matches_dense_span():
+    """wire_records 记录的短桩长度必须跟着 dense 走（10 / 20）——
+    否则 finalize 的 backfill_wires 会用 20mil line 覆盖画好的 10mil 桩。"""
+    src = (Path(__file__).resolve().parents[1] / "wish2board" / "tools" / "session.py").read_text(encoding="utf-8")
+    assert "span = 10 if _dense else 20" in src
+    # for 循环解包要带 dense
+    assert "for p, done, _dense in ((p1, a_done, _dense_a), (p2, b_done, _dense_b)):" in src

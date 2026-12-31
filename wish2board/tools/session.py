@@ -376,18 +376,21 @@ class BoardSession:
         if v.get("errors"):
             raise EDAError(f"短桩写入失败：{v['errors'][:2]}")
         # 短桩记录（补写持久化数据源；line 用短桩几何）——只记实际画的
-        for p, done in ((p1, a_done), (p2, b_done)):
+        for p, done, _dense in ((p1, a_done, _dense_a), (p2, b_done, _dense_b)):
             if done:
                 continue          # v19c：已入网引脚不重画也不重复记账
             side = p.get("side") or "right" 
+            # v25：记录的长度必须与 add_stub.js 实际画的一致（dense=10 / 非dense=20）——
+            # 否则 finalize 的 backfill_wires 会用 20mil 的 line 覆盖画好的 10mil 短桩
+            span = 10 if _dense else 20
             if side == "left":
-                line = [[p["x"], p["y"]], [p["x"] - 20, p["y"]]]
+                line = [[p["x"], p["y"]], [p["x"] - span, p["y"]]]
             elif side == "top":
-                line = [[p["x"], p["y"]], [p["x"], p["y"] - 20]]
+                line = [[p["x"], p["y"]], [p["x"], p["y"] - span]]
             elif side == "bottom":
-                line = [[p["x"], p["y"]], [p["x"], p["y"] + 20]]
+                line = [[p["x"], p["y"]], [p["x"], p["y"] + span]]
             else:
-                line = [[p["x"], p["y"]], [p["x"] + 20, p["y"]]]
+                line = [[p["x"], p["y"]], [p["x"] + span, p["y"]]]
             self.wire_records.append({"line": line, "net": net,
                                       "kind": kind, "side": side})
             self.wires += 1
