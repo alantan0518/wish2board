@@ -13,6 +13,7 @@ AgentLoop._invoke 直接执行已注册工具 → LLM 在 PCB 阶段后仍调 ed
 
 from __future__ import annotations
 
+import tempfile
 import json
 from pathlib import Path
 
@@ -294,3 +295,33 @@ def test_move_pcb_components_handler_accepts_moves():
     assert "moves" in seg
     assert "moves=moves" in seg
     assert "**_ignored" in seg
+
+
+# ---------- J. autoroute 不收敛 → 清线重布 + 加大 margin（第 16 跑 CC2 飞线）----------
+
+def test_clear_pcb_routes_tool_registered_and_whitelisted():
+    """eda_clear_pcb_routes 作为独立工具注册，converge/pcb 都能调用。"""
+    src = (ROOT / "wish2board" / "pipeline.py").read_text(encoding="utf-8")
+    assert 'tools["eda_clear_pcb_routes"] = ToolDef(' in src
+    assert "清空" in src
+    pcb = next(s for s in STAGES if s.name == "pcb")
+    converge = next(s for s in STAGES if s.name == "converge")
+    assert "eda_clear_pcb_routes" in pcb.allowed_tools
+    assert "eda_clear_pcb_routes" in converge.allowed_tools
+
+
+def test_board_outline_margin_default_100():
+    """第 16 跑板框 30.3x26.4 太挤 → autoroute 0.941 差 CC2；默认 margin 50→100。"""
+    import inspect
+    from wish2board import pipeline as P
+    src = inspect.getsource(P)
+    assert "def _eda_set_board_outline(margin_mil: float = 100" in src
+    # 提示词里给出了不收敛的修复路径
+    converge = next(s for s in STAGES if s.name == "converge")
+    assert "eda_clear_pcb_routes" in converge.instruction
+    assert "routabitity" in converge.instruction or "不收敛" in converge.instruction
+
+
+def test_autoroute_whitelisted_in_converge():
+    converge = next(s for s in STAGES if s.name == "converge")
+    assert "eda_autoroute" in converge.allowed_tools

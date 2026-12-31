@@ -156,7 +156,7 @@ STAGES: list[Stage] = [
             "两条规则能真正执行的唯一数据来源。"
         ),
         allowed_tools=["eda_create_pcb", "eda_import_changes", "eda_set_design_rules",
-                       "eda_move_pcb_components", "eda_set_board_outline",
+                       "eda_move_pcb_components", "eda_set_board_outline", "eda_clear_pcb_routes",
                        "eda_autoroute", "eda_pour", "eda_run_drc",
                        "eda_collect_pcb_snapshot", "ask_user"],
     ),
@@ -182,6 +182,9 @@ STAGES: list[Stage] = [
             "ASM-001（器件轮廓重叠）→ 调 eda_move_pcb_components（自动散开，或传 "
             "moves=[{designator,x,y}] 指定挪动），然后重新 eda_collect_pcb_snapshot "
             "+ run_rule_scan 复核。修完任一 PCB 侧 E 级后必须重跑 eda_run_drc 确认几何无回归。"
+            "**自动布线不收敛（routabitity<1 / 飞线残留）**：先 eda_set_board_outline(margin_mil=150) "
+            "放大板框给绕线留空间，再 eda_clear_pcb_routes 清线（旧走线会占死通道让漏网网永远布不通），"
+            "然后重跑 eda_autoroute → eda_pour → eda_run_drc。重试 2 次仍不收敛就 escalate_to_user。"
             "E 级未解决的阻断项要如实写进验收报告，不得假装通过。"
             "同一根因重复尝试仍不收敛时，停止自动修复并 escalate_to_user 如实升级 —— "
             "严禁谎报 DRC 已清零。DRC 清零或用户拍板后才能进入导出。"
@@ -193,7 +196,9 @@ STAGES: list[Stage] = [
                        "eda_autoroute", "eda_pour",
                        # v26（12-31 第 15 跑）：PCB-001 / ASM-001 的修复工具
                        # 之前不在白名单 → Agent 报「挪不动器件/建不了 PWR 规则」
-                       "eda_set_design_rules", "eda_move_pcb_components"],
+                       "eda_set_design_rules", "eda_move_pcb_components",
+                       # v26：autoroute 不收敛时清线重布
+                       "eda_clear_pcb_routes", "eda_autoroute"],
     ),
     Stage(
         name="export",
@@ -1355,7 +1360,7 @@ def build_tools(
         handler=_eda_import_changes,
     )
 
-    def _eda_set_board_outline(margin_mil: float = 50,
+    def _eda_set_board_outline(margin_mil: float = 100,
                                width: float | None = None,
                                height: float | None = None,
                                **_ignored: Any) -> dict[str, Any]:
@@ -1390,15 +1395,39 @@ def build_tools(
             "必须在 eda_import_changes（含自动布局）之后、eda_autoroute 之前调用——"
             "没有板框时布线引擎会拒绝工作（所有引脚标记 outside the board outline）。"
             "注意：不支持指定宽高，板框总是按元件整体包围盒自动外扩；"
-            "如需更大边距用 margin_mil。幂等：重复调用会替换旧板框。"
+            "如需更大边距用 margin_mil（默认 100）。幂等：重复调用会替换旧板框。"
+            "**自动布线不收敛时**：加大 margin_mil（如 150）重画板框，再 eda_clear_pcb_routes 清走线后重跑 eda_autoroute——"
+            "走线被旧结果占死时，清线重布让引擎重新排布线顺序。"
         ),
         parameters={
             "type": "object",
             "properties": {
-                "margin_mil": {"type": "number", "description": "元件区外扩边距（mil），默认 50"},
+                "margin_mil": {"type": "number", "description": "元件区外扩边距（mil），默认 100（给自动布线留足绕线空间；不收敛时可加大到 150-200）"},
             },
         },
         handler=_eda_set_board_outline,
+    )
+
+    def _eda_clear_pcb_routes() -> dict[str, Any]:
+        """清空 PCB 走线/过孔/覆铜（保留器件与板框）——自动布线不收敛时的重布前提。"""
+        session.require_project()
+        w = session.ensure_session()
+        w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
+        res = w.clear_pcb_routes() or {}
+        return {"ok": True, "cleared": res,
+                "detail": "已清空 PCB 走线/过孔/覆铜（器件与板框保留）；"
+                          "下一步 eda_autoroute 重新布线，然后 eda_pour → eda_run_drc"}
+
+    tools["eda_clear_pcb_routes"] = ToolDef(
+        name="eda_clear_pcb_routes",
+        description=(
+            "清空 PCB 上的全部走线/过孔/覆铜（保留器件位置与板框）。用途："
+            "自动布线未收敛（routabitity<1 或有飞线残留）时，旧走线把通道占满导致"
+            "漏网之鱼永远布不通——清线后重跑 eda_autoroute 让引擎重新按顺序布线；"
+            "也用于加大板框 margin 后重布。清完必须重跑 eda_autoroute → eda_pour → eda_run_drc。"
+        ),
+        parameters={"type": "object", "properties": {}},
+        handler=_eda_clear_pcb_routes,
     )
 
     def _eda_autoroute() -> dict[str, Any]:
