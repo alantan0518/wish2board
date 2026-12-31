@@ -46,6 +46,8 @@ class BoardSession:
         self._opened_projects: set[str] = set()    # 本会话已建/已开工程（防重名叠加）
         # v19c：引脚 → 已入网记账（同引脚同 net 去重，防堆桩）
         self.pin_nets: dict[tuple[str, str], str] = {}
+        # v25：dense 预判的诊断信息（_geom_of 失败时记最近一次原因）
+        self.dense_diag: str = ""
         self.wires: int = 0
         # v18 架构（12-11）：导线明细记录（折线+net）——补写持久化的数据源。
         # Agent 链路（connect_pins）与引擎链路（_draw_stubs）共用补写通道。
@@ -266,12 +268,35 @@ class BoardSession:
         # 但相邻脚分散在不同调用的对端里，检测永不触发 → 20mil 桩越过相邻脚
         # 把 VCC/BAT/CE/EP 串进 GND。修法：用器件【全部引脚几何】预判密集，
         # 结果随 stub 传给 JS（dense=True 覆盖其本地判断）。
+        def _same_pin(g: dict[str, Any], pin: dict[str, Any]) -> bool:
+            # 不能靠对象身份（g is pin）—— _geom_of 与 _pin_point 是两次
+            # get_pin_geometry 调用，返回的是不同 dict 对象。按 pinNumber 比。
+            return str(g.get("pinNumber", "")) == str(pin.get("pinNumber", "")) \
+                and str(g.get("pinName", "")) == str(pin.get("pinName", ""))
+
         def _pin_neighbors_near(geom: list[dict[str, Any]], pin: dict[str, Any]) -> bool:
+            px, py = float(pin.get("x", 0)), float(pin.get("y", 0))
             for g in geom:
-                if g is pin:
+                if _same_pin(g, pin):
                     continue
-                if (abs(float(g.get("x", 0)) - float(pin.get("x", 0))) <= 25
-                        and abs(float(g.get("y", 0)) - float(pin.get("y", 0))) <= 25):
+                if (abs(float(g.get("x", 0)) - px) <= 25
+                        and abs(float(g.get("y", 0)) - py) <= 25):
+                    return True
+            # v25（12-31 555 第 11 跑）：邻居判定须再看【短桩端点是否撞到别脚】——
+            # U2(TP4056) 的 EP 脚在 (460,185)、side='top'，20mil 桩端点落在
+            # (460,165)，正好与 VCC(415,165)/CE(505,165) 同一水平线（dx=45>25
+            # 所以旧判据判 dense=False → 走 20mil 桩+NetFlag → 符号本体撞到
+            # VCC/CE 短桩 → GND 网混入 VCC/CE/BAT/EP 塌缩）。
+            # 修法：按 side 推短桩端点，端点 ±30mil 内有其它引脚 → 也判 dense。
+            side = str(pin.get("side") or "right").lower()
+            dx, dy = {"left": (-20, 0), "right": (20, 0),
+                      "top": (0, -20), "bottom": (0, 20)}.get(side, (20, 0))
+            ex, ey = px + dx, py + dy
+            for g in geom:
+                if _same_pin(g, pin):
+                    continue
+                if (abs(float(g.get("x", 0)) - ex) <= 30
+                        and abs(float(g.get("y", 0)) - ey) <= 30):
                     return True
             return False
 
@@ -281,7 +306,9 @@ class BoardSession:
                 return self.ensure_session().get_pin_geometry(
                     self.project_uuid, self.schematic_name, self.page_name,
                     entry["primitiveId"]) or []
-            except Exception:  # noqa: BLE001 —— 几何取不到就不预判，交给 JS 判断
+            except Exception as exc:  # noqa: BLE001 —— 几何取不到就不预判，交给 JS 判断
+                # v25：不再完全静默 —— 记下最后一次失败原因（排查用，可读 self.dense_diag）
+                self.dense_diag = f"{ref}: {type(exc).__name__}: {str(exc)[:160]}"
                 return []
 
         g_a = _geom_of(a)
