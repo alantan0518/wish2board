@@ -265,3 +265,32 @@ def test_drc_handler_uses_filter():
     src = (Path(__file__).resolve().parents[1] / "wish2board" / "pipeline.py").read_text(encoding="utf-8")
     assert "_filter_netlist_false_positives(" in src
     assert "dropped_false_positives" in src
+
+
+# ---------- I. converge 白名单补 PCB 规则修复工具（第 15 跑 ASM-001/PCB-001 卡死）----------
+
+def test_converge_whitelist_allows_pcb_rule_fix_tools():
+    """PCB-001 → set_design_rules / ASM-001 → move_pcb_components 必须可在
+    converge 阶段调用（第 15 跑：两工具被阶段外拒绝 → 两条 E 级修不掉）。"""
+    converge = next(s for s in STAGES if s.name == "converge")
+    assert "eda_set_design_rules" in converge.allowed_tools
+    assert "eda_move_pcb_components" in converge.allowed_tools
+    assert "eda_run_drc" in converge.allowed_tools  # 修完 PCB 侧 E 级要重跑 DRC
+
+
+def test_converge_instruction_mentions_pcb_fix_tools():
+    converge = next(s for s in STAGES if s.name == "converge")
+    ins = converge.instruction
+    assert "eda_set_design_rules" in ins and "PCB-001" in ins
+    assert "eda_move_pcb_components" in ins and "ASM-001" in ins
+
+
+def test_move_pcb_components_handler_accepts_moves():
+    """schema 声明了 moves 但 handler 无参（同款 TypeError bug）——修好后
+    handler 必须能收 moves 并下传 write.move_pcb_components(schema)."""
+    src = (ROOT / "wish2board" / "pipeline.py").read_text(encoding="utf-8")
+    i = src.find("def _eda_move_pcb_components")
+    seg = src[i:i + 700]
+    assert "moves" in seg
+    assert "moves=moves" in seg
+    assert "**_ignored" in seg

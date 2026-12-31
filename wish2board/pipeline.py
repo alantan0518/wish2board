@@ -177,6 +177,11 @@ STAGES: list[Stage] = [
             "此时已有 PCB 数据快照，会执行全部 34 条校验器（32 条网表侧 + PCB-001 / ASM-001）。"
             "读返回的 rules_executed / pcb_rules_executed / summary；"
             "若 rules_executed 仍是 32 条说明快照没采集成功，先 eda_collect_pcb_snapshot 再复跑。"
+            "**PCB 规则阻断的修复工具在本阶段白名单内**：PCB-001（缺 PWR 导线规则/"
+            "PWR_Class 网络类）→ 调 eda_set_design_rules(power_nets=[...电源网...])；"
+            "ASM-001（器件轮廓重叠）→ 调 eda_move_pcb_components（自动散开，或传 "
+            "moves=[{designator,x,y}] 指定挪动），然后重新 eda_collect_pcb_snapshot "
+            "+ run_rule_scan 复核。修完任一 PCB 侧 E 级后必须重跑 eda_run_drc 确认几何无回归。"
             "E 级未解决的阻断项要如实写进验收报告，不得假装通过。"
             "同一根因重复尝试仍不收敛时，停止自动修复并 escalate_to_user 如实升级 —— "
             "严禁谎报 DRC 已清零。DRC 清零或用户拍板后才能进入导出。"
@@ -185,7 +190,10 @@ STAGES: list[Stage] = [
                        "apply_fix", "escalate_to_user", "ask_user",
                        # v24 同步路径：原理图改了要 sync 重导入 + 重布线
                        "eda_import_changes", "eda_set_board_outline",
-                       "eda_autoroute", "eda_pour"],
+                       "eda_autoroute", "eda_pour",
+                       # v26（12-31 第 15 跑）：PCB-001 / ASM-001 的修复工具
+                       # 之前不在白名单 → Agent 报「挪不动器件/建不了 PWR 规则」
+                       "eda_set_design_rules", "eda_move_pcb_components"],
     ),
     Stage(
         name="export",
@@ -1220,12 +1228,17 @@ def build_tools(
         handler=_eda_set_design_rules,
     )
 
-    def _eda_move_pcb_components() -> dict[str, Any]:
-        """PCB 器件自动散开重叠（ASM-001 修复工具）。"""
+    def _eda_move_pcb_components(moves: list | None = None, **_ignored) -> dict[str, Any]:
+        """PCB 器件自动散开重叠（ASM-001 修复工具）。
+
+        v26（12-31 第 15 跑）：schema 声明了 moves 但 handler 无参 → LLM 传
+        moves 会 TypeError。现在接收并下传；**_ignored 宽容别名（如
+        designator/x/y 顶格传的写法）。
+        """
         session.require_project()
         w = session.ensure_session()
         w.open_project(session.project_uuid, document_uuid=session.pcb_uuid)
-        return w.move_pcb_components(session.pcb_uuid)
+        return w.move_pcb_components(session.pcb_uuid, moves=moves)
 
     tools["eda_move_pcb_components"] = ToolDef(
         name="eda_move_pcb_components",
